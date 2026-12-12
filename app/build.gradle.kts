@@ -199,7 +199,9 @@ dependencies {
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
     // Unreleased: the built-in shell helper (platform/helper), a second way to the shell user beside Shizuku.
-    implementation(libs.libadb.android)
+    // Its Bouncy Castle (bcprov-jdk15to18 1.81) is left out: the app already has bcprov-jdk18on 1.87 (PC screens), the
+    // same classes, newer.
+    implementation(libs.libadb.android) { exclude(group = "org.bouncycastle", module = "bcprov-jdk15to18") }
     implementation(libs.conscrypt.android)
     implementation(libs.mediapipe.tasks.vision)
     // 0.5.43: the hand models on the Exynos 2500's NPU (NpuHandEngine). The AAR's libLiteRt.so is replaced by our own
@@ -244,4 +246,10 @@ tasks.matching { it.name == "minifyReleaseWithR8" }.configureEach {
             throw GradleException("R8 removed what pairing with a PC needs (proguard-rules.pro): " + removed.joinToString())
         }
     }
+}
+
+// Unreleased (built-in shell helper): conscrypt-android's classes would shadow the desktop Conscrypt Robolectric runs on,
+// and its Android native library does not load on a PC, so the unit tests leave it out.
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    exclude(group = "org.conscrypt", module = "conscrypt-android")
 }
