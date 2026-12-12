@@ -3032,6 +3032,9 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
                 gravity = Gravity.CENTER
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
+                hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
+                breakStrategy = android.text.Layout.BREAK_STRATEGY_BALANCED
+                fitWords(this)
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = c.dp(6f) })
             contentDescription = description
             for (i in 0 until childCount) getChildAt(i).importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -3054,6 +3057,42 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
                 tick(this)
                 onClick()
             }
+        }
+    }
+
+    /**
+     * Unreleased (Mike's Flip 7 with a large font: "Wallpap / er", "Pocket XR Se..."): a tile's label made smaller, down to
+     * [MIN_TILE_LABEL_SP], until its longest word fits on one line and the whole label in its two, so no word is broken
+     * in the middle. Worked out again whenever the tile's width changes (a language with longer words, the cover screen).
+     */
+    private fun fitWords(t: android.widget.TextView) {
+        val full = t.textSize
+        var fittedWidth = -1
+        t.addOnLayoutChangeListener { v, l, _, r, _, _, _, _, _ ->
+            if (r - l == fittedWidth) return@addOnLayoutChangeListener
+            fittedWidth = r - l
+            val avail = (r - l - t.paddingLeft - t.paddingRight).toFloat()
+            if (avail <= 0f) return@addOnLayoutChangeListener
+            val min = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, MIN_TILE_LABEL_SP, context.resources.displayMetrics)
+            val paint = android.text.TextPaint(t.paint)
+            var size = full
+            fun fits(px: Float): Boolean {
+                paint.textSize = px
+                val words = t.text.split(' ').filter { it.isNotEmpty() }
+                if (words.any { paint.measureText(it) > avail }) return false
+                var lines = 1
+                var used = 0f
+                val space = paint.measureText(" ")
+                for (w in words) {
+                    val wpx = paint.measureText(w)
+                    if (used == 0f) used = wpx
+                    else if (used + space + wpx <= avail) used += space + wpx
+                    else { lines++; used = wpx }
+                }
+                return lines <= 2
+            }
+            while (size > min && !fits(size)) size = maxOf(min, size * 0.92f)
+            if (size != t.textSize) v.post { t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size) }
         }
     }
 
@@ -3796,6 +3835,9 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
         /** 1.2.6: the room above a section's heading, a quick tile's height, and the wait before a Steady tile shows its state. */
         private const val SECTION_GAP = 24f
         private const val QUICK_TILE_DP = 76f
+
+        /** The smallest a quick tile's label goes to keep its words whole ([fitWords]). */
+        private const val MIN_TILE_LABEL_SP = 8f
         private const val QUICK_REFRESH_MS = 200L
 
         /** Unreleased: the "Pocket XR is on Google Play" card and its buttons, and the Play build's Rate row. */
