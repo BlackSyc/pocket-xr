@@ -197,6 +197,9 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
+    // Unreleased: the built-in shell helper (platform/helper), a second way to the shell user beside Shizuku.
+    implementation(libs.libadb.android)
+    implementation(libs.conscrypt.android)
     implementation(libs.mediapipe.tasks.vision)
     // 0.5.43: the hand models on the Exynos 2500's NPU (NpuHandEngine). The AAR's libLiteRt.so is replaced by our own
     // LiteRT v2.3.2 build in jniLibs, which exports what the Samsung dispatch needs. 0.5.96: the NPU models and that

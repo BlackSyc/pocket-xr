@@ -93,10 +93,32 @@ class PanelHostService : IPanelHost.Stub() {
     @Volatile private var events: IPanelEvents? = null
     private val callbackClass: Class<*> by lazy { Class.forName("android.hardware.display.IVirtualDisplayCallback") }
 
+    /**
+     * Unreleased (built-in shell helper): in Pocket XR's own helper this service shares the process with the helper,
+     * so [destroy] releases everything but leaves the process running. Shizuku's user service exits as before.
+     */
+    @Volatile var exitOnDestroy = true
+
+    /** Unreleased (built-in shell helper): the one uid let in besides this process, or -1 for any (Shizuku checks callers itself). */
+    @Volatile var onlyCallerUid = -1
+
+    override fun onTransact(code: Int, data: android.os.Parcel, reply: android.os.Parcel?, flags: Int): Boolean {
+        val only = onlyCallerUid
+        if (only >= 0 && code in FIRST_CALL_TRANSACTION..LAST_CALL_TRANSACTION) {
+            val caller = Binder.getCallingUid()
+            if (!com.hayeco.flipspaces.core.shell.HelperCallers.allowed(caller, only, android.os.Process.myUid())) {
+                throw SecurityException("Pocket XR's panel host only answers Pocket XR (call $code from uid $caller)")
+            }
+        }
+        return super.onTransact(code, data, reply, flags)
+    }
+
     override fun destroy() {
         gamepadClose()
         tokens.keys.toList().forEach { releaseDisplay(it) }
-        System.exit(0)
+        if (exitOnDestroy) System.exit(0)
+        // The helper makes a new panel host on the next ask; this one only stops its Joy-Cons.
+        runCatching { joyCons.stop() }
     }
 
     override fun lastError(): String? = error

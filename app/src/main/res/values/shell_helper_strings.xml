@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Unreleased (built-in shell helper, stage 1 test build): English only until stage 2 rewords the tour. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="shell_helper_title">Built-in helper (test)</string>
+    <string name="home_shell_helper">Built-in helper instead of Shizuku (test)</string>
+    <string name="shell_helper_intro">Pocket XR can start its own shell helper, so Shizuku isn\'t needed. Pair it with Wireless debugging once. After the phone restarts, tap Start again while on Wi-Fi.</string>
+    <string name="shell_helper_use">Use the built-in helper instead of Shizuku</string>
+    <string name="shell_helper_status">Status: %1$s</string>
+    <string name="shell_helper_status_not_paired">not paired yet</string>
+    <string name="shell_helper_status_stopped">paired, not running</string>
+    <string name="shell_helper_status_starting">starting…</string>
+    <string name="shell_helper_status_running">running</string>
+    <string name="shell_helper_step_developer">1. Turn on Developer options. In Settings, About phone, tap Build number seven times.</string>
+    <string name="shell_helper_open_developer">Open Developer options</string>
+    <string name="shell_helper_step_wireless">2. Turn on Wireless debugging in Developer options. The phone needs Wi-Fi.</string>
+    <string name="shell_helper_open_wireless">Open Wireless debugging</string>
+    <string name="shell_helper_step_pair">3. Tap Pair. Then in Wireless debugging tap \"Pair device with pairing code\" and type the 6-digit code into Pocket XR\'s notification.</string>
+    <string name="shell_helper_pair">Pair</string>
+    <string name="shell_helper_step_start">4. Start the helper.</string>
+    <string name="shell_helper_start">Start</string>
+    <string name="shell_helper_stop">Stop</string>
+    <string name="shell_helper_forget">Forget pairing</string>
+    <string name="shell_helper_problem">Last problem</string>
+    <string name="shell_helper_send_logs">Send logs</string>
+    <string name="shell_helper_untested">Test build. Not yet tried on a phone. If something fails, tap Send logs.</string>
+    <string name="shell_helper_channel">Built-in helper pairing</string>
+    <string name="shell_helper_notif_searching_title">Waiting for the pairing code</string>
+    <string name="shell_helper_notif_searching_text">In Wireless debugging, tap \"Pair device with pairing code\".</string>
+    <string name="shell_helper_notif_found_title">Pairing code found</string>
+    <string name="shell_helper_notif_found_text">Tap Enter code and type the 6-digit code Wireless debugging shows.</string>
+    <string name="shell_helper_notif_reply">Enter code</string>
+    <string name="shell_helper_notif_code_label">6-digit code</string>
+    <string name="shell_helper_notif_bad_code">That isn\'t a 6-digit code. Try again.</string>
+    <string name="shell_helper_notif_pairing">Pairing…</string>
+    <string name="shell_helper_notif_paired_title">Pocket XR is paired</string>
+    <string name="shell_helper_notif_paired_text">Open Pocket XR and tap Start.</string>
+    <string name="shell_helper_notif_failed_title">Pairing didn\'t work</string>
+    <string name="shell_helper_notif_timeout">No pairing code came in 3 minutes. Tap Pair in Pocket XR to try again.</string>
+</resources>

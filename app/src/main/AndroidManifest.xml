@@ -530,6 +530,24 @@
             android:multiprocess="false"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
+        <!-- Unreleased (built-in shell helper, stage 1): Pocket XR's own helper hands its binder here, as Shizuku does
+             with ShizukuProvider. Only the shell and the system hold INTERACT_ACROSS_USERS_FULL; the provider takes the
+             shell's uid only. -->
+        <provider
+            android:name=".platform.helper.ShellHelperProvider"
+            android:authorities="${applicationId}.shellhelper"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <!-- The pairing notification's reply box (the 6-digit Wireless debugging code). -->
+        <receiver
+            android:name=".platform.helper.PairingReplyReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".platform.helper.ShellHelperActivity"
+            android:exported="false"
+            android:label="@string/shell_helper_title" />
+
         <!-- 1.1.11: see FOREGROUND_SERVICE_DATA_SYNC above. -->
         <service
             android:name="com.google.android.play.core.assetpacks.ExtractionForegroundService"

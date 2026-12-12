@@ -381,6 +381,11 @@ private fun DeveloperCard(settings: SpaceSettings, onChange: (SpaceSettings) -> 
                     stringResource(R.string.home_plain_display_help),
                     style = MaterialTheme.typography.bodySmall,
                 )
+                // Unreleased (built-in shell helper, stage 1): its setup screen, until stage 2 puts it in the tour.
+                val context = androidx.compose.ui.platform.LocalContext.current
+                androidx.compose.material3.OutlinedButton(onClick = {
+                    context.startActivity(android.content.Intent(context, com.hayeco.flipspaces.platform.helper.ShellHelperActivity::class.java))
+                }) { Text(stringResource(R.string.home_shell_helper)) }
             }
         }
     }
