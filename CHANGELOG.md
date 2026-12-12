@@ -2,6 +2,17 @@
 
 Each release lists what changed for people using Pocket XR. Versions follow [semantic versioning](https://semver.org/).
 
+## 1.6.86: The launcher stays put after Recentre and closing apps
+
+- **Recentre keeps the launcher open.** Pressing Recentre on the launcher used to close it. With no windows open that
+  left an empty Space. Now the launcher stays open and comes back in front of you. Steady keeps it open too. The
+  buttons that open something (PC screen, Notifications, Control panel) still close it. Asked for by a tester with a
+  VITURE neckband and XREAL Air 2 Pro (issue #273).
+- **Closing your last window brings the launcher back.** Closing the last window from its card left nothing in front
+  of you. Now the launcher opens where you look. Same tester and issue.
+
+Not tried on glasses yet, by Mike or the tester.
+
 ## 1.6.85: Sharper, brighter wallpapers that move, and a new Ringed planet
 
 - **Wallpapers drawn live at the glasses' own pixels.** Users said the wallpapers looked low quality, bland and
