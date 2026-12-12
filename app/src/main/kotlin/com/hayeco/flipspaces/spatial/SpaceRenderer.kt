@@ -4008,6 +4008,9 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
             CardAction.CLOSE_PANEL -> {
                 Log.i(PANEL_TAG, "panel ${p.panel.id} $label: closed from its card")
                 removePanel(p.panel.id)
+                // 1.6.86 (issue #273: the main menu disappears "when I dismiss an app"): the last window closed by hand
+                // leaves an empty Space, so the launcher opens in front, as it does when an empty Space starts.
+                if (panels.isEmpty() && !xr.isOpen) setLauncherOpen(true, "the last window was closed")
             }
             CardAction.BACK_ANYWAY -> {
                 p.ask = null
