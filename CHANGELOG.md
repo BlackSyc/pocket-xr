@@ -2,6 +2,30 @@
 
 Each release lists what changed for people using Pocket XR. Versions follow [semantic versioning](https://semver.org/).
 
+## 1.6.87: No more Shizuku, Pocket XR sets up its own helper
+
+- **Pocket XR has its own helper.** App windows in the Space need shell rights. Until now that meant installing and
+  starting Shizuku. Pocket XR now pairs its own helper once over Wireless debugging, and nothing else needs
+  installing. If you already use Shizuku, it keeps working. You can switch either way in Settings, Pocket XR helper.
+  Asked for by Mike.
+- **One button sets it up.** The tour, the red Flat mode banner and Settings all have one Set up helper button. Each
+  tap does the next step. It opens About phone if Developer options are off. Then it opens Wireless debugging with
+  the pairing code notification ready. Once you've paired, it starts the helper and brings Pocket XR back. After a
+  phone restart, Start helper opens Wireless debugging if it's off and starts as soon as you turn it on.
+- **The Flat mode banner goes once the helper runs.** It used to stay after the helper started. Now it clears, and
+  the Space replaces the flat home. Found by Mike on a Galaxy Z Flip 7.
+- **The helper screen has a back button**, and shows Ready once the helper is running.
+- **Full SBS stays after a replug.** A Space opened on the phone and then moved to the glasses didn't ask for 3D
+  again after the glasses were unplugged and plugged back in. Found by Mike with an XREAL Aura.
+- **Scrolling the launcher no longer resizes a window behind it.** A window still held by its bar is let go when the
+  launcher opens. Found by Mike on a Galaxy Z Flip 7.
+- The helper's text is in every language the app has. These are machine translations and haven't been reviewed by
+  native speakers yet.
+
+Tried on Mike's Galaxy Z Flip 7 with an XREAL Aura in a test build: the helper started and opened app windows, Full
+SBS stayed after a replug, and the launcher fix held. The one-button setup and the banner clearing came after that
+test and aren't tried on a phone yet.
+
 ## 1.6.86: The launcher stays put after Recentre and closing apps
 
 - **Recentre keeps the launcher open.** Pressing Recentre on the launcher used to close it. With no windows open that

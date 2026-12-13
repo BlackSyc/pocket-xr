@@ -22,8 +22,9 @@ android {
         // 1.6.72: 271 (1.6.71 was 270). 1.6.72.1-test15: 272, a test build with the VITURE Pro, mouse and keyboard,
         // Immersive layouts, full-screen Back and PC screen fixes.
         // 1.6.73: 273, those fixes released.
-        versionCode = 298
-        versionName = "1.6.86"
+        // 1.6.87: 303, Pocket XR's own helper replaces Shizuku (299 to 302 were test builds).
+        versionCode = 303
+        versionName = "1.6.87"
         // The Flip 7 is arm64; MediaPipe's native code for other ABIs only adds size.
         ndk { abiFilters += "arm64-v8a" }
         // 1.5.2: Google Play requires every native library to load on 16 KB memory pages. NDK r27 still links with 4 KB
