@@ -177,9 +177,11 @@ The [Roadmap](https://github.com/pocket-xr/pocket-xr/issues/11) has the full lis
 1. **Install Pocket XR** from [Google Play](https://play.google.com/store/apps/details?id=com.hayeco.flipspaces), or download the APK from the
    [Releases](https://github.com/pocket-xr/pocket-xr/releases/latest) page. You can check a GitHub build is official
    with the signing fingerprint under [Updates](#updates), and all the code is here to read.
-2. **Install and start [Shizuku](https://shizuku.rikka.app/)**, and allow Pocket XR in it. Pocket XR uses it to
-   create a window for each app and to start the Space on the glasses. Without Shizuku, apps open as ordinary desktop
-   windows instead.
+2. **Set up the Pocket XR helper** in the tour's checklist. There is nothing else to install. Pocket XR starts its
+   own helper over Android's Wireless debugging, and uses it to create a window for each app and to start the Space on
+   the glasses. You set it up once with one button: Pocket XR opens each setting it needs (Developer options, then
+   Wireless debugging, which needs Wi-Fi), you tap Pair and type the 6-digit code into Pocket XR's notification, and
+   the helper starts by itself. After the phone restarts, open Pocket XR on Wi-Fi and tap Start again. Without the helper, apps open as ordinary desktop windows instead.
 3. **Optional: install [the add-on](#the-add-on)** for your phone's notifications in the glasses and the cursor outside
    the Space. The trackpad's first tutorial and the glasses setup check have an **Install add-on** button: it downloads
    the newest add-on and opens Android's install prompt. The first time, Android asks you to allow Pocket XR to install
@@ -193,7 +195,7 @@ The [Roadmap](https://github.com/pocket-xr/pocket-xr/issues/11) has the full lis
    asks you to turn your head for 10 seconds and say what the windows did. Once it passes it never comes up again.
 
 The first time you open Pocket XR, a two-minute **tour** walks through this setup (with a live checklist for the
-glasses, Shizuku and the add-on), the trackpad, moving windows, Recenter, 3D and Steady mode. Open it again any time
+glasses, the Pocket XR helper and the add-on), the trackpad, moving windows, Recenter, 3D and Steady mode. Open it again any time
 from the trackpad's Menu (Help and more, "Tour of Pocket XR") or from Pocket XR Settings.
 
 ### Set up your glasses
