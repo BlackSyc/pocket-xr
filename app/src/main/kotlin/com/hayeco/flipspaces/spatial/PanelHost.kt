@@ -458,8 +458,8 @@ object PanelHost {
             }
             try {
                 val name = PanelDisplays.displayName(label)
-                // 0.5.52: on the virtual device when the Developer switch is on, without the own group flag (a device display's
-                // group is the device's); the plain display if Android refuses.
+                // 0.5.52: on the virtual device (on by default since 1.6.89, the Developer switch turns it off), without the own
+                // group flag (a device display's group is the device's); the plain display if Android refuses.
                 var id = if (onVirtualDevice) h.createDisplayOnDevice(name, width, height, dpi, PanelDisplays.flags(Build.VERSION.SDK_INT) and PanelDisplays.FLAG_OWN_DISPLAY_GROUP.inv(), surface, refreshRate) else -1
                 if (onVirtualDevice) Log.i(PANEL_TAG, if (id >= 0) "display $id for $label made on the virtual device" else "virtual device display for $label refused (${h.lastError()}); a plain display instead")
                 if (id < 0) id = h.createDisplay(name, width, height, dpi, PanelDisplays.flags(Build.VERSION.SDK_INT), surface, refreshRate)
