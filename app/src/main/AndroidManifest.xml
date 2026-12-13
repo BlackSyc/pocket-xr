@@ -543,9 +543,13 @@
         <receiver
             android:name=".platform.helper.PairingReplyReceiver"
             android:exported="false" />
+        <!-- Unreleased (built-in helper, stage 2): exported only so the helper (the shell user) can bring this screen back
+             once pairing ends or the helper starts, as Android does not let Pocket XR do it from the background. Only
+             callers holding INTERACT_ACROSS_USERS_FULL (the shell and the system) may open it; Pocket XR needs none. -->
         <activity
             android:name=".platform.helper.ShellHelperActivity"
-            android:exported="false"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
             android:label="@string/shell_helper_title" />
 
         <!-- 1.1.11: see FOREGROUND_SERVICE_DATA_SYNC above. -->

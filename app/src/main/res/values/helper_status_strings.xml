@@ -22,7 +22,6 @@
     <!-- What a tap on Start helper says. -->
     <string name="helper_fix_starting">Starting the Pocket XR helper…</string>
     <string name="helper_fix_started">The Pocket XR helper is running.</string>
-    <string name="helper_fix_wireless_off">The helper couldn\'t start. Turn on Wireless debugging (the phone needs to be on Wi-Fi), then tap Start helper again.</string>
 
     <!-- %1$s is the helper's state, such as "The Pocket XR helper isn't running" -->
     <string name="spatial_mode_needs_shizuku_helper">%1$s. App panels need it to create their virtual displays.</string>
@@ -77,4 +76,22 @@
     <string name="home_desktop_shizuku_permission_helper">The Pocket XR helper isn\'t ready yet. Open Settings, Pocket XR helper, then try again.</string>
     <string name="home_desktop_mode_on_helper">Apps can open on the glasses, but your phone\'s own casting to the glasses and its modes stay off until you turn this off. Needs the Pocket XR helper.</string>
     <string name="home_desktop_mode_off_button_helper">Turn off with Pocket XR helper</string>
+    <!-- The setup screen and the tour: one button that does the next missing step itself (stage 2). -->
+    <string name="helper_setup_intro">Pocket XR starts its own helper for the Space and its app windows. There\'s nothing to install. Tap the button and Pocket XR takes you to each setting it needs.</string>
+    <string name="helper_setup_status_not_paired">Not set up yet.</string>
+    <string name="helper_setup_status_stopped">Paired. The helper isn\'t running.</string>
+    <string name="helper_setup_status_starting">Starting the helper…</string>
+    <string name="helper_setup_ready">Ready. The Pocket XR helper is running.</string>
+    <string name="helper_setup_after_restart">After the phone restarts, tap Start helper once. Wi-Fi needs to be on. You don\'t need to pair again.</string>
+    <string name="helper_setup_check_developer">Developer options on</string>
+    <string name="helper_setup_check_wireless">Wireless debugging on</string>
+    <string name="helper_setup_check_paired">Paired with Pocket XR</string>
+    <string name="helper_setup_next_developer">Settings opens at About phone. Tap Build number 7 times. On Samsung it\'s under Software information. Pocket XR carries on by itself.</string>
+    <string name="helper_setup_next_pair_wireless_off">Settings opens at Wireless debugging. Turn it on, tap the words Wireless debugging, then \"Pair device with pairing code\". Type the code into Pocket XR\'s notification.</string>
+    <string name="helper_setup_next_pair">Settings opens at Wireless debugging. Tap the words Wireless debugging, then \"Pair device with pairing code\". Type the code into Pocket XR\'s notification.</string>
+    <string name="helper_setup_next_wireless">Settings opens at Wireless debugging. Turn it on and the helper starts by itself.</string>
+    <string name="helper_setup_next_start">The helper starts in a few seconds. Wi-Fi needs to be on.</string>
+    <string name="helper_setup_wireless_off">The helper couldn\'t reach Wireless debugging. Turn it on, with the phone on Wi-Fi, and the helper starts by itself.</string>
+    <string name="helper_setup_notif_paired_text">Starting the helper now. Pocket XR comes back when it\'s ready.</string>
+    <string name="helper_setup_notif_timeout">No pairing code came in 3 minutes. Tap Set up helper in Pocket XR to try again.</string>
 </resources>

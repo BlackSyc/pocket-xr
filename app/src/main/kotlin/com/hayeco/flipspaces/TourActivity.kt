@@ -1,10 +1,8 @@
 package com.hayeco.flipspaces
 
-import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.net.Uri
@@ -42,8 +40,8 @@ import com.hayeco.flipspaces.platform.AddonInstaller
 import com.hayeco.flipspaces.platform.DisplayMonitor
 import com.hayeco.flipspaces.platform.ShellAccess
 import com.hayeco.flipspaces.platform.ShizukuBridge
-import com.hayeco.flipspaces.platform.helper.AdbPairing
 import com.hayeco.flipspaces.platform.helper.BuiltInShell
+import com.hayeco.flipspaces.platform.helper.HelperSetup
 import com.hayeco.flipspaces.spatial.SpaceStore
 import com.hayeco.flipspaces.ui.FlipSpacesTheme
 import com.hayeco.flipspaces.ui.tour.TourScreen
@@ -112,8 +110,8 @@ class TourActivity : ComponentActivity() {
                 val helper = remember(asked, helperStatus, builtIn) {
                     if (!builtIn) null
                     else HelperTour.Facts(
-                        developerOptions = globalFlag(Settings.Global.DEVELOPMENT_SETTINGS_ENABLED),
-                        wirelessDebugging = globalFlag(ADB_WIFI_ENABLED),
+                        developerOptions = HelperSetup.globalFlag(this@TourActivity, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED),
+                        wirelessDebugging = HelperSetup.globalFlag(this@TourActivity, HelperSetup.ADB_WIFI_ENABLED),
                         status = debugHelper() ?: helperStatus,
                     )
                 }
@@ -190,47 +188,24 @@ class TourActivity : ComponentActivity() {
     private fun helperAction(action: HelperTour.Action) {
         Log.i(TAG, "tour: helper $action")
         when (action) {
-            HelperTour.Action.OPEN_ABOUT_PHONE -> open(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS))
-            HelperTour.Action.OPEN_DEVELOPER_OPTIONS -> openDeveloperOptions(highlightWireless = false)
-            HelperTour.Action.OPEN_WIRELESS_DEBUGGING -> openDeveloperOptions(highlightWireless = true)
-            HelperTour.Action.PAIR -> {
-                // The code is typed into a notification, so it has to be allowed to show (Android 13 and up).
-                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                    Log.i(TAG, "tour: asking for the notification permission before pairing")
-                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_REQUEST)
-                }
-                AdbPairing.begin(this)
-                openDeveloperOptions(highlightWireless = true)
-            }
-            HelperTour.Action.START -> BuiltInShell.start(this)
+            // Unreleased (built-in helper, stage 2): one button, the next missing step done for the user (HelperSetup).
+            HelperTour.Action.SET_UP -> if (!HelperSetup.askFirst(this, NOTIFICATION_REQUEST)) HelperSetup.go(this, "tour")
             HelperTour.Action.USE_SHIZUKU -> ShellAccess.choose(this, ShellBackend.SHIZUKU)
             HelperTour.Action.USE_HELPER -> ShellAccess.choose(this, ShellBackend.BUILT_IN)
         }
     }
 
-    /**
-     * Developer options; with [highlightWireless], scrolled to Wireless debugging where Settings honours the key. As the
-     * helper's setup screen does ([com.hayeco.flipspaces.platform.helper.ShellHelperActivity]); kept apart so the two
-     * screens can change separately for now. Falls back to About phone where Developer options do not open.
-     */
-    private fun openDeveloperOptions(highlightWireless: Boolean) {
-        val intent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (highlightWireless) {
-            val key = "toggle_adb_wireless"
-            intent.putExtra(":settings:fragment_args_key", key)
-            intent.putExtra(":settings:show_fragment_args", Bundle().apply { putString(":settings:fragment_args_key", key) })
-        }
-        runCatching { startActivity(intent) }
-            .onFailure {
-                Log.w(TAG, "tour: Developer options did not open: ${it.javaClass.simpleName}: ${it.message}")
-                open(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS))
-            }
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == NOTIFICATION_REQUEST) HelperSetup.go(this, "tour")
     }
 
-    /** A 0/1 global setting, or null when it is missing or this app may not read it (some phones hide Wireless debugging's). */
-    private fun globalFlag(name: String): Boolean? = runCatching {
-        Settings.Global.getInt(contentResolver, name, -1).takeIf { it >= 0 }?.let { it != 0 }
-    }.getOrNull()
+    override fun onDestroy() {
+        // Closed for good: nothing waits on Settings for the tour any more. Not on a rotation.
+        if (isFinishing && !isChangingConfigurations) HelperSetup.stopWatching("tour closed")
+        super.onDestroy()
+    }
 
     private fun open(intent: Intent) {
         try {
@@ -263,9 +238,6 @@ class TourActivity : ComponentActivity() {
         private const val TAG = "FlipSpaces/Tour"
         private const val POLL_MS = 800L
         private const val NOTIFICATION_REQUEST = 4110
-
-        /** Settings.Global.ADB_WIFI_ENABLED, hidden from apps' SDK: Wireless debugging's switch. */
-        private const val ADB_WIFI_ENABLED = "adb_wifi_enabled"
 
         /** Shizuku's own download page, which the README's setup links to. */
         const val SHIZUKU_PAGE = "https://shizuku.rikka.app/download/"

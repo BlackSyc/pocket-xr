@@ -7,17 +7,6 @@
     <string name="tour_helper_stopped">Paired, not running</string>
     <string name="tour_helper_starting">Starting…</string>
     <string name="tour_helper_running">Running</string>
-    <string name="tour_helper_after_restart">After the phone restarts, open Pocket XR on Wi-Fi and tap Start again.</string>
-
-    <string name="tour_helper_step_developer">Turn on Developer options. In About phone (Software information on Samsung), tap Build number seven times.</string>
-    <string name="tour_helper_open_about">Open About phone</string>
-    <string name="tour_helper_open_developer">Open Developer options</string>
-    <string name="tour_helper_step_wireless">Turn on Wireless debugging in Developer options. The phone needs Wi-Fi.</string>
-    <string name="tour_helper_open_wireless">Open Wireless debugging</string>
-    <string name="tour_helper_step_pair">Tap Pair. In Wireless debugging, tap \"Pair device with pairing code\". The 6-digit code is shown there. Type it into Pocket XR\'s notification.</string>
-    <string name="tour_helper_pair">Pair</string>
-    <string name="tour_helper_step_start">Start the helper.</string>
-    <string name="tour_helper_start">Start</string>
 
     <string name="tour_helper_use_shizuku">Already use Shizuku?</string>
     <string name="tour_helper_use_own">Use Pocket XR\'s own helper instead</string>

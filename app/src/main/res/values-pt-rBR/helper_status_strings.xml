@@ -14,7 +14,6 @@
     <string name="spatial_flat_not_installed_reason_helper">Os painéis de apps precisam do auxiliar do Pocket XR. Configure-o uma vez com a Depuração sem fio.</string>
     <string name="helper_fix_starting">Iniciando o auxiliar do Pocket XR…</string>
     <string name="helper_fix_started">O auxiliar do Pocket XR está em execução.</string>
-    <string name="helper_fix_wireless_off">O auxiliar não conseguiu iniciar. Ative a Depuração sem fio (o celular precisa estar no Wi-Fi) e toque em Iniciar auxiliar de novo.</string>
     <string name="spatial_mode_needs_shizuku_helper">%1$s. Os painéis de apps precisam dele para criar as telas virtuais.</string>
     <string name="spatial_route_shell_next_helper">o auxiliar do Pocket XR é tentado em seguida</string>
     <string name="spatial_route_start_shizuku_helper">%1$s: inicie-o para que ele possa se conectar no lugar</string>
@@ -47,4 +46,23 @@
     <string name="home_desktop_shizuku_permission_helper">O auxiliar do Pocket XR ainda não está pronto. Abra Configurações, Auxiliar do Pocket XR, e tente de novo.</string>
     <string name="home_desktop_mode_on_helper">Os apps podem abrir nos óculos, mas a transmissão do próprio celular para os óculos e os modos dele ficam desligados até você desligar isto. Precisa do auxiliar do Pocket XR.</string>
     <string name="home_desktop_mode_off_button_helper">Desativar com o auxiliar do Pocket XR</string>
+
+    <!-- The setup screen and the tour: one button that does the next missing step itself (stage 2). -->
+    <string name="helper_setup_intro">O Pocket XR inicia o próprio auxiliar para o Space e as janelas dos apps. Não há nada para instalar. Toque no botão e o Pocket XR leva você a cada configuração necessária.</string>
+    <string name="helper_setup_status_not_paired">Ainda não configurado.</string>
+    <string name="helper_setup_status_stopped">Pareado. O auxiliar não está em execução.</string>
+    <string name="helper_setup_status_starting">Iniciando o auxiliar…</string>
+    <string name="helper_setup_ready">Pronto. O auxiliar do Pocket XR está em execução.</string>
+    <string name="helper_setup_after_restart">Depois que o celular reiniciar, toque uma vez em Iniciar auxiliar. O Wi-Fi precisa estar ligado. Não precisa parear de novo.</string>
+    <string name="helper_setup_check_developer">Opções do desenvolvedor ativadas</string>
+    <string name="helper_setup_check_wireless">Depuração sem fio ativada</string>
+    <string name="helper_setup_check_paired">Pareado com o Pocket XR</string>
+    <string name="helper_setup_next_developer">As Configurações abrem em Sobre o telefone. Toque 7 vezes em Número de compilação. Na Samsung ele fica em Informações do software. O Pocket XR continua sozinho.</string>
+    <string name="helper_setup_next_pair_wireless_off">As Configurações abrem em Depuração sem fio. Ative-a, toque nas palavras Depuração sem fio e depois em \"Parear o dispositivo com um código de pareamento\". Digite o código na notificação do Pocket XR.</string>
+    <string name="helper_setup_next_pair">As Configurações abrem em Depuração sem fio. Toque nas palavras Depuração sem fio e depois em \"Parear o dispositivo com um código de pareamento\". Digite o código na notificação do Pocket XR.</string>
+    <string name="helper_setup_next_wireless">As Configurações abrem em Depuração sem fio. Ative-a e o auxiliar inicia sozinho.</string>
+    <string name="helper_setup_next_start">O auxiliar inicia em alguns segundos. O Wi-Fi precisa estar ligado.</string>
+    <string name="helper_setup_wireless_off">O auxiliar não conseguiu chegar à Depuração sem fio. Ative-a, com o celular no Wi-Fi, e o auxiliar inicia sozinho.</string>
+    <string name="helper_setup_notif_paired_text">Iniciando o auxiliar. O Pocket XR volta quando estiver pronto.</string>
+    <string name="helper_setup_notif_timeout">Nenhum código de pareamento chegou em 3 minutos. Toque em Configurar auxiliar no Pocket XR para tentar de novo.</string>
 </resources>

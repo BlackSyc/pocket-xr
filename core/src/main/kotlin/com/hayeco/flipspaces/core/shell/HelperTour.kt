@@ -66,20 +66,85 @@ object HelperTour {
     /** Start is offered only when there is something to start: paired and not already starting. */
     fun canStart(facts: Facts): Boolean = facts.status == HelperStatus.STOPPED
 
-    /** What the tour's buttons ask for. The last two switch between the helper and Shizuku. */
-    enum class Action { OPEN_ABOUT_PHONE, OPEN_DEVELOPER_OPTIONS, OPEN_WIRELESS_DEBUGGING, PAIR, START, USE_SHIZUKU, USE_HELPER }
-
     /**
-     * The button under [step], or null for none: a done step has none, and Start only when [canStart]. With Developer
-     * options read as off, About phone (where Build number is), as Developer options does not open until they are on.
+     * What the tour's buttons ask for. Unreleased (built-in helper, stage 2): one button, [SET_UP], does the next missing
+     * step itself ([HelperNextStep]), so the steps above it are ticks, not buttons. The last two switch backends.
      */
-    fun action(step: Step, facts: Facts): Action? {
-        if (done(step, facts)) return null
-        return when (step) {
-            Step.DEVELOPER_OPTIONS -> if (facts.developerOptions == false) Action.OPEN_ABOUT_PHONE else Action.OPEN_DEVELOPER_OPTIONS
-            Step.WIRELESS_DEBUGGING -> Action.OPEN_WIRELESS_DEBUGGING
-            Step.PAIR -> Action.PAIR
-            Step.START -> if (canStart(facts)) Action.START else null
-        }
+    enum class Action { SET_UP, USE_SHIZUKU, USE_HELPER }
+}
+
+/**
+ * Unreleased (built-in helper, stage 2): the one "Set up helper" / "Start helper" button. Mike on a Flip 7: the user
+ * should not have to find their way through Settings menus. So the button always does the next missing step itself:
+ * it opens the exact Settings page needed and, where Pocket XR can watch the setting, carries on by itself once it
+ * changes. This is the pure decision; the app does the Android calls (platform/helper HelperSetup).
+ */
+object HelperNextStep {
+    enum class Step {
+        /** Developer options are off: About phone, to tap Build number 7 times. */
+        DEVELOPER_OPTIONS,
+
+        /** Not paired: listen for the pairing code first, then the Wireless debugging page. */
+        PAIR,
+
+        /** Paired but Wireless debugging is off (after a restart): its page, then start once it is on. */
+        WIRELESS_DEBUGGING,
+
+        /** Paired, Wireless debugging on or unreadable: start the helper straight away. */
+        START,
+
+        /** A start is under way: nothing to do but wait. */
+        STARTING,
+
+        /** The helper runs. */
+        READY,
     }
+
+    /** The step for what the phone says now ([HelperTour.Facts]; a setting is null when Android would not say). */
+    fun next(facts: HelperTour.Facts): Step = when {
+        facts.status == HelperStatus.RUNNING -> Step.READY
+        facts.status == HelperStatus.STARTING -> Step.STARTING
+        // Turning Developer options off also turns Wireless debugging off, so even a paired phone starts here again.
+        facts.developerOptions == false -> Step.DEVELOPER_OPTIONS
+        facts.status == HelperStatus.NOT_PAIRED -> Step.PAIR
+        facts.wirelessDebugging == false -> Step.WIRELESS_DEBUGGING
+        // Unreadable counts as on: the start says so if it is not, and the app then opens the page.
+        else -> Step.START
+    }
+
+    /** The one-line hint shown (and toasted) as the step's Settings page opens. */
+    enum class Hint { TAP_BUILD_NUMBER, TURN_ON_WIRELESS_THEN_PAIR, PAIR_WITH_CODE, TURN_ON_WIRELESS, NONE }
+
+    fun hint(step: Step, facts: HelperTour.Facts): Hint = when (step) {
+        Step.DEVELOPER_OPTIONS -> Hint.TAP_BUILD_NUMBER
+        // Pairing needs Wireless debugging on first; when it cannot be read, say so too (it does no harm).
+        Step.PAIR -> if (facts.wirelessDebugging == true) Hint.PAIR_WITH_CODE else Hint.TURN_ON_WIRELESS_THEN_PAIR
+        Step.WIRELESS_DEBUGGING -> Hint.TURN_ON_WIRELESS
+        Step.START, Step.STARTING, Step.READY -> Hint.NONE
+    }
+
+    /** The global setting the app watches while the user is in Settings, so it can carry on by itself. */
+    enum class Watch { DEVELOPER_OPTIONS, WIRELESS_DEBUGGING }
+
+    fun watch(step: Step): Watch? = when (step) {
+        Step.DEVELOPER_OPTIONS -> Watch.DEVELOPER_OPTIONS
+        Step.WIRELESS_DEBUGGING -> Watch.WIRELESS_DEBUGGING
+        // Pairing ends in the notification's reply, not a setting; the rest open nothing.
+        Step.PAIR, Step.START, Step.STARTING, Step.READY -> null
+    }
+
+    /** The button's words: set up before pairing, start after. Null while it runs (the screen says Ready instead). */
+    enum class Button { SET_UP, START }
+
+    fun button(facts: HelperTour.Facts): Button? = when (facts.status) {
+        HelperStatus.RUNNING -> null
+        HelperStatus.NOT_PAIRED -> Button.SET_UP
+        HelperStatus.STOPPED, HelperStatus.STARTING -> Button.START
+    }
+
+    /** The button is greyed while a start is under way, so it is not started twice. */
+    fun enabled(facts: HelperTour.Facts): Boolean = facts.status != HelperStatus.STARTING && facts.status != HelperStatus.RUNNING
+
+    /** The steps (ticks) show only while something is missing. */
+    fun showSteps(facts: HelperTour.Facts): Boolean = facts.status != HelperStatus.RUNNING
 }

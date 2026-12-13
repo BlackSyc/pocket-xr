@@ -7,16 +7,6 @@
     <string name="tour_helper_stopped">Gekoppelt, läuft nicht</string>
     <string name="tour_helper_starting">Startet…</string>
     <string name="tour_helper_running">Läuft</string>
-    <string name="tour_helper_after_restart">Öffne Pocket XR nach einem Neustart des Handys im WLAN und tippe wieder auf „Start“.</string>
-    <string name="tour_helper_step_developer">Schalte die Entwickleroptionen ein. Tippe in „Über das Telefon“ (bei Samsung „Softwareinformationen“) siebenmal auf „Buildnummer“.</string>
-    <string name="tour_helper_open_about">„Über das Telefon“ öffnen</string>
-    <string name="tour_helper_open_developer">Entwickleroptionen öffnen</string>
-    <string name="tour_helper_step_wireless">Schalte in den Entwickleroptionen „Wireless Debugging“ ein. Das Handy braucht WLAN.</string>
-    <string name="tour_helper_open_wireless">„Wireless Debugging“ öffnen</string>
-    <string name="tour_helper_step_pair">Tippe auf „Koppeln“. Tippe in „Wireless Debugging“ auf „Gerät über einen Kopplungscode koppeln“. Dort wird der 6-stellige Code angezeigt. Gib ihn in die Benachrichtigung von Pocket XR ein.</string>
-    <string name="tour_helper_pair">Koppeln</string>
-    <string name="tour_helper_step_start">Starte den Helfer.</string>
-    <string name="tour_helper_start">Start</string>
     <string name="tour_helper_use_shizuku">Nutzt du schon Shizuku?</string>
     <string name="tour_helper_use_own">Stattdessen den eigenen Helfer von Pocket XR nutzen</string>
     <string name="tour_helper_done_remaining">Richte den Pocket XR-Helfer für schwebende Fenster ein.</string>

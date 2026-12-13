@@ -14,7 +14,6 @@
     <string name="spatial_flat_not_installed_reason_helper">Les panneaux d\'apps ont besoin de l\'assistant Pocket XR. Configurez-le une fois avec le débogage sans fil.</string>
     <string name="helper_fix_starting">Démarrage de l\'assistant Pocket XR…</string>
     <string name="helper_fix_started">L\'assistant Pocket XR est lancé.</string>
-    <string name="helper_fix_wireless_off">L\'assistant n\'a pas pu démarrer. Activez Débogage sans fil (le téléphone doit être connecté au Wi-Fi), puis touchez à nouveau Démarrer l\'assistant.</string>
     <string name="spatial_mode_needs_shizuku_helper">%1$s. Les panneaux d\'apps en ont besoin pour créer leurs écrans virtuels.</string>
     <string name="spatial_route_shell_next_helper">l\'assistant Pocket XR est essayé ensuite</string>
     <string name="spatial_route_start_shizuku_helper">%1$s : démarrez-le pour qu\'il puisse se connecter à la place</string>
@@ -47,4 +46,23 @@
     <string name="home_desktop_shizuku_permission_helper">L\'assistant Pocket XR n\'est pas encore prêt. Ouvrez Paramètres, Assistant Pocket XR, puis réessayez.</string>
     <string name="home_desktop_mode_on_helper">Les apps peuvent s\'ouvrir sur les lunettes, mais la diffusion propre du téléphone vers les lunettes et ses modes restent désactivés jusqu\'à ce que vous désactiviez ceci. Nécessite l\'assistant Pocket XR.</string>
     <string name="home_desktop_mode_off_button_helper">Désactiver avec l\'assistant Pocket XR</string>
+
+    <!-- The setup screen and the tour: one button that does the next missing step itself (stage 2). -->
+    <string name="helper_setup_intro">Pocket XR démarre son propre assistant pour le Space et ses fenêtres d\'apps. Rien à installer. Touchez le bouton et Pocket XR vous amène à chaque réglage nécessaire.</string>
+    <string name="helper_setup_status_not_paired">Pas encore configuré.</string>
+    <string name="helper_setup_status_stopped">Associé. L\'assistant n\'est pas lancé.</string>
+    <string name="helper_setup_status_starting">Démarrage de l\'assistant…</string>
+    <string name="helper_setup_ready">Prêt. L\'assistant Pocket XR est lancé.</string>
+    <string name="helper_setup_after_restart">Après un redémarrage du téléphone, touchez une fois Démarrer l\'assistant. Le Wi-Fi doit être activé. Inutile d\'associer à nouveau.</string>
+    <string name="helper_setup_check_developer">Options de développement activées</string>
+    <string name="helper_setup_check_wireless">Débogage sans fil activé</string>
+    <string name="helper_setup_check_paired">Associé à Pocket XR</string>
+    <string name="helper_setup_next_developer">Paramètres s\'ouvre sur À propos du téléphone. Touchez sept fois Numéro de version. Sur Samsung, il se trouve dans Informations sur le logiciel. Pocket XR continue tout seul.</string>
+    <string name="helper_setup_next_pair_wireless_off">Paramètres s\'ouvre sur Débogage sans fil. Activez-le, touchez les mots Débogage sans fil, puis « Associer l\'appareil avec un code d\'association ». Saisissez le code dans la notification de Pocket XR.</string>
+    <string name="helper_setup_next_pair">Paramètres s\'ouvre sur Débogage sans fil. Touchez les mots Débogage sans fil, puis « Associer l\'appareil avec un code d\'association ». Saisissez le code dans la notification de Pocket XR.</string>
+    <string name="helper_setup_next_wireless">Paramètres s\'ouvre sur Débogage sans fil. Activez-le et l\'assistant démarre tout seul.</string>
+    <string name="helper_setup_next_start">L\'assistant démarre dans quelques secondes. Le Wi-Fi doit être activé.</string>
+    <string name="helper_setup_wireless_off">L\'assistant n\'a pas pu joindre Débogage sans fil. Activez-le, avec le téléphone en Wi-Fi, et l\'assistant démarre tout seul.</string>
+    <string name="helper_setup_notif_paired_text">Démarrage de l\'assistant. Pocket XR revient dès qu\'il est prêt.</string>
+    <string name="helper_setup_notif_timeout">Aucun code d\'association en 3 minutes. Touchez Configurer l\'assistant dans Pocket XR pour réessayer.</string>
 </resources>

@@ -129,3 +129,17 @@ data class ModeDecision(val where: String, val choice: ModeChoice, val outcome: 
         return "$where: ${choice.mode.name} -> $outcome; reasons: $reasons"
     }
 }
+
+/**
+ * Unreleased (Mike, 13 Dec 2026, Flip 7: the red "Flat mode: the Pocket XR helper isn't running" card stayed after the
+ * helper started). The banner is set once, when the glasses open; when the shell backend starts or stops it is worked
+ * out again. Only a banner with a shell fix is replaced (one about head tracking or a refused Space is left alone), and
+ * the flat home gives way to the Space once nothing stops it.
+ */
+object ShellBannerRefresh {
+    data class Step(val banner: FlatBanner?, val reopenSpace: Boolean)
+
+    /** Null: leave [shown] as it is. */
+    fun decide(shown: FlatBanner?, now: FlatBanner?, nowSurface: GlassesSurface, glassesPlugged: Boolean, spaceUp: Boolean): Step? =
+        if (shown?.fix == null) null else Step(now, glassesPlugged && !spaceUp && nowSurface == GlassesSurface.SPACE)
+}

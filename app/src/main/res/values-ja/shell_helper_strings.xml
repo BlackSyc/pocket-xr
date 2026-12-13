@@ -8,21 +8,7 @@
     <string name="home_shell_helper_stopped">ペア設定済み、停止中</string>
     <string name="home_shell_helper_not_set_up">未設定</string>
     <string name="home_shell_helper_shizuku">Shizuku を使用中</string>
-    <string name="shell_helper_intro">Pocket XR はスペースとそのアプリウィンドウのために独自のヘルパーを起動するので、Shizuku は不要です。ワイヤレスデバッグで一度ペア設定してから、「開始」をタップしてください。</string>
     <string name="shell_helper_tried">Galaxy Z Flip 7 で動作確認済みです。うまくいかない場合は「ログを送信」をタップしてください。</string>
-    <string name="shell_helper_status_not_paired">まだ設定されていません。下の手順に従ってください。</string>
-    <string name="shell_helper_status_stopped">ペア設定済みです。ヘルパーは実行されていません。「開始」をタップしてください。</string>
-    <string name="shell_helper_status_starting">ヘルパーを起動しています…</string>
-    <string name="shell_helper_status_running">ヘルパーは実行中です。</string>
-    <string name="shell_helper_step_developer">1. 開発者向けオプションをオンにします。設定で「デバイス情報」（Galaxy では「端末情報」）を開き、機種によってはさらに「ソフトウェア情報」を開いて、「ビルド番号」を 7 回タップします。</string>
-    <string name="shell_helper_open_developer">開発者向けオプションを開く</string>
-    <string name="shell_helper_step_wireless">2. 開発者向けオプションで「ワイヤレスデバッグ」をオンにします。スマホが Wi-Fi に接続されている必要があります。</string>
-    <string name="shell_helper_open_wireless">ワイヤレスデバッグを開く</string>
-    <string name="shell_helper_step_pair">3. 下の「ペア設定」をタップします。開発者向けオプションで「ワイヤレスデバッグ」の文字をタップしてそのページを開きます。そこで「ペア設定コードによるデバイスのペア設定」をタップします。6 桁のコードが表示されます。Pocket XR の通知を引き下げ、「コードを入力」をタップしてそのコードを入力します。</string>
-    <string name="shell_helper_pair">ペア設定</string>
-    <string name="shell_helper_step_start">4. 「開始」をタップします。</string>
-    <string name="shell_helper_restart_note">スマホを再起動したら、ここに戻ってもう一度「開始」をタップしてください。Wi-Fi とワイヤレスデバッグがオンである必要があります。もう一度ペア設定する必要はありません。</string>
-    <string name="shell_helper_start">開始</string>
     <string name="shell_helper_stop">停止</string>
     <string name="shell_helper_forget">ペア設定を削除</string>
     <string name="shell_helper_problem">最後の問題</string>
@@ -41,7 +27,5 @@
     <string name="shell_helper_notif_bad_code">6 桁のコードではありません。もう一度お試しください。</string>
     <string name="shell_helper_notif_pairing">ペア設定中…</string>
     <string name="shell_helper_notif_paired_title">Pocket XR のペア設定が完了しました</string>
-    <string name="shell_helper_notif_paired_text">Pocket XR を開いて「開始」をタップしてください。</string>
     <string name="shell_helper_notif_failed_title">ペア設定できませんでした</string>
-    <string name="shell_helper_notif_timeout">3 分以内にペア設定コードが届きませんでした。もう一度試すには、Pocket XR で「ペア設定」をタップしてください。</string>
 </resources>

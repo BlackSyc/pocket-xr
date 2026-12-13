@@ -7,16 +7,6 @@
     <string name="tour_helper_stopped">已配對，未執行</string>
     <string name="tour_helper_starting">正在啟動…</string>
     <string name="tour_helper_running">執行中</string>
-    <string name="tour_helper_after_restart">手機重新開機後，請在連上 Wi-Fi 的情況下開啟 Pocket XR，再次輕觸「啟動」。</string>
-    <string name="tour_helper_step_developer">開啟開發人員選項。在「關於手機」(Samsung 手機為「軟體資訊」) 中輕觸「版本號碼」七次。</string>
-    <string name="tour_helper_open_about">開啟「關於手機」</string>
-    <string name="tour_helper_open_developer">開啟開發人員選項</string>
-    <string name="tour_helper_step_wireless">在開發人員選項中開啟「無線偵錯」。手機需要連上 Wi-Fi。</string>
-    <string name="tour_helper_open_wireless">開啟無線偵錯</string>
-    <string name="tour_helper_step_pair">輕觸「配對」。在「無線偵錯」中輕觸「使用配對碼配對裝置」。6 位數代碼會顯示在那裡。將它輸入到 Pocket XR 的通知中。</string>
-    <string name="tour_helper_pair">配對</string>
-    <string name="tour_helper_step_start">啟動小幫手。</string>
-    <string name="tour_helper_start">啟動</string>
     <string name="tour_helper_use_shizuku">已經在使用 Shizuku？</string>
     <string name="tour_helper_use_own">改用 Pocket XR 自己的小幫手</string>
     <string name="tour_helper_done_remaining">設定 Pocket XR 小幫手，以使用浮動視窗。</string>

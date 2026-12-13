@@ -10,21 +10,7 @@
     <string name="home_shell_helper_not_set_up">Not set up</string>
     <string name="home_shell_helper_shizuku">Using Shizuku</string>
     <!-- The setup screen. -->
-    <string name="shell_helper_intro">Pocket XR starts its own helper for the Space and its app windows, so Shizuku isn\'t needed. Pair it once with Wireless debugging, then tap Start.</string>
     <string name="shell_helper_tried">Tried on a Galaxy Z Flip 7. If something fails, tap Send logs.</string>
-    <string name="shell_helper_status_not_paired">Not set up yet. Follow the steps below.</string>
-    <string name="shell_helper_status_stopped">Paired. The helper isn\'t running. Tap Start.</string>
-    <string name="shell_helper_status_starting">The helper is starting…</string>
-    <string name="shell_helper_status_running">The helper is running.</string>
-    <string name="shell_helper_step_developer">1. Turn on Developer options. In Settings, open About phone, then Software information on some phones, and tap Build number seven times.</string>
-    <string name="shell_helper_open_developer">Open Developer options</string>
-    <string name="shell_helper_step_wireless">2. In Developer options, turn on Wireless debugging. The phone must be on Wi-Fi.</string>
-    <string name="shell_helper_open_wireless">Open Wireless debugging</string>
-    <string name="shell_helper_step_pair">3. Tap Pair below. In Developer options, tap the words Wireless debugging to open its page. There, tap \"Pair device with pairing code\". A 6-digit code shows. Pull down Pocket XR\'s notification, tap Enter code and type that code.</string>
-    <string name="shell_helper_pair">Pair</string>
-    <string name="shell_helper_step_start">4. Tap Start.</string>
-    <string name="shell_helper_restart_note">After the phone restarts, come back here and tap Start again. Wi-Fi and Wireless debugging must be on. You don\'t need to pair again.</string>
-    <string name="shell_helper_start">Start</string>
     <string name="shell_helper_stop">Stop</string>
     <string name="shell_helper_forget">Forget pairing</string>
     <string name="shell_helper_problem">Last problem</string>
@@ -45,7 +31,5 @@
     <string name="shell_helper_notif_bad_code">That isn\'t a 6-digit code. Try again.</string>
     <string name="shell_helper_notif_pairing">Pairing…</string>
     <string name="shell_helper_notif_paired_title">Pocket XR is paired</string>
-    <string name="shell_helper_notif_paired_text">Open Pocket XR and tap Start.</string>
     <string name="shell_helper_notif_failed_title">Pairing didn\'t work</string>
-    <string name="shell_helper_notif_timeout">No pairing code came in 3 minutes. Tap Pair in Pocket XR to try again.</string>
 </resources>

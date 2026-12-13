@@ -74,22 +74,6 @@ class HelperTourTest {
         assertEquals(Step.DEVELOPER_OPTIONS, HelperTour.current(off))
     }
 
-    @Test fun buttons() {
-        val fresh = facts(dev = false, wifi = false, status = HelperStatus.NOT_PAIRED)
-        // Developer options do not open until they are on: About phone, where Build number is.
-        assertEquals(HelperTour.Action.OPEN_ABOUT_PHONE, HelperTour.action(Step.DEVELOPER_OPTIONS, fresh))
-        assertEquals(HelperTour.Action.OPEN_DEVELOPER_OPTIONS, HelperTour.action(Step.DEVELOPER_OPTIONS, facts(null, null, HelperStatus.NOT_PAIRED)))
-        assertEquals(HelperTour.Action.OPEN_WIRELESS_DEBUGGING, HelperTour.action(Step.WIRELESS_DEBUGGING, fresh))
-        assertEquals(HelperTour.Action.PAIR, HelperTour.action(Step.PAIR, fresh))
-        // Nothing to start before pairing, nor while a start is under way.
-        assertNull(HelperTour.action(Step.START, fresh))
-        assertNull(HelperTour.action(Step.START, facts(true, true, HelperStatus.STARTING)))
-        assertEquals(HelperTour.Action.START, HelperTour.action(Step.START, facts(true, true, HelperStatus.STOPPED)))
-        // Done steps have no button.
-        assertNull(HelperTour.action(Step.PAIR, facts(true, true, HelperStatus.STOPPED)))
-        Step.entries.forEach { assertNull(HelperTour.action(it, facts(true, true, HelperStatus.RUNNING))) }
-    }
-
     @Test fun nothingReadableStillLightsTheFirstStep() {
         assertEquals(Step.DEVELOPER_OPTIONS, HelperTour.current(facts(null, null, HelperStatus.NOT_PAIRED)))
     }

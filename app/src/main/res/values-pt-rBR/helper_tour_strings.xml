@@ -7,16 +7,6 @@
     <string name="tour_helper_stopped">Pareado, não está em execução</string>
     <string name="tour_helper_starting">Iniciando…</string>
     <string name="tour_helper_running">Em execução</string>
-    <string name="tour_helper_after_restart">Depois que o celular reiniciar, abra o Pocket XR no Wi-Fi e toque em Iniciar de novo.</string>
-    <string name="tour_helper_step_developer">Ative as Opções do desenvolvedor. Em Sobre o telefone (Informações do software no Samsung), toque 7 vezes em Número de compilação.</string>
-    <string name="tour_helper_open_about">Abrir Sobre o telefone</string>
-    <string name="tour_helper_open_developer">Abrir Opções do desenvolvedor</string>
-    <string name="tour_helper_step_wireless">Ative a Depuração sem fio nas Opções do desenvolvedor. O celular precisa de Wi-Fi.</string>
-    <string name="tour_helper_open_wireless">Abrir Depuração sem fio</string>
-    <string name="tour_helper_step_pair">Toque em Parear. Na Depuração sem fio, toque em \"Parear o dispositivo com um código de pareamento\". O código de 6 dígitos aparece lá. Digite-o na notificação do Pocket XR.</string>
-    <string name="tour_helper_pair">Parear</string>
-    <string name="tour_helper_step_start">Inicie o auxiliar.</string>
-    <string name="tour_helper_start">Iniciar</string>
     <string name="tour_helper_use_shizuku">Já usa o Shizuku?</string>
     <string name="tour_helper_use_own">Usar o auxiliar próprio do Pocket XR em vez disso</string>
     <string name="tour_helper_done_remaining">Configure o auxiliar do Pocket XR para as janelas flutuantes.</string>

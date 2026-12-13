@@ -148,6 +148,7 @@ object GlassesAutoOpen {
                 val glasses = glassesId()
                 spaceUpWhenShizukuLost = glasses != null && SpaceActivity.runningOn(glasses) != null
                 Log.i(TAG, "${shellName(backend)} stopped; " + if (spaceUpWhenShizukuLost) "the Space stays up on display $glasses with placeholders" else "no Space up on the glasses")
+                refreshBanner("${shellName(backend)} stopped")
             }
         }
 
@@ -157,6 +158,7 @@ object GlassesAutoOpen {
                 Log.i(TAG, "${shellName(backend)} is back; checking the glasses again")
                 appContext?.let { com.hayeco.flipspaces.spatial.PlainDisplaySession.restoreLeftOver(it) }
                 serviceBack("${shellName(backend)} is back")
+                refreshBanner("${shellName(backend)} is back")
                 schedule()
             }
         }
@@ -405,6 +407,29 @@ object GlassesAutoOpen {
      * reopens the panels; if the Space went away while Shizuku was down and the glasses are
      * still plugged in, it opens again, with its saved panels.
      */
+    /**
+     * Unreleased (Mike, 13 Dec 2026): the flat banner was set when the glasses opened and stayed after the helper
+     * started. It is worked out again here ([com.hayeco.flipspaces.core.spatial.ShellBannerRefresh]), and the flat
+     * home gives way to the Space when nothing else stops it.
+     */
+    private fun refreshBanner(why: String) {
+        val context = appContext ?: return
+        val shell = ShizukuBridge.status(context)
+        val choice = SpatialModeChooser.choose(HeadTracker.status.value, shell)
+        val glasses = glassesId()
+        val step = com.hayeco.flipspaces.core.spatial.ShellBannerRefresh.decide(
+            SpacesState.banner.value, SpaceRouter.bannerFor(choice, shell), SpaceRouter.surfaceFor(choice),
+            glassesPlugged = glasses != null, spaceUp = glasses != null && SpaceActivity.runningOn(glasses) != null,
+        ) ?: return
+        SpacesState.setBanner(step.banner)
+        Log.i(TAG, "$why: the flat banner is now " + (step.banner?.title?.let { "\"$it\"" } ?: "gone") +
+            if (step.reopenSpace) "; opening the Space on display $glasses in place of the flat home" else "")
+        if (step.reopenSpace) {
+            opened.removeAll { it.startsWith("$glasses/") }
+            slippedFrom = glasses
+        }
+    }
+
     private fun serviceBack(why: String) {
         val context = appContext ?: return
         // Only after Shizuku took the Space's service down: a first connection restores nothing.

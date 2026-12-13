@@ -83,7 +83,9 @@ internal object AdbPairing {
                 Log.i(TAG, "pairing: paired")
                 BuiltInShell.setPaired(app, true)
                 main.post { end(app, keepNotification = true) }
-                notify(app, R.string.shell_helper_notif_paired_title, app.getString(R.string.shell_helper_notif_paired_text), reply = false, ongoing = false)
+                notify(app, R.string.shell_helper_notif_paired_title, app.getString(R.string.helper_setup_notif_paired_text), reply = false, ongoing = false)
+                // Unreleased (built-in helper, stage 2): no separate Start tap; the helper starts and Pocket XR comes back.
+                HelperSetup.paired(app)
             } catch (e: Exception) {
                 val why = "${e.javaClass.simpleName}: ${e.message}"
                 Log.w(TAG, "pairing failed: $why", e)
@@ -108,7 +110,7 @@ internal object AdbPairing {
         if (pairing) return
         Log.i(TAG, "pairing: stopped after ${TIMEOUT_MS / 60_000} minutes (pairing port ${if (port > 0) "found" else "never found"})")
         end(context, keepNotification = true)
-        notify(context, R.string.shell_helper_notif_failed_title, context.getString(R.string.shell_helper_notif_timeout), reply = false, ongoing = false)
+        notify(context, R.string.shell_helper_notif_failed_title, context.getString(R.string.helper_setup_notif_timeout), reply = false, ongoing = false)
     }
 
     private fun notify(context: Context, titleRes: Int, text: String, reply: Boolean, ongoing: Boolean) {
@@ -118,8 +120,11 @@ internal object AdbPairing {
                 NotificationChannel(CHANNEL, context.getString(R.string.shell_helper_channel), NotificationManager.IMPORTANCE_HIGH),
             )
         }
+        // Unreleased (built-in helper, stage 2): while a code is awaited, a tap opens Wireless debugging, where the code
+        // is; Pocket XR may not open it by itself from the background. Afterwards, Pocket XR's setup screen.
+        val target = if (ongoing) wirelessDebuggingIntent() else Intent(context, ShellHelperActivity::class.java)
         val open = PendingIntent.getActivity(
-            context, 0, Intent(context, ShellHelperActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            context, if (ongoing) 2 else 0, target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val builder = Notification.Builder(context, CHANNEL)
@@ -145,6 +150,14 @@ internal object AdbPairing {
         runCatching { manager.notify(NOTIFICATION_ID, builder.build()) }
             .onFailure { Log.w(TAG, "pairing notification not shown: ${it.javaClass.simpleName}: ${it.message}") }
     }
+}
+
+/** Developer options scrolled to Wireless debugging, as [HelperSetup.openWirelessDebugging] opens it. */
+private fun wirelessDebuggingIntent(): Intent {
+    val key = "toggle_adb_wireless"
+    return Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+        .putExtra(":settings:fragment_args_key", key)
+        .putExtra(":settings:show_fragment_args", android.os.Bundle().apply { putString(":settings:fragment_args_key", key) })
 }
 
 /** The pairing notification's reply. */

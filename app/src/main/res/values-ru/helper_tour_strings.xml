@@ -7,16 +7,6 @@
     <string name="tour_helper_stopped">Подключён, не запущен</string>
     <string name="tour_helper_starting">Запускается…</string>
     <string name="tour_helper_running">Запущен</string>
-    <string name="tour_helper_after_restart">После перезагрузки телефона откройте Pocket XR при включённом Wi-Fi и снова нажмите «Запустить».</string>
-    <string name="tour_helper_step_developer">Включите «Параметры разработчика». В «Сведениях о телефоне» (на Samsung — «Сведения о ПО») нажмите «Номер сборки» семь раз.</string>
-    <string name="tour_helper_open_about">Открыть «Сведения о телефоне»</string>
-    <string name="tour_helper_open_developer">Открыть «Параметры разработчика»</string>
-    <string name="tour_helper_step_wireless">Включите «Отладку по Wi-Fi» в «Параметрах разработчика». Телефону нужен Wi-Fi.</string>
-    <string name="tour_helper_open_wireless">Открыть «Отладку по Wi-Fi»</string>
-    <string name="tour_helper_step_pair">Нажмите «Подключить». В «Отладке по Wi-Fi» нажмите «Подключить устройство с помощью кода подключения». Там появится 6-значный код. Введите его в уведомлении Pocket XR.</string>
-    <string name="tour_helper_pair">Подключить</string>
-    <string name="tour_helper_step_start">Запустите помощника.</string>
-    <string name="tour_helper_start">Запустить</string>
     <string name="tour_helper_use_shizuku">Уже пользуетесь Shizuku?</string>
     <string name="tour_helper_use_own">Использовать собственного помощника Pocket XR вместо Shizuku</string>
     <string name="tour_helper_done_remaining">Настройте помощника Pocket XR для плавающих окон.</string>

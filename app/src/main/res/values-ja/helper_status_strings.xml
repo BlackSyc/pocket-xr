@@ -14,7 +14,6 @@
     <string name="spatial_flat_not_installed_reason_helper">アプリのパネルには Pocket XR ヘルパーが必要です。ワイヤレスデバッグで一度設定してください。</string>
     <string name="helper_fix_starting">Pocket XR ヘルパーを起動しています…</string>
     <string name="helper_fix_started">Pocket XR ヘルパーは実行中です。</string>
-    <string name="helper_fix_wireless_off">ヘルパーを起動できませんでした。ワイヤレスデバッグをオンにして（スマホが Wi-Fi に接続されている必要があります）、もう一度「ヘルパーを開始」をタップしてください。</string>
     <string name="spatial_mode_needs_shizuku_helper">%1$s。アプリのパネルが仮想ディスプレイを作成するにはヘルパーが必要です。</string>
     <string name="spatial_route_shell_next_helper">次に Pocket XR ヘルパーを試します</string>
     <string name="spatial_route_start_shizuku_helper">%1$s: 代わりに接続できるよう、ヘルパーを起動してください</string>
@@ -47,4 +46,23 @@
     <string name="home_desktop_shizuku_permission_helper">Pocket XR ヘルパーの準備がまだできていません。「設定」&gt;「Pocket XR ヘルパー」を開いてから、もう一度お試しください。</string>
     <string name="home_desktop_mode_on_helper">アプリをグラスで開けますが、これをオフにするまで、スマホ自体のグラスへのキャストとそのモードはオフのままです。Pocket XR ヘルパーが必要です。</string>
     <string name="home_desktop_mode_off_button_helper">Pocket XR ヘルパーでオフにする</string>
+
+    <!-- The setup screen and the tour: one button that does the next missing step itself (stage 2). -->
+    <string name="helper_setup_intro">Pocket XR はスペースとそのアプリウィンドウのために独自のヘルパーを起動します。インストールするものはありません。ボタンをタップすると、Pocket XR が必要な設定ごとに案内します。</string>
+    <string name="helper_setup_status_not_paired">まだ設定されていません。</string>
+    <string name="helper_setup_status_stopped">ペア設定済みです。ヘルパーは実行されていません。</string>
+    <string name="helper_setup_status_starting">ヘルパーを起動しています…</string>
+    <string name="helper_setup_ready">準備完了です。Pocket XR ヘルパーが実行中です。</string>
+    <string name="helper_setup_after_restart">スマホを再起動したら、「ヘルパーを開始」を一度タップしてください。Wi-Fi がオンである必要があります。もう一度ペア設定する必要はありません。</string>
+    <string name="helper_setup_check_developer">開発者向けオプションがオン</string>
+    <string name="helper_setup_check_wireless">ワイヤレスデバッグがオン</string>
+    <string name="helper_setup_check_paired">Pocket XR とペア設定済み</string>
+    <string name="helper_setup_next_developer">設定の「デバイス情報」が開きます。「ビルド番号」を 7 回タップしてください。Galaxy では「ソフトウェア情報」の中にあります。あとは Pocket XR が自動で進めます。</string>
+    <string name="helper_setup_next_pair_wireless_off">設定の「ワイヤレスデバッグ」が開きます。オンにして「ワイヤレスデバッグ」の文字をタップし、「ペア設定コードによるデバイスのペア設定」をタップしてください。コードは Pocket XR の通知に入力します。</string>
+    <string name="helper_setup_next_pair">設定の「ワイヤレスデバッグ」が開きます。「ワイヤレスデバッグ」の文字をタップし、「ペア設定コードによるデバイスのペア設定」をタップしてください。コードは Pocket XR の通知に入力します。</string>
+    <string name="helper_setup_next_wireless">設定の「ワイヤレスデバッグ」が開きます。オンにすると、ヘルパーが自動で起動します。</string>
+    <string name="helper_setup_next_start">ヘルパーは数秒で起動します。Wi-Fi がオンである必要があります。</string>
+    <string name="helper_setup_wireless_off">ヘルパーがワイヤレスデバッグに接続できませんでした。スマホを Wi-Fi につないだままオンにすると、ヘルパーが自動で起動します。</string>
+    <string name="helper_setup_notif_paired_text">ヘルパーを起動しています。準備ができたら Pocket XR に戻ります。</string>
+    <string name="helper_setup_notif_timeout">3 分以内にペア設定コードが届きませんでした。Pocket XR で「ヘルパーを設定」をタップしてやり直してください。</string>
 </resources>

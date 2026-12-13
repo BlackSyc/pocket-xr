@@ -14,7 +14,6 @@
     <string name="spatial_flat_not_installed_reason_helper">App-Panels brauchen den Pocket XR-Helfer. Richte ihn einmal über „Wireless Debugging“ ein.</string>
     <string name="helper_fix_starting">Der Pocket XR-Helfer wird gestartet…</string>
     <string name="helper_fix_started">Der Pocket XR-Helfer läuft.</string>
-    <string name="helper_fix_wireless_off">Der Helfer konnte nicht starten. Schalte „Wireless Debugging“ ein (das Handy muss im WLAN sein) und tippe dann noch einmal auf „Helfer starten“.</string>
     <string name="spatial_mode_needs_shizuku_helper">%1$s. App-Panels brauchen ihn, um ihre virtuellen Displays zu erstellen.</string>
     <string name="spatial_route_shell_next_helper">als Nächstes wird der Pocket XR-Helfer versucht</string>
     <string name="spatial_route_start_shizuku_helper">%1$s: starte ihn, damit er sich stattdessen verbinden kann</string>
@@ -47,4 +46,23 @@
     <string name="home_desktop_shizuku_permission_helper">Der Pocket XR-Helfer ist noch nicht bereit. Öffne Einstellungen, Pocket XR-Helfer und versuche es dann noch einmal.</string>
     <string name="home_desktop_mode_on_helper">Apps können sich auf der Brille öffnen, aber das eigene Casting deines Handys zur Brille und seine Modi bleiben aus, bis du das ausschaltest. Braucht den Pocket XR-Helfer.</string>
     <string name="home_desktop_mode_off_button_helper">Mit dem Pocket XR-Helfer ausschalten</string>
+
+    <!-- The setup screen and the tour: one button that does the next missing step itself (stage 2). -->
+    <string name="helper_setup_intro">Pocket XR startet einen eigenen Helfer für den Space und seine App-Fenster. Du musst nichts installieren. Tippe auf den Button und Pocket XR bringt dich zu jeder Einstellung, die es braucht.</string>
+    <string name="helper_setup_status_not_paired">Noch nicht eingerichtet.</string>
+    <string name="helper_setup_status_stopped">Gekoppelt. Der Helfer läuft nicht.</string>
+    <string name="helper_setup_status_starting">Der Helfer startet…</string>
+    <string name="helper_setup_ready">Bereit. Der Pocket XR-Helfer läuft.</string>
+    <string name="helper_setup_after_restart">Tippe nach einem Neustart des Handys einmal auf „Helfer starten“. Das WLAN muss an sein. Neu koppeln musst du nicht.</string>
+    <string name="helper_setup_check_developer">Entwickleroptionen an</string>
+    <string name="helper_setup_check_wireless">„Wireless Debugging“ an</string>
+    <string name="helper_setup_check_paired">Mit Pocket XR gekoppelt</string>
+    <string name="helper_setup_next_developer">Die Einstellungen öffnen sich bei „Über das Telefon“. Tippe siebenmal auf „Buildnummer“. Bei Samsung steht sie unter „Softwareinformationen“. Pocket XR macht danach von selbst weiter.</string>
+    <string name="helper_setup_next_pair_wireless_off">Die Einstellungen öffnen sich bei „Wireless Debugging“. Schalte es ein, tippe auf die Worte „Wireless Debugging“ und dann auf „Gerät über einen Kopplungscode koppeln“. Gib den Code in die Benachrichtigung von Pocket XR ein.</string>
+    <string name="helper_setup_next_pair">Die Einstellungen öffnen sich bei „Wireless Debugging“. Tippe auf die Worte „Wireless Debugging“ und dann auf „Gerät über einen Kopplungscode koppeln“. Gib den Code in die Benachrichtigung von Pocket XR ein.</string>
+    <string name="helper_setup_next_wireless">Die Einstellungen öffnen sich bei „Wireless Debugging“. Schalte es ein, dann startet der Helfer von selbst.</string>
+    <string name="helper_setup_next_start">Der Helfer startet in ein paar Sekunden. Das WLAN muss an sein.</string>
+    <string name="helper_setup_wireless_off">Der Helfer hat „Wireless Debugging“ nicht erreicht. Schalte es ein, mit dem Handy im WLAN, dann startet der Helfer von selbst.</string>
+    <string name="helper_setup_notif_paired_text">Der Helfer startet jetzt. Pocket XR kommt zurück, sobald er bereit ist.</string>
+    <string name="helper_setup_notif_timeout">In 3 Minuten kam kein Kopplungscode. Tippe in Pocket XR auf „Helfer einrichten“, um es noch mal zu versuchen.</string>
 </resources>

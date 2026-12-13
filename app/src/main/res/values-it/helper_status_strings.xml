@@ -14,7 +14,6 @@
     <string name="spatial_flat_not_installed_reason_helper">I pannelli delle app hanno bisogno dell\'helper di Pocket XR. Configuralo una volta con Debug wireless.</string>
     <string name="helper_fix_starting">Avvio dell\'helper di Pocket XR…</string>
     <string name="helper_fix_started">L\'helper di Pocket XR è in esecuzione.</string>
-    <string name="helper_fix_wireless_off">L\'helper non si è avviato. Attiva Debug wireless (il telefono deve essere connesso al Wi-Fi), poi tocca di nuovo Avvia helper.</string>
     <string name="spatial_mode_needs_shizuku_helper">%1$s. I pannelli delle app ne hanno bisogno per creare i loro display virtuali.</string>
     <string name="spatial_route_shell_next_helper">poi si prova l\'helper di Pocket XR</string>
     <string name="spatial_route_start_shizuku_helper">%1$s: avvialo così può connettersi al suo posto</string>
@@ -47,4 +46,23 @@
     <string name="home_desktop_shizuku_permission_helper">L\'helper di Pocket XR non è ancora pronto. Apri Impostazioni, Helper di Pocket XR, poi riprova.</string>
     <string name="home_desktop_mode_on_helper">Le app possono aprirsi sugli occhiali, ma la trasmissione del telefono agli occhiali e le sue modalità restano disattivate finché non disattivi questa opzione. Richiede l\'helper di Pocket XR.</string>
     <string name="home_desktop_mode_off_button_helper">Disattiva con l\'helper di Pocket XR</string>
+
+    <!-- The setup screen and the tour: one button that does the next missing step itself (stage 2). -->
+    <string name="helper_setup_intro">Pocket XR avvia un proprio helper per lo Space e le sue finestre delle app. Non c\'è niente da installare. Tocca il pulsante e Pocket XR ti porta a ogni impostazione che serve.</string>
+    <string name="helper_setup_status_not_paired">Non ancora configurato.</string>
+    <string name="helper_setup_status_stopped">Accoppiato. L\'helper non è in esecuzione.</string>
+    <string name="helper_setup_status_starting">Avvio dell\'helper…</string>
+    <string name="helper_setup_ready">Pronto. L\'helper di Pocket XR è in esecuzione.</string>
+    <string name="helper_setup_after_restart">Dopo il riavvio del telefono, tocca una volta Avvia helper. Il Wi-Fi deve essere attivo. Non serve accoppiare di nuovo.</string>
+    <string name="helper_setup_check_developer">Opzioni sviluppatore attive</string>
+    <string name="helper_setup_check_wireless">Debug wireless attivo</string>
+    <string name="helper_setup_check_paired">Accoppiato con Pocket XR</string>
+    <string name="helper_setup_next_developer">Impostazioni si apre su Info sul telefono. Tocca Numero build 7 volte. Su Samsung si trova in Informazioni software. Pocket XR prosegue da solo.</string>
+    <string name="helper_setup_next_pair_wireless_off">Impostazioni si apre su Debug wireless. Attivalo, tocca le parole Debug wireless, poi \"Accoppia dispositivo con codice di accoppiamento\". Scrivi il codice nella notifica di Pocket XR.</string>
+    <string name="helper_setup_next_pair">Impostazioni si apre su Debug wireless. Tocca le parole Debug wireless, poi \"Accoppia dispositivo con codice di accoppiamento\". Scrivi il codice nella notifica di Pocket XR.</string>
+    <string name="helper_setup_next_wireless">Impostazioni si apre su Debug wireless. Attivalo e l\'helper si avvia da solo.</string>
+    <string name="helper_setup_next_start">L\'helper si avvia tra pochi secondi. Il Wi-Fi deve essere attivo.</string>
+    <string name="helper_setup_wireless_off">L\'helper non ha raggiunto Debug wireless. Attivalo, con il telefono sul Wi-Fi, e l\'helper si avvia da solo.</string>
+    <string name="helper_setup_notif_paired_text">Avvio dell\'helper. Pocket XR torna quando è pronto.</string>
+    <string name="helper_setup_notif_timeout">Nessun codice di accoppiamento in 3 minuti. Tocca Configura helper in Pocket XR per riprovare.</string>
 </resources>

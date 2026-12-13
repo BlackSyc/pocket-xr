@@ -14,7 +14,6 @@
     <string name="spatial_flat_not_installed_reason_helper">Панелям приложений нужен помощник Pocket XR. Один раз настройте его через «Отладку по Wi-Fi».</string>
     <string name="helper_fix_starting">Запуск помощника Pocket XR…</string>
     <string name="helper_fix_started">Помощник Pocket XR запущен.</string>
-    <string name="helper_fix_wireless_off">Помощник не запустился. Включите «Отладку по Wi-Fi» (телефон должен быть подключён к Wi-Fi), затем снова нажмите «Запустить помощника».</string>
     <string name="spatial_mode_needs_shizuku_helper">%1$s. Он нужен панелям приложений, чтобы создавать виртуальные дисплеи.</string>
     <string name="spatial_route_shell_next_helper">следующим пробуем помощник Pocket XR</string>
     <string name="spatial_route_start_shizuku_helper">%1$s: запустите его, чтобы подключиться через него</string>
@@ -47,4 +46,23 @@
     <string name="home_desktop_shizuku_permission_helper">Помощник Pocket XR ещё не готов. Откройте «Настройки», «Помощник Pocket XR», затем попробуйте ещё раз.</string>
     <string name="home_desktop_mode_on_helper">Приложения могут открываться в очках, но собственная трансляция телефона на очки и её режимы останутся выключенными, пока вы не выключите это. Нужен помощник Pocket XR.</string>
     <string name="home_desktop_mode_off_button_helper">Выключить через помощника Pocket XR</string>
+
+    <!-- The setup screen and the tour: one button that does the next missing step itself (stage 2). -->
+    <string name="helper_setup_intro">Pocket XR запускает собственного помощника для Space и окон приложений. Ничего устанавливать не нужно. Нажмите кнопку, и Pocket XR проведёт вас по всем нужным настройкам.</string>
+    <string name="helper_setup_status_not_paired">Ещё не настроен.</string>
+    <string name="helper_setup_status_stopped">Подключён. Помощник не запущен.</string>
+    <string name="helper_setup_status_starting">Помощник запускается…</string>
+    <string name="helper_setup_ready">Готово. Помощник Pocket XR запущен.</string>
+    <string name="helper_setup_after_restart">После перезагрузки телефона один раз нажмите «Запустить помощника». Wi-Fi должен быть включён. Подключать заново не нужно.</string>
+    <string name="helper_setup_check_developer">«Параметры разработчика» включены</string>
+    <string name="helper_setup_check_wireless">«Отладка по Wi-Fi» включена</string>
+    <string name="helper_setup_check_paired">Подключён к Pocket XR</string>
+    <string name="helper_setup_next_developer">Откроются «Сведения о телефоне». Нажмите «Номер сборки» 7 раз. На Samsung он в разделе «Сведения о ПО». Дальше Pocket XR продолжит сам.</string>
+    <string name="helper_setup_next_pair_wireless_off">Откроется «Отладка по Wi-Fi». Включите её, нажмите на слова «Отладка по Wi-Fi», затем «Подключить устройство с помощью кода подключения». Введите код в уведомлении Pocket XR.</string>
+    <string name="helper_setup_next_pair">Откроется «Отладка по Wi-Fi». Нажмите на слова «Отладка по Wi-Fi», затем «Подключить устройство с помощью кода подключения». Введите код в уведомлении Pocket XR.</string>
+    <string name="helper_setup_next_wireless">Откроется «Отладка по Wi-Fi». Включите её, и помощник запустится сам.</string>
+    <string name="helper_setup_next_start">Помощник запустится через несколько секунд. Wi-Fi должен быть включён.</string>
+    <string name="helper_setup_wireless_off">Помощник не смог связаться с «Отладкой по Wi-Fi». Включите её, когда телефон подключён к Wi-Fi, и помощник запустится сам.</string>
+    <string name="helper_setup_notif_paired_text">Помощник запускается. Pocket XR вернётся, когда всё будет готово.</string>
+    <string name="helper_setup_notif_timeout">За 3 минуты код подключения не пришёл. Нажмите «Настроить помощника» в Pocket XR, чтобы попробовать ещё раз.</string>
 </resources>

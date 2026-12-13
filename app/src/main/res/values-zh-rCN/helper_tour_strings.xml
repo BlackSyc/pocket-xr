@@ -7,16 +7,6 @@
     <string name="tour_helper_stopped">已配对，未运行</string>
     <string name="tour_helper_starting">正在启动…</string>
     <string name="tour_helper_running">运行中</string>
-    <string name="tour_helper_after_restart">手机重启后，请在连接 Wi-Fi 的情况下打开 Pocket XR，再次点按“启动”。</string>
-    <string name="tour_helper_step_developer">开启开发者选项。在“关于手机”（三星手机为“软件信息”）中点按“编译编号”七次。</string>
-    <string name="tour_helper_open_about">打开“关于手机”</string>
-    <string name="tour_helper_open_developer">打开开发者选项</string>
-    <string name="tour_helper_step_wireless">在开发者选项中开启“无线调试”。手机需要连接 Wi-Fi。</string>
-    <string name="tour_helper_open_wireless">打开无线调试</string>
-    <string name="tour_helper_step_pair">点按“配对”。在“无线调试”中点按“使用配对码配对设备”。6 位数代码会显示在那里。将它输入 Pocket XR 的通知中。</string>
-    <string name="tour_helper_pair">配对</string>
-    <string name="tour_helper_step_start">启动助手。</string>
-    <string name="tour_helper_start">启动</string>
     <string name="tour_helper_use_shizuku">已经在用 Shizuku？</string>
     <string name="tour_helper_use_own">改用 Pocket XR 自己的助手</string>
     <string name="tour_helper_done_remaining">设置 Pocket XR 助手，以使用悬浮窗口。</string>
