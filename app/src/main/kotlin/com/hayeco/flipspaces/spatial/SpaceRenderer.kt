@@ -4994,7 +4994,13 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
     private fun openPending(nowMs: Long) {
         if (!PanelHost.ready) {
             val waiting = when (shizuku) {
-                ShizukuStatus.READY -> str(R.string.space_starting_service)
+                // Unreleased (Crr66, Galaxy S20 on 1.6.86: YouTube's window said this for good): after the first four tries
+                // (about 15 s) the service is not starting, it is refused; say so and what to do, not "starting".
+                ShizukuStatus.READY -> if (PanelHost.bindTries > SERVICE_STUCK_TRIES) {
+                    str(com.hayeco.flipspaces.platform.helper.HelperFix.res(R.string.space_service_not_answering, R.string.space_service_not_answering_helper))
+                } else {
+                    str(R.string.space_starting_service)
+                }
                 // Unreleased (built-in helper, stage 2): the label names the helper while it is the backend; so does the advice.
                 else -> str(com.hayeco.flipspaces.platform.helper.HelperFix.res(R.string.space_shizuku_setup, R.string.space_shizuku_setup_helper), shizuku.label)
             }
@@ -6550,6 +6556,8 @@ private const val CONTROL_DIM = 0.3f
 /** 5 Dec 2026: the cursor's dark outline, beyond each mark's edge as a share of its size, and how dark ([SpaceRenderer.drawOutline]). */
 private const val OUTLINE_OUT = 0.22f
 private const val OUTLINE_ALPHA = 0.85f
+/** Unreleased (Crr66): bind tries with no panel service before the window says it is not answering (1+2+4+8 s waits). */
+private const val SERVICE_STUCK_TRIES = 4
 private const val CURSOR_DOT = 0.62f
 private const val CURSOR_DOT_CORE = 0.74f
 private const val CURSOR_RING = 1.45f
