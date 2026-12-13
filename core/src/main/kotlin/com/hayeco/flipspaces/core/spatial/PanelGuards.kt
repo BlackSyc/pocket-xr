@@ -80,8 +80,27 @@ class EmptyPanelDetector(private val graceMs: Long = 3000, private val confirmCh
         emptyChecks = 0
     }
 
-    /** One check of the display; true when the app is now taken as closed. Unknown ([tasks] null) never counts. */
-    fun sample(tasks: DisplayTasks?, nowMs: Long): Boolean {
+    /** True while the phone was locked at the last check: the first check after it waits out [graceMs] again. */
+    private var wasLocked = false
+
+    /**
+     * One check of the display; true when the app is now taken as closed. Unknown ([tasks] null) never counts.
+     *
+     * Unreleased (Mike's Flip 7 on 1.6.87, 13 Dec 2026: locking the phone with a Space open turned every window into App
+     * closed): while the phone is [locked] Android stops the apps on the windows' displays, so their tasks are there but
+     * none is visible. A locked phone never counts, and after it unlocks the apps get [graceMs] to show again.
+     */
+    fun sample(tasks: DisplayTasks?, nowMs: Long, locked: Boolean = false): Boolean {
+        if (locked) {
+            wasLocked = true
+            emptyChecks = 0
+            return false
+        }
+        if (wasLocked) {
+            wasLocked = false
+            launched(nowMs)
+            return false
+        }
         if (tasks == null) return false
         if (launchedMs != Long.MIN_VALUE && nowMs - launchedMs < graceMs) {
             emptyChecks = 0

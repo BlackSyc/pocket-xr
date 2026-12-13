@@ -4100,6 +4100,16 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         }
     }
 
+    /**
+     * Unreleased (Mike's Flip 7 on 1.6.87, 13 Dec 2026: locking the phone turned every window into App closed): true while
+     * the phone is locked or its screen is off, when Android keeps the windows' apps hidden ([EmptyPanelDetector.sample]).
+     */
+    private fun phoneLocked(): Boolean {
+        val keyguard = context.getSystemService(android.app.KeyguardManager::class.java)
+        val power = context.getSystemService(android.os.PowerManager::class.java)
+        return keyguard?.isKeyguardLocked == true || power?.isInteractive == false
+    }
+
     /** 0.5.56: the windows' rates by use ([updatePanelRates]). GL thread. */
     private val panelRates = com.hayeco.flipspaces.core.spatial.PanelRatePolicy()
     private var ratesRetainedMs = 0L
@@ -4125,7 +4135,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                     p.tasksPending = false
                     val now = p.state as? PanelState.Showing ?: return@onGl
                     if (p.removed || now.displayId != display || now.appClosed) return@onGl
-                    if (p.empty.sample(tasks, SystemClock.uptimeMillis())) {
+                    if (p.empty.sample(tasks, SystemClock.uptimeMillis(), locked = phoneLocked())) {
                         // PC screens are separate windows of one package, never one app moved to a newer window (Mike's
                         // glasses, 19 Nov 2026: closing PC screen 1 said it "moved" to PC screen 2).
                         val pcScreen = com.hayeco.flipspaces.pcscreen.PcScreenSlots.slotOf(p.panel.activityName) >= 0
