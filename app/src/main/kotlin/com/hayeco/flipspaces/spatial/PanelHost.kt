@@ -311,6 +311,12 @@ object PanelHost {
     }
 
     private val retry = BindRetry()
+
+    /**
+     * Unreleased (Crr66, Galaxy S20 on 1.6.86: windows said "Starting the panel service" for good): bind tries since the
+     * last connection. Shizuku answering while every try gets no service used to look like a start in progress.
+     */
+    val bindTries: Int get() = retry.tries
     private var retryPending = false
     private val retryRunnable = Runnable { retryBind() }
 
