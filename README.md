@@ -179,9 +179,9 @@ The [Roadmap](https://github.com/pocket-xr/pocket-xr/issues/11) has the full lis
    with the signing fingerprint under [Updates](#updates), and all the code is here to read.
 2. **Set up the Pocket XR helper** in the tour's checklist. There is nothing else to install. Pocket XR starts its
    own helper over Android's Wireless debugging, and uses it to create a window for each app and to start the Space on
-   the glasses. You set it up once: turn on Developer options, turn on Wireless debugging (the phone needs Wi-Fi), tap
-   Pair and type the 6-digit code into Pocket XR's notification, then tap Start. After the phone restarts, open
-   Pocket XR on Wi-Fi and tap Start again. Without the helper, apps open as ordinary desktop windows instead.
+   the glasses. You set it up once with one button: Pocket XR opens each setting it needs (Developer options, then
+   Wireless debugging, which needs Wi-Fi), you tap Pair and type the 6-digit code into Pocket XR's notification, and
+   the helper starts by itself. After the phone restarts, open Pocket XR on Wi-Fi and tap Start again. Without the helper, apps open as ordinary desktop windows instead.
 3. **Optional: install [the add-on](#the-add-on)** for your phone's notifications in the glasses and the cursor outside
    the Space. The trackpad's first tutorial and the glasses setup check have an **Install add-on** button: it downloads
    the newest add-on and opens Android's install prompt. The first time, Android asks you to allow Pocket XR to install
