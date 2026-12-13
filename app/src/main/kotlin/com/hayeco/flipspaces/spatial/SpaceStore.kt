@@ -777,9 +777,15 @@ class SpaceStore(context: Context) {
      * keeps the phone's screen awake and wakes it when it comes up. Off, the screen sleeps on its
      * own timeout and stays dark while the glasses are used with the hands.
      */
-    /** 0.5.52: window displays on the shell's virtual device (Developer test; [PanelHost.onVirtualDevice]). */
+    /**
+     * 0.5.52: window displays on the shell's virtual device ([PanelHost.onVirtualDevice]). Unreleased (Mike: "users need to
+     * be able to use pocket xr while their phone is locked"): on by default. On Mike's Flip 7 (One UI, Android 16) the plain
+     * window displays carry OWN_DISPLAY_GROUP and ALWAYS_UNLOCKED but still land in the phone's display group 0, so locking
+     * the phone hides every window app (visibleTasks=0); a virtual device's displays get a group of their own. The
+     * Developer switch still turns it off, and Android 13 and below always get plain displays.
+     */
     var panelsOnVirtualDevice: Boolean
-        get() = prefs.getBoolean(KEY_PANELS_ON_VIRTUAL_DEVICE, false)
+        get() = prefs.getBoolean(KEY_PANELS_ON_VIRTUAL_DEVICE, true)
         set(value) = prefs.edit().putBoolean(KEY_PANELS_ON_VIRTUAL_DEVICE, value).apply()
 
     var trackpadKeepsScreenOn: Boolean
