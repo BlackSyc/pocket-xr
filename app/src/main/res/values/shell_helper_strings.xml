@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Unreleased (built-in helper, stage 2): English for now; the translations follow. -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<!-- Unreleased (built-in helper, stage 2): Translated into every locale (machine-written, not yet reviewed). -->
+<resources>
     <string name="shell_helper_title">Pocket XR helper</string>
     <!-- The row in the main Settings list and its one-line status. -->
     <string name="home_shell_helper">Pocket XR helper</string>

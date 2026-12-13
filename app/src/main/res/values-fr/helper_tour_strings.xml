@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine-written translation (built-in helper, stage 2); not yet reviewed by a native speaker. -->
+<resources>
+    <string name="tour_helper">Assistant Pocket XR</string>
+    <string name="tour_helper_what">Pocket XR démarre son propre assistant pour donner à chaque app sa propre fenêtre flottante. Configurez-le une fois ici. Rien d\'autre à installer.</string>
+    <string name="tour_helper_not_paired">Pas encore configuré</string>
+    <string name="tour_helper_stopped">Associé, arrêté</string>
+    <string name="tour_helper_starting">Démarrage…</string>
+    <string name="tour_helper_running">En cours</string>
+    <string name="tour_helper_after_restart">Après un redémarrage du téléphone, ouvrez Pocket XR en Wi-Fi et touchez à nouveau Démarrer.</string>
+    <string name="tour_helper_step_developer">Activez les Options de développement. Dans À propos du téléphone (Informations sur le logiciel sur Samsung), touchez sept fois Numéro de version.</string>
+    <string name="tour_helper_open_about">Ouvrir À propos du téléphone</string>
+    <string name="tour_helper_open_developer">Ouvrir les Options de développement</string>
+    <string name="tour_helper_step_wireless">Activez Débogage sans fil dans les Options de développement. Le téléphone doit être en Wi-Fi.</string>
+    <string name="tour_helper_open_wireless">Ouvrir Débogage sans fil</string>
+    <string name="tour_helper_step_pair">Touchez Associer. Dans Débogage sans fil, touchez « Associer l\'appareil avec un code d\'association ». Le code à 6 chiffres s\'y affiche. Tapez-le dans la notification de Pocket XR.</string>
+    <string name="tour_helper_pair">Associer</string>
+    <string name="tour_helper_step_start">Démarrez l\'assistant.</string>
+    <string name="tour_helper_start">Démarrer</string>
+    <string name="tour_helper_use_shizuku">Vous utilisez déjà Shizuku ?</string>
+    <string name="tour_helper_use_own">Utiliser plutôt l\'assistant de Pocket XR</string>
+    <string name="tour_helper_done_remaining">Configurez l\'assistant Pocket XR, pour les fenêtres flottantes.</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine-written translation (built-in helper, stage 2); not yet reviewed by a native speaker. -->
+<resources>
+    <string name="shell_helper_title">Helper di Pocket XR</string>
+    <string name="home_shell_helper">Helper di Pocket XR</string>
+    <string name="home_shell_helper_running">In esecuzione</string>
+    <string name="home_shell_helper_starting">Avvio…</string>
+    <string name="home_shell_helper_stopped">Accoppiato, non in esecuzione</string>
+    <string name="home_shell_helper_not_set_up">Non configurato</string>
+    <string name="home_shell_helper_shizuku">Usa Shizuku</string>
+    <string name="shell_helper_intro">Pocket XR avvia un proprio helper per lo Spazio e le sue finestre delle app, quindi Shizuku non serve. Accoppialo una volta con Debug wireless, poi tocca Avvia.</string>
+    <string name="shell_helper_tried">Provato su un Galaxy Z Flip 7. Se qualcosa non va, tocca Invia log.</string>
+    <string name="shell_helper_status_not_paired">Non ancora configurato. Segui i passaggi qui sotto.</string>
+    <string name="shell_helper_status_stopped">Accoppiato. L\'helper non è in esecuzione. Tocca Avvia.</string>
+    <string name="shell_helper_status_starting">L\'helper si sta avviando…</string>
+    <string name="shell_helper_status_running">L\'helper è in esecuzione.</string>
+    <string name="shell_helper_step_developer">1. Attiva le Opzioni sviluppatore. In Impostazioni, apri Info sul telefono, poi Informazioni software su alcuni telefoni, e tocca Numero build sette volte.</string>
+    <string name="shell_helper_open_developer">Apri Opzioni sviluppatore</string>
+    <string name="shell_helper_step_wireless">2. In Opzioni sviluppatore, attiva Debug wireless. Il telefono deve essere connesso al Wi-Fi.</string>
+    <string name="shell_helper_open_wireless">Apri Debug wireless</string>
+    <string name="shell_helper_step_pair">3. Tocca Accoppia qui sotto. In Opzioni sviluppatore, tocca le parole Debug wireless per aprirne la pagina. Lì, tocca \"Accoppia dispositivo con codice di accoppiamento\". Compare un codice di 6 cifre. Abbassa la notifica di Pocket XR, tocca Inserisci codice e digita quel codice.</string>
+    <string name="shell_helper_pair">Accoppia</string>
+    <string name="shell_helper_step_start">4. Tocca Avvia.</string>
+    <string name="shell_helper_restart_note">Dopo il riavvio del telefono, torna qui e tocca di nuovo Avvia. Wi-Fi e Debug wireless devono essere attivi. Non serve accoppiarlo di nuovo.</string>
+    <string name="shell_helper_start">Avvia</string>
+    <string name="shell_helper_stop">Ferma</string>
+    <string name="shell_helper_forget">Elimina accoppiamento</string>
+    <string name="shell_helper_problem">Ultimo problema</string>
+    <string name="shell_helper_send_logs">Invia log</string>
+    <string name="shell_helper_shizuku_hint">Usi già Shizuku?</string>
+    <string name="shell_helper_use_shizuku">Usa invece Shizuku</string>
+    <string name="shell_helper_using_shizuku">Pocket XR sta usando Shizuku. Il suo helper non viene usato.</string>
+    <string name="shell_helper_use_helper">Usa invece l\'helper di Pocket XR</string>
+    <string name="shell_helper_channel">Accoppiamento dell\'helper di Pocket XR</string>
+    <string name="shell_helper_notif_searching_title">In attesa del codice di accoppiamento</string>
+    <string name="shell_helper_notif_searching_text">In Debug wireless, tocca \"Accoppia dispositivo con codice di accoppiamento\".</string>
+    <string name="shell_helper_notif_found_title">Codice di accoppiamento trovato</string>
+    <string name="shell_helper_notif_found_text">Tocca Inserisci codice e digita il codice di 6 cifre mostrato da Debug wireless.</string>
+    <string name="shell_helper_notif_reply">Inserisci codice</string>
+    <string name="shell_helper_notif_code_label">Codice di 6 cifre</string>
+    <string name="shell_helper_notif_bad_code">Non è un codice di 6 cifre. Riprova.</string>
+    <string name="shell_helper_notif_pairing">Accoppiamento…</string>
+    <string name="shell_helper_notif_paired_title">Pocket XR è accoppiato</string>
+    <string name="shell_helper_notif_paired_text">Apri Pocket XR e tocca Avvia.</string>
+    <string name="shell_helper_notif_failed_title">L\'accoppiamento non è riuscito</string>
+    <string name="shell_helper_notif_timeout">Nessun codice di accoppiamento in 3 minuti. Tocca Accoppia in Pocket XR per riprovare.</string>
+</resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Unreleased (built-in helper, stage 2): the tour's setup step for Pocket XR's own helper. English only for now. -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <string name="tour_helper">Pocket XR helper</string>
     <string name="tour_helper_what">Pocket XR starts its own helper to give each app its own floating window. Set it up once here. Nothing else to install.</string>
     <string name="tour_helper_not_paired">Not set up yet</string>

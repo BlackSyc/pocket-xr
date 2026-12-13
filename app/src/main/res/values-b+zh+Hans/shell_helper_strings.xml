@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine-written translation (built-in helper, stage 2); not yet reviewed by a native speaker. -->
+<resources>
+    <string name="shell_helper_title">Pocket XR 助手</string>
+    <string name="home_shell_helper">Pocket XR 助手</string>
+    <string name="home_shell_helper_running">运行中</string>
+    <string name="home_shell_helper_starting">正在启动…</string>
+    <string name="home_shell_helper_stopped">已配对，未运行</string>
+    <string name="home_shell_helper_not_set_up">未设置</string>
+    <string name="home_shell_helper_shizuku">正在使用 Shizuku</string>
+    <string name="shell_helper_intro">Pocket XR 会为空间及其应用窗口启动自己的助手，因此不需要 Shizuku。通过“无线调试”配对一次，然后点按“启动”。</string>
+    <string name="shell_helper_tried">已在 Galaxy Z Flip 7 上测试。如果出现问题，请点按“发送日志”。</string>
+    <string name="shell_helper_status_not_paired">尚未设置。请按照下面的步骤操作。</string>
+    <string name="shell_helper_status_stopped">已配对。助手未运行。请点按“启动”。</string>
+    <string name="shell_helper_status_starting">助手正在启动…</string>
+    <string name="shell_helper_status_running">助手正在运行。</string>
+    <string name="shell_helper_step_developer">1. 开启开发者选项。在“设置”中打开“关于手机”，部分手机还需再打开“软件信息”，然后点按“编译编号”七次。</string>
+    <string name="shell_helper_open_developer">打开开发者选项</string>
+    <string name="shell_helper_step_wireless">2. 在开发者选项中开启“无线调试”。手机必须连接 Wi-Fi。</string>
+    <string name="shell_helper_open_wireless">打开无线调试</string>
+    <string name="shell_helper_step_pair">3. 点按下方的“配对”。在开发者选项中，点按“无线调试”这几个字以打开其页面。在该页面点按“使用配对码配对设备”。屏幕上会显示一个 6 位数代码。下拉 Pocket XR 的通知，点按“输入代码”并输入该代码。</string>
+    <string name="shell_helper_pair">配对</string>
+    <string name="shell_helper_step_start">4. 点按“启动”。</string>
+    <string name="shell_helper_restart_note">手机重启后，请回到这里再次点按“启动”。必须开启 Wi-Fi 和“无线调试”。无需重新配对。</string>
+    <string name="shell_helper_start">启动</string>
+    <string name="shell_helper_stop">停止</string>
+    <string name="shell_helper_forget">取消配对</string>
+    <string name="shell_helper_problem">最近的问题</string>
+    <string name="shell_helper_send_logs">发送日志</string>
+    <string name="shell_helper_shizuku_hint">已经在用 Shizuku？</string>
+    <string name="shell_helper_use_shizuku">改用 Shizuku</string>
+    <string name="shell_helper_using_shizuku">Pocket XR 正在使用 Shizuku，不使用它自己的助手。</string>
+    <string name="shell_helper_use_helper">改用 Pocket XR 的助手</string>
+    <string name="shell_helper_channel">Pocket XR 助手配对</string>
+    <string name="shell_helper_notif_searching_title">正在等待配对码</string>
+    <string name="shell_helper_notif_searching_text">在“无线调试”中点按“使用配对码配对设备”。</string>
+    <string name="shell_helper_notif_found_title">已找到配对码</string>
+    <string name="shell_helper_notif_found_text">点按“输入代码”，然后输入“无线调试”显示的 6 位数代码。</string>
+    <string name="shell_helper_notif_reply">输入代码</string>
+    <string name="shell_helper_notif_code_label">6 位数代码</string>
+    <string name="shell_helper_notif_bad_code">这不是 6 位数代码。请重试。</string>
+    <string name="shell_helper_notif_pairing">正在配对…</string>
+    <string name="shell_helper_notif_paired_title">Pocket XR 已配对</string>
+    <string name="shell_helper_notif_paired_text">打开 Pocket XR 并点按“启动”。</string>
+    <string name="shell_helper_notif_failed_title">配对失败</string>
+    <string name="shell_helper_notif_timeout">3 分钟内未收到配对码。在 Pocket XR 中点按“配对”重试。</string>
+</resources>

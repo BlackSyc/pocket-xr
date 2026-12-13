@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Unreleased (built-in helper, stage 2): the words used instead of the Shizuku ones while Pocket XR's own helper is the
-  backend. Each is named like the Shizuku string it stands in for, with _helper. English for now; the translations follow.
+  backend. Each is named like the Shizuku string it stands in for, with _helper. Translated into every locale (machine-written, not yet reviewed).
 -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <!-- Core's status words (ShizukuStatus.label). The helper never asks for permission; no_permission is a fallback. -->
     <string name="core_shizuku_not_installed_helper">The Pocket XR helper isn\'t set up</string>
     <string name="core_shizuku_not_running_helper">The Pocket XR helper isn\'t running</string>

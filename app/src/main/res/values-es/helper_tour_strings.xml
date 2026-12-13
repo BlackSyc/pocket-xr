@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine-written translation (built-in helper, stage 2); not yet reviewed by a native speaker. -->
+<resources>
+    <string name="tour_helper">Asistente de Pocket XR</string>
+    <string name="tour_helper_what">Pocket XR inicia su propio asistente para dar a cada app su propia ventana flotante. Configúralo aquí una vez. No hay que instalar nada más.</string>
+    <string name="tour_helper_not_paired">Aún sin configurar</string>
+    <string name="tour_helper_stopped">Vinculado, no está en marcha</string>
+    <string name="tour_helper_starting">Iniciando…</string>
+    <string name="tour_helper_running">En marcha</string>
+    <string name="tour_helper_after_restart">Después de reiniciar el teléfono, abre Pocket XR con Wi-Fi y toca Iniciar otra vez.</string>
+    <string name="tour_helper_step_developer">Activa las Opciones de desarrollador. En Acerca del teléfono (Información de software en Samsung), toca Número de compilación siete veces.</string>
+    <string name="tour_helper_open_about">Abrir Acerca del teléfono</string>
+    <string name="tour_helper_open_developer">Abrir Opciones de desarrollador</string>
+    <string name="tour_helper_step_wireless">Activa Depuración inalámbrica en Opciones de desarrollador. El teléfono necesita Wi-Fi.</string>
+    <string name="tour_helper_open_wireless">Abrir Depuración inalámbrica</string>
+    <string name="tour_helper_step_pair">Toca Vincular. En Depuración inalámbrica, toca \"Vincular dispositivo con código de vinculación\". Allí se muestra el código de 6 dígitos. Escríbelo en la notificación de Pocket XR.</string>
+    <string name="tour_helper_pair">Vincular</string>
+    <string name="tour_helper_step_start">Inicia el asistente.</string>
+    <string name="tour_helper_start">Iniciar</string>
+    <string name="tour_helper_use_shizuku">¿Ya usas Shizuku?</string>
+    <string name="tour_helper_use_own">Usar el propio asistente de Pocket XR en su lugar</string>
+    <string name="tour_helper_done_remaining">Configura el asistente de Pocket XR para las ventanas flotantes.</string>
+</resources>

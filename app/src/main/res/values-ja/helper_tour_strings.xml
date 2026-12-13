@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine-written translation (built-in helper, stage 2); not yet reviewed by a native speaker. -->
+<resources>
+    <string name="tour_helper">Pocket XR ヘルパー</string>
+    <string name="tour_helper_what">Pocket XR は独自のヘルパーを起動して、アプリごとにフローティングウィンドウを用意します。ここで一度設定してください。ほかにインストールするものはありません。</string>
+    <string name="tour_helper_not_paired">まだ設定されていません</string>
+    <string name="tour_helper_stopped">ペア設定済み、停止中</string>
+    <string name="tour_helper_starting">起動中…</string>
+    <string name="tour_helper_running">実行中</string>
+    <string name="tour_helper_after_restart">スマホを再起動したら、Wi-Fi に接続した状態で Pocket XR を開き、もう一度「開始」をタップしてください。</string>
+    <string name="tour_helper_step_developer">開発者向けオプションをオンにします。「デバイス情報」（Samsung では「ソフトウェア情報」）で「ビルド番号」を 7 回タップします。</string>
+    <string name="tour_helper_open_about">デバイス情報を開く</string>
+    <string name="tour_helper_open_developer">開発者向けオプションを開く</string>
+    <string name="tour_helper_step_wireless">開発者向けオプションで「ワイヤレスデバッグ」をオンにします。スマホに Wi-Fi 接続が必要です。</string>
+    <string name="tour_helper_open_wireless">ワイヤレスデバッグを開く</string>
+    <string name="tour_helper_step_pair">「ペア設定」をタップします。ワイヤレスデバッグで「ペア設定コードによるデバイスのペア設定」をタップすると、6 桁のコードが表示されます。そのコードを Pocket XR の通知に入力します。</string>
+    <string name="tour_helper_pair">ペア設定</string>
+    <string name="tour_helper_step_start">ヘルパーを起動します。</string>
+    <string name="tour_helper_start">開始</string>
+    <string name="tour_helper_use_shizuku">すでに Shizuku を使っていますか？</string>
+    <string name="tour_helper_use_own">代わりに Pocket XR 独自のヘルパーを使う</string>
+    <string name="tour_helper_done_remaining">フローティングウィンドウを使うには、Pocket XR ヘルパーを設定してください。</string>
+</resources>
