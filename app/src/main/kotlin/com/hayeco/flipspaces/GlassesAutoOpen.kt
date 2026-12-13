@@ -343,7 +343,10 @@ object GlassesAutoOpen {
                 PlainDisplaySession.unplugged(context)
                 alive?.closeForUnplug("the glasses display is gone")
             }
-            PlugInBranch.SPACE_KEPT, PlugInBranch.MAIN_SCREEN, PlugInBranch.MIRROR_ONLY, PlugInBranch.ALREADY_OPENED -> Unit
+            // Unreleased (Mike's Flip 7 and Aura, 13 Dec 2026): a Space kept here that was opened on the phone takes the
+            // glasses' display, so it asks them for 3D again ([SpaceActivity.onGlassesDisplay]).
+            PlugInBranch.SPACE_KEPT -> SpaceActivity.runningOn(display!!.id)?.onGlassesDisplay(display.id, "the plug-in check kept it")
+            PlugInBranch.MAIN_SCREEN, PlugInBranch.MIRROR_ONLY, PlugInBranch.ALREADY_OPENED -> Unit
             PlugInBranch.NOT_OPENED -> ModeLog.decided("plug-in, display ${display!!.id}", choice, "not opened: no Pocket XR screen in front, the pointer service is off and Shizuku is not ready")
             PlugInBranch.OPEN_FROM_FRONT_SCREEN, PlugInBranch.OPEN_FROM_POINTER_SERVICE, PlugInBranch.OPEN_WITH_SHELL -> {
                 claim(PlugIn.key(display!!.id, surface))
