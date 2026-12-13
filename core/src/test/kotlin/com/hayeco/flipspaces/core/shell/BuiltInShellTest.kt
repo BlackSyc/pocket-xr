@@ -62,8 +62,13 @@ class BuiltInShellTest {
         assertTrue(cmd.contains("setsid app_process"))
         assertTrue(cmd.contains("nohup app_process"))
         assertTrue(cmd.contains(">/data/local/tmp/pocketxr-helper.log 2>&1"))
-        assertTrue(cmd.startsWith("pkill pocketxr_helper"))
-        assertTrue(cmd.endsWith("echo POCKETXR_HELPER_STARTED \$!"))
+        assertTrue(cmd.startsWith("pkill -f '^pocketxr_helper'"))
+        // shellhelper2: waits for the helper's first line before the shell exits, then prints the pid it saved.
+        assertTrue(cmd.contains("pid=\$!;"))
+        assertTrue(cmd.contains("grep -q 'helper starting' /data/local/tmp/pocketxr-helper.log"))
+        assertTrue(cmd.indexOf("grep -q") < cmd.indexOf("echo POCKETXR_HELPER_STARTED"))
+        assertTrue(cmd.endsWith("echo POCKETXR_HELPER_STARTED \$pid"))
+        assertEquals("pkill -f '^pocketxr_helper' >/dev/null 2>&1; echo stopped", HelperLaunch.stopCommand())
         assertTrue(HelperLaunch.PROCESS_NAME.length <= 15)
     }
 

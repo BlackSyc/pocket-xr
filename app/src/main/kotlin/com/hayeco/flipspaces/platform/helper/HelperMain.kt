@@ -38,7 +38,7 @@ object HelperMain {
             HelperLog.line("usage: HelperMain <package> <app uid> <versionCode>; got ${args.toList()}")
             exitProcess(2)
         }
-        HelperLog.line("helper starting: pid ${Process.myPid()}, uid ${Process.myUid()}, Android ${Build.VERSION.SDK_INT}, for $packageName (uid $appUid), versionCode $versionCode")
+        HelperLog.line("${com.hayeco.flipspaces.core.shell.HelperLaunch.STARTING_LINE}: pid ${Process.myPid()}, uid ${Process.myUid()}, Android ${Build.VERSION.SDK_INT}, for $packageName (uid $appUid), versionCode $versionCode")
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             HelperLog.line("helper crashed on ${t.name}: ${e.javaClass.name}: ${e.message}\n${e.stackTraceToString()}")
             exitProcess(1)
