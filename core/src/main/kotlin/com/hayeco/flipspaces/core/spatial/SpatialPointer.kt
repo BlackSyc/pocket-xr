@@ -393,6 +393,13 @@ class SpatialPointer(var frustum: ViewFrustum, settings: PointerSettings = Point
      */
     var pressFilter: ((Ray) -> Boolean)? = null
 
+    /**
+     * Unreleased (Mike, 13 Dec 2026, Flip 7: a window held by its title bar stayed held when Home opened the launcher,
+     * and the scroll strip then resized it behind the launcher): true while the launcher (or the control sheets) is
+     * open, wherever the ray is. Windows held from the trackpad are let go then ([dropHoldsUnderLauncher]).
+     */
+    var launcherOpen: (() -> Boolean)? = null
+
     /** The panel and zone under the main ray at the last update, for drawing the hover state. */
     val hover: PanelHit? get() = main.hover
 
@@ -1123,6 +1130,7 @@ class SpatialPointer(var frustum: ViewFrustum, settings: PointerSettings = Point
             setHandsAside(layout, out)
             return
         }
+        dropHoldsUnderLauncher(layout, out)
         // 0.5.88: while every window is held from the trackpad, its gestures move them all ([allSignal]).
         allHold?.let { h -> if (allSignal(h, signal, head, layout, out)) return }
         when (signal) {
@@ -2451,6 +2459,23 @@ class SpatialPointer(var frustum: ViewFrustum, settings: PointerSettings = Point
                 out += SpaceAction.Touch(t.panelId, TouchPhase.UP, t.u, t.v)
                 it.remove()
             }
+        }
+    }
+
+    /**
+     * Unreleased (Mike, 13 Dec 2026): with the launcher open, the windows behind it take nothing, so a window held from
+     * the trackpad (or all of them) is let go where it is before the signal is read. The strip, a two finger drag or a
+     * pinch then reach the launcher, not a window.
+     */
+    private fun dropHoldsUnderLauncher(layout: SpaceLayout, out: MutableList<SpaceAction>) {
+        if (launcherOpen?.invoke() != true) return
+        if (main.grab is Holding) {
+            out += SpaceAction.Note("the launcher is open: the held window is let go where it is")
+            release(main, layout, out, cancel = false)
+        }
+        allHold?.takeIf { !it.byHands }?.let {
+            out += SpaceAction.Note("the launcher is open: the held windows are let go where they are")
+            allEnd(it, layout, out, cancel = false)
         }
     }
 

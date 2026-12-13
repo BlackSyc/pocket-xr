@@ -23,7 +23,8 @@ import com.hayeco.flipspaces.platform.ShizukuBridge
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import rikka.shizuku.Shizuku
+import com.hayeco.flipspaces.core.shell.ShellBackend
+import com.hayeco.flipspaces.platform.ShellAccess
 import java.util.concurrent.Executors
 
 /**
@@ -176,16 +177,31 @@ object PanelHost {
     @Volatile private var appContext: Context? = null
     private var listening = false
 
-    /** Shizuku came back (started again after a stop or reboot): bind again if a Space wants panels. */
-    private val binderReceived = Shizuku.OnBinderReceivedListener {
-        Log.i(TAG, "Shizuku binder received")
-        appContext?.let { ctx -> main.post { if (wanted) connect(ctx) } }
+    /**
+     * Unreleased (built-in shell helper): Shizuku's binder listeners, or the built-in helper's, through [ShellAccess].
+     * Only the chosen backend's news counts; the bound one's loss also counts after a switch.
+     */
+    private val shellListener = object : ShellAccess.Listener {
+        /** The backend came back (started again after a stop or reboot): bind again if a Space wants panels. */
+        override fun available(backend: ShellBackend) {
+            if (backend != ShellAccess.backend()) return
+            Log.i(TAG, "${backend.name} shell available")
+            appContext?.let { ctx -> main.post { if (wanted) connect(ctx) } }
+        }
+
+        override fun lost(backend: ShellBackend) {
+            if (backend != (bound?.backend ?: ShellAccess.backend())) return
+            when (backend) {
+                // Shizuku stopped: the panel process may live on with its displays, so they are released through it.
+                ShellBackend.SHIZUKU -> lost(PanelLoss.SHIZUKU_DIED, "Shizuku stopped")
+                // The built-in helper hosts the panel service in its own process: both are gone.
+                ShellBackend.BUILT_IN -> main.post { if (host != null) lost(PanelLoss.SERVICE_DIED, "the built-in shell helper stopped") }
+            }
+        }
     }
 
-    /** Shizuku stopped: the panel process may live on with its displays, so they are released through it. */
-    private val binderDead = Shizuku.OnBinderDeadListener {
-        lost(PanelLoss.SHIZUKU_DIED, "Shizuku stopped")
-    }
+    /** The backend the panel service was last bound through (unbound through the same one after a switch). */
+    @Volatile private var bound: ShellAccess? = null
 
     /** True between connect and disconnect: a Space wants the panel service. */
     @Volatile private var wanted = false
@@ -224,9 +240,10 @@ object PanelHost {
      * (0.4.4). Needs the Shizuku server; without it the record went with it.
      */
     private fun dropRecord(why: String) {
-        if (!runCatching { Shizuku.pingBinder() }.getOrDefault(false)) return
+        val shell = bound ?: ShellAccess.current()
+        if (!shell.alive()) return
         val context = appContext ?: return
-        runCatching { Shizuku.unbindUserService(serviceArgs(context), connection, true) }
+        runCatching { shell.unbindPanelHost(context, connection, SERVICE_VERSION, remove = true) }
             .onSuccess { Log.i(TAG, "removed Shizuku's record of the panel service ($why)") }
             .onFailure { Log.w(TAG, "removing Shizuku's record of the panel service failed: ${it.javaClass.simpleName}: ${it.message}") }
     }
@@ -235,13 +252,6 @@ object PanelHost {
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var host: IPanelHost? = null
 
-    /** The same arguments each time: Shizuku keys its record of the service by them. */
-    private fun serviceArgs(context: Context): Shizuku.UserServiceArgs =
-        Shizuku.UserServiceArgs(ComponentName(context.packageName, PanelHostService::class.java.name))
-            .daemon(false)
-            .processNameSuffix("panels")
-            .debuggable(false)
-            .version(SERVICE_VERSION)
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
@@ -280,10 +290,7 @@ object PanelHost {
         wanted = true
         if (!listening) {
             listening = true
-            runCatching {
-                Shizuku.addBinderReceivedListener(binderReceived)
-                Shizuku.addBinderDeadListener(binderDead)
-            }
+            ShellAccess.addListener(shellListener)
         }
         val status = ShizukuBridge.status(context)
         if (status != ShizukuStatus.READY) {
@@ -299,7 +306,7 @@ object PanelHost {
         }
         // A try is waiting for its connection or its retry: the backoff decides when to bind again.
         if (host != null || _state.value == State.Binding || retryPending) return
-        setState(State.Binding, "binding the Shizuku user service")
+        setState(State.Binding, "binding the panel service (${ShellAccess.backend().name})")
         bind(context)
     }
 
@@ -309,13 +316,14 @@ object PanelHost {
 
     /** One bind try; the next one follows after [BindRetry]'s wait unless the service connects first. Main thread. */
     private fun bind(context: Context) {
-        val a = serviceArgs(context)
+        val shell = ShellAccess.current(context)
         val wait = retry.tried()
-        Log.i(TAG, "bind try ${retry.tries}: asking Shizuku for the panel service; next try in ${wait / 1000} s if it does not connect")
+        Log.i(TAG, "bind try ${retry.tries}: asking ${shell.backend.name} for the panel service; next try in ${wait / 1000} s if it does not connect")
         try {
-            Shizuku.bindUserService(a, connection)
+            bound = shell
+            shell.bindPanelHost(context, connection, SERVICE_VERSION)
         } catch (e: Exception) {
-            setState(State.Failed(FlipSpacesApp.text(R.string.panel_shizuku_would_not_start, "${e.javaClass.simpleName}: ${e.message}")), "bindUserService threw (try ${retry.tries})")
+            setState(State.Failed(FlipSpacesApp.text(com.hayeco.flipspaces.platform.helper.HelperFix.res(R.string.panel_shizuku_would_not_start, R.string.panel_shizuku_would_not_start_helper), "${e.javaClass.simpleName}: ${e.message}")), "bindUserService threw (try ${retry.tries})")
         }
         retryPending = true
         main.postDelayed(retryRunnable, wait)
@@ -393,14 +401,15 @@ object PanelHost {
     /** 0.5.21: the unbind after [KEEP_BOUND_MS] with no Space back. Main thread. */
     private val stopRunnable = Runnable {
         if (wanted) return@Runnable
-        val a = appContext?.let { serviceArgs(it) }
+        val a = appContext
+        val shell = bound
         val had = host != null
         host = null
         // On the calls thread, after the releases above.
         calls.execute {
             main.post {
                 // A new Space that came up meanwhile keeps the service.
-                if (a != null && !wanted) runCatching { Shizuku.unbindUserService(a, connection, true) }
+                if (a != null && shell != null && !wanted) runCatching { shell.unbindPanelHost(a, connection, SERVICE_VERSION, remove = true) }
             }
         }
         if (had) Log.i(TAG, "the panel service unbound: no Space came back")
@@ -598,7 +607,7 @@ object PanelHost {
         calls.execute {
             val h = host
             if (h == null) {
-                main.post { done(FlipSpacesApp.text(R.string.panel_service_not_connected_shizuku)) }
+                main.post { done(FlipSpacesApp.text(com.hayeco.flipspaces.platform.helper.HelperFix.res(R.string.panel_service_not_connected_shizuku, R.string.panel_service_not_connected_shizuku_helper))) }
                 return@execute
             }
             val err = runCatching { h.gamepadOpen() }.getOrElse { "${it.javaClass.simpleName}: ${it.message}" }

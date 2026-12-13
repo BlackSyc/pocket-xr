@@ -22,6 +22,8 @@ class FlipSpacesApp : Application() {
         started = this
         // Core's words in the phone's language: core names a string in strings.xml, read here at the time it is shown.
         com.hayeco.flipspaces.core.UiText.lookup = { key -> appString(key) }
+        // Unreleased (built-in helper, stage 2): core's status and banner words name the backend in use.
+        com.hayeco.flipspaces.core.shell.ShellWording.builtIn = { com.hayeco.flipspaces.platform.ShellAccess.builtIn(this) }
         // 1.0.1: a crash is kept and offered the next time the app opens ([CrashCatcher]); first, so it catches the rest.
         CrashCatcher.install(this)
         // The bundled font, in every process: a PC screen's page uses it too (Mike's glasses, 19 Nov 2026: it showed the

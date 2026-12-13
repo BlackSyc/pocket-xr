@@ -137,22 +137,35 @@ object GlassesAutoOpen {
         return own
     }
 
-    private val binderDead = Shizuku.OnBinderDeadListener {
-        main.post {
-            val glasses = glassesId()
-            spaceUpWhenShizukuLost = glasses != null && SpaceActivity.runningOn(glasses) != null
-            Log.i(TAG, "Shizuku stopped; " + if (spaceUpWhenShizukuLost) "the Space stays up on display $glasses with placeholders" else "no Space up on the glasses")
+    /**
+     * Unreleased (built-in helper, stage 2): the shell backend in use (Shizuku or Pocket XR's own helper) went away or
+     * came back. Before, only Shizuku's own events were heard, so a helper that stopped went unnoticed here.
+     */
+    private val shellListener = object : com.hayeco.flipspaces.platform.ShellAccess.Listener {
+        override fun lost(backend: com.hayeco.flipspaces.core.shell.ShellBackend) {
+            main.post {
+                if (backend != com.hayeco.flipspaces.platform.ShellAccess.backend()) return@post
+                val glasses = glassesId()
+                spaceUpWhenShizukuLost = glasses != null && SpaceActivity.runningOn(glasses) != null
+                Log.i(TAG, "${shellName(backend)} stopped; " + if (spaceUpWhenShizukuLost) "the Space stays up on display $glasses with placeholders" else "no Space up on the glasses")
+                refreshBanner("${shellName(backend)} stopped")
+            }
+        }
+
+        override fun available(backend: com.hayeco.flipspaces.core.shell.ShellBackend) {
+            main.post {
+                if (backend != com.hayeco.flipspaces.platform.ShellAccess.backend()) return@post
+                Log.i(TAG, "${shellName(backend)} is back; checking the glasses again")
+                appContext?.let { com.hayeco.flipspaces.spatial.PlainDisplaySession.restoreLeftOver(it) }
+                serviceBack("${shellName(backend)} is back")
+                refreshBanner("${shellName(backend)} is back")
+                schedule()
+            }
         }
     }
 
-    private val binderReceived = Shizuku.OnBinderReceivedListener {
-        main.post {
-            Log.i(TAG, "Shizuku is back; checking the glasses again")
-            appContext?.let { com.hayeco.flipspaces.spatial.PlainDisplaySession.restoreLeftOver(it) }
-            serviceBack("Shizuku is back")
-            schedule()
-        }
-    }
+    private fun shellName(backend: com.hayeco.flipspaces.core.shell.ShellBackend) =
+        if (backend == com.hayeco.flipspaces.core.shell.ShellBackend.BUILT_IN) "Pocket XR's helper" else "Shizuku"
 
     /** On Android XR: no watching at all ([start]). */
     private var androidXr = false
@@ -170,11 +183,8 @@ object GlassesAutoOpen {
         appContext = app
         monitor = DisplayMonitor(app)
         app.getSystemService(DisplayManager::class.java).registerDisplayListener(listener, main)
-        runCatching {
-            Shizuku.addBinderReceivedListener(binderReceived)
-            Shizuku.addBinderDeadListener(binderDead)
-            Shizuku.addRequestPermissionResultListener(permissionResult)
-        }
+        com.hayeco.flipspaces.platform.ShellAccess.addListener(shellListener)
+        runCatching { Shizuku.addRequestPermissionResultListener(permissionResult) }
         PanelHost.onReady += { serviceBack("the panel service is Ready") }
         // 0.5.17 cover screen: the fold watcher, which puts the trackpad on the screen in use.
         CoverTrackpad.start(app)
@@ -324,7 +334,7 @@ object GlassesAutoOpen {
             slippedFrom = null
             spaceClosedForUnplugMs = null
         }
-        log(PlugInCheck.line(branch, facts) + " (Shizuku ${shizuku.name}, opener ${opener.name})")
+        log(PlugInCheck.line(branch, facts) + " (${shellName(com.hayeco.flipspaces.platform.ShellAccess.backend())} ${shizuku.name}, opener ${opener.name})")
         when (branch) {
             PlugInBranch.NO_GLASSES -> {
                 reset()
@@ -397,6 +407,29 @@ object GlassesAutoOpen {
      * reopens the panels; if the Space went away while Shizuku was down and the glasses are
      * still plugged in, it opens again, with its saved panels.
      */
+    /**
+     * Unreleased (Mike, 13 Dec 2026): the flat banner was set when the glasses opened and stayed after the helper
+     * started. It is worked out again here ([com.hayeco.flipspaces.core.spatial.ShellBannerRefresh]), and the flat
+     * home gives way to the Space when nothing else stops it.
+     */
+    private fun refreshBanner(why: String) {
+        val context = appContext ?: return
+        val shell = ShizukuBridge.status(context)
+        val choice = SpatialModeChooser.choose(HeadTracker.status.value, shell)
+        val glasses = glassesId()
+        val step = com.hayeco.flipspaces.core.spatial.ShellBannerRefresh.decide(
+            SpacesState.banner.value, SpaceRouter.bannerFor(choice, shell), SpaceRouter.surfaceFor(choice),
+            glassesPlugged = glasses != null, spaceUp = glasses != null && SpaceActivity.runningOn(glasses) != null,
+        ) ?: return
+        SpacesState.setBanner(step.banner)
+        Log.i(TAG, "$why: the flat banner is now " + (step.banner?.title?.let { "\"$it\"" } ?: "gone") +
+            if (step.reopenSpace) "; opening the Space on display $glasses in place of the flat home" else "")
+        if (step.reopenSpace) {
+            opened.removeAll { it.startsWith("$glasses/") }
+            slippedFrom = glasses
+        }
+    }
+
     private fun serviceBack(why: String) {
         val context = appContext ?: return
         // Only after Shizuku took the Space's service down: a first connection restores nothing.

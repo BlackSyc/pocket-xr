@@ -559,6 +559,17 @@ class TrackpadActivity : Activity(), PadHost {
             }
             return
         }
+        // Unreleased (built-in helper, stage 2): Pocket XR's own helper is stopped after every phone restart; the note
+        // offers to start it at one tap (HelperFix.start, via the banner's fix). Not set up: no note, as with Shizuku.
+        if (com.hayeco.flipspaces.platform.ShellAccess.builtIn(this)) {
+            if (status != com.hayeco.flipspaces.core.ShizukuStatus.NOT_RUNNING) return
+            Log.i(TAG, "Pocket XR's helper is paired but not running: the trackpad offers to start it")
+            screen.showAction(getString(R.string.pad_shizuku_start_helper), getString(R.string.pad_shizuku_start_action_helper)) {
+                Log.i(TAG, "Pocket XR's helper started from the trackpad's note")
+                SpaceRouting.fix(this, com.hayeco.flipspaces.core.spatial.FlatFix.OPEN_SHIZUKU)
+            }
+            return
+        }
         if (status != com.hayeco.flipspaces.core.ShizukuStatus.NOT_RUNNING) return
         Log.i(TAG, "Shizuku is installed but not running: the trackpad offers to start it")
         screen.showAction(getString(R.string.pad_shizuku_start), getString(R.string.pad_shizuku_start_action)) {
