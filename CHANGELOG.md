@@ -2,6 +2,14 @@
 
 Each release lists what changed for people using Pocket XR. Versions follow [semantic versioning](https://semver.org/).
 
+## Add-on 1.3.4: a cursor you can see on white pages, and a back arrow
+
+- **The cursor shows on white pages.** In a full screen app the add-on's cursor was a thin white ring, easy to lose
+  on YouTube's white pages. It now has a dark edge round the ring. Black is see-through on the glasses, so the edge
+  only shows over bright pages. Asked for by Crr66 (Galaxy S20, VITURE Luma XR). Not yet tried on glasses.
+- **A back arrow on the setup page.** The add-on's "Two optional services" page has a back arrow at the top. Asked
+  for by Mike. Not yet tried on a phone.
+
 ## 1.6.87: No more Shizuku, Pocket XR sets up its own helper
 
 - **Pocket XR has its own helper.** App windows in the Space need shell rights. Until now that meant installing and
