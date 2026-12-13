@@ -149,6 +149,15 @@ fun PhoneScreen(
     var steadyGap by remember { mutableStateOf(com.hayeco.flipspaces.spatial.SpaceStore(context).steadyScreenGap) }
     // 1.6.20: how many windows the Space holds.
     var maxWindows by remember { mutableStateOf(com.hayeco.flipspaces.spatial.SpaceStore(context).maxWindows) }
+    // Unreleased (built-in helper, stage 2): the helper is the default backend, so its setup is a row here with its state,
+    // read again each time this screen comes back (from the setup screen, or after a restart stopped the helper).
+    val helperStatus by com.hayeco.flipspaces.platform.helper.BuiltInShell.statusFlow.collectAsState()
+    var usingHelper by remember { mutableStateOf(com.hayeco.flipspaces.platform.ShellAccess.builtIn(context)) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        com.hayeco.flipspaces.platform.helper.BuiltInShell.refresh(context)
+        usingHelper = com.hayeco.flipspaces.platform.ShellAccess.builtIn(context)
+        onPauseOrDispose { }
+    }
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -237,7 +246,28 @@ fun PhoneScreen(
                     // Unreleased (Woodboah): PC screens without glasses, and on an Android XR device its home.
                     NavRow(stringResource(R.string.home_pc_screens), stringResource(R.string.home_pc_screens_detail), onOpenPcScreens)
                     RowDivider()
-                    NavRow(stringResource(R.string.home_spatial_windows), stringResource(R.string.home_spatial_windows_detail), onOpenSpatial)
+                    // Unreleased (built-in helper, stage 2): the detail names the helper, not Shizuku, while the helper is in use.
+                    NavRow(
+                        stringResource(R.string.home_spatial_windows),
+                        stringResource(if (usingHelper) R.string.home_spatial_windows_detail_helper else R.string.home_spatial_windows_detail),
+                        onOpenSpatial,
+                    )
+                    RowDivider()
+                    // Unreleased (built-in helper, stage 2): under Spatial windows, which need it.
+                    NavRow(
+                        stringResource(R.string.home_shell_helper),
+                        stringResource(
+                            if (!usingHelper) R.string.home_shell_helper_shizuku
+                            else when (helperStatus) {
+                                com.hayeco.flipspaces.core.shell.HelperStatus.RUNNING -> R.string.home_shell_helper_running
+                                com.hayeco.flipspaces.core.shell.HelperStatus.STARTING -> R.string.home_shell_helper_starting
+                                com.hayeco.flipspaces.core.shell.HelperStatus.STOPPED -> R.string.home_shell_helper_stopped
+                                com.hayeco.flipspaces.core.shell.HelperStatus.NOT_PAIRED -> R.string.home_shell_helper_not_set_up
+                            },
+                        ),
+                    ) {
+                        context.startActivity(android.content.Intent(context, com.hayeco.flipspaces.platform.helper.ShellHelperActivity::class.java))
+                    }
                     RowDivider()
                     ToggleRow(
                         stringResource(R.string.home_head_tracking),
@@ -560,7 +590,10 @@ private fun MirrorCard(
 private fun ShizukuDesktopRow(context: android.content.Context) {
     var busy by remember { mutableStateOf(false) }
     var said by remember { mutableStateOf<String?>(null) }
-    Text(stringResource(R.string.home_desktop_shizuku_note), style = MaterialTheme.typography.bodySmall)
+    // Unreleased (built-in helper, stage 2): DesktopModeSetter goes through whichever backend is in use, so the words
+    // name the Pocket XR helper while it is the one.
+    val helper = remember { com.hayeco.flipspaces.platform.ShellAccess.builtIn(context) }
+    Text(stringResource(if (helper) R.string.home_desktop_shizuku_note_helper else R.string.home_desktop_shizuku_note), style = MaterialTheme.typography.bodySmall)
     // 1.6.70: said before the button, since the settings stay on through restarts.
     Text(stringResource(R.string.home_desktop_shizuku_casting), style = MaterialTheme.typography.bodySmall)
     Button(
@@ -572,8 +605,8 @@ private fun ShizukuDesktopRow(context: android.content.Context) {
             Thread {
                 val result = com.hayeco.flipspaces.platform.DesktopModeSetter.turnOn(context.applicationContext)
                 val text = when (result) {
-                    com.hayeco.flipspaces.platform.DesktopModeSetter.Result.NoShizuku -> context.getString(R.string.home_desktop_shizuku_not_running)
-                    com.hayeco.flipspaces.platform.DesktopModeSetter.Result.NeedsPermission -> context.getString(R.string.home_desktop_shizuku_permission)
+                    com.hayeco.flipspaces.platform.DesktopModeSetter.Result.NoShizuku -> context.getString(if (helper) R.string.home_desktop_shizuku_not_running_helper else R.string.home_desktop_shizuku_not_running)
+                    com.hayeco.flipspaces.platform.DesktopModeSetter.Result.NeedsPermission -> context.getString(if (helper) R.string.home_desktop_shizuku_permission_helper else R.string.home_desktop_shizuku_permission)
                     com.hayeco.flipspaces.platform.DesktopModeSetter.Result.AlreadyOn -> context.getString(R.string.home_desktop_shizuku_already)
                     is com.hayeco.flipspaces.platform.DesktopModeSetter.Result.TurnedOn -> context.getString(R.string.home_desktop_shizuku_done)
                     is com.hayeco.flipspaces.platform.DesktopModeSetter.Result.Failed -> context.getString(R.string.home_desktop_shizuku_failed, result.why)
@@ -584,7 +617,7 @@ private fun ShizukuDesktopRow(context: android.content.Context) {
                 }
             }.start()
         },
-    ) { Text(stringResource(R.string.home_desktop_shizuku_button)) }
+    ) { Text(stringResource(if (helper) R.string.home_desktop_shizuku_button_helper else R.string.home_desktop_shizuku_button)) }
     said?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 }
 
@@ -599,11 +632,13 @@ private fun DesktopModeOffCard(context: android.content.Context) {
     var on by remember { mutableStateOf(com.hayeco.flipspaces.platform.WindowingProbe.desktopModeOn(context)) }
     var busy by remember { mutableStateOf(false) }
     var said by remember { mutableStateOf<String?>(null) }
+    // Unreleased (built-in helper, stage 2): turning it off goes through the helper while it is in use; say so.
+    val helper = remember { com.hayeco.flipspaces.platform.ShellAccess.builtIn(context) }
     GlassCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (on) {
                 Text(stringResource(R.string.home_desktop_mode_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.home_desktop_mode_on), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(if (helper) R.string.home_desktop_mode_on_helper else R.string.home_desktop_mode_on), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedButton(
                     enabled = !busy,
                     onClick = {
@@ -613,8 +648,8 @@ private fun DesktopModeOffCard(context: android.content.Context) {
                         Thread {
                             val result = com.hayeco.flipspaces.platform.DesktopModeSetter.turnOff(context.applicationContext)
                             val text = when (result) {
-                                com.hayeco.flipspaces.platform.DesktopModeSetter.Result.NoShizuku -> context.getString(R.string.home_desktop_shizuku_not_running)
-                                com.hayeco.flipspaces.platform.DesktopModeSetter.Result.NeedsPermission -> context.getString(R.string.home_desktop_shizuku_permission)
+                                com.hayeco.flipspaces.platform.DesktopModeSetter.Result.NoShizuku -> context.getString(if (helper) R.string.home_desktop_shizuku_not_running_helper else R.string.home_desktop_shizuku_not_running)
+                                com.hayeco.flipspaces.platform.DesktopModeSetter.Result.NeedsPermission -> context.getString(if (helper) R.string.home_desktop_shizuku_permission_helper else R.string.home_desktop_shizuku_permission)
                                 com.hayeco.flipspaces.platform.DesktopModeSetter.Result.AlreadyOn,
                                 is com.hayeco.flipspaces.platform.DesktopModeSetter.Result.TurnedOn -> context.getString(R.string.home_desktop_mode_off_done)
                                 is com.hayeco.flipspaces.platform.DesktopModeSetter.Result.Failed -> context.getString(R.string.home_desktop_shizuku_failed, result.why)
@@ -626,7 +661,7 @@ private fun DesktopModeOffCard(context: android.content.Context) {
                             }
                         }.start()
                     },
-                ) { Text(stringResource(R.string.home_desktop_mode_off_button)) }
+                ) { Text(stringResource(if (helper) R.string.home_desktop_mode_off_button_helper else R.string.home_desktop_mode_off_button)) }
             }
             said?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }

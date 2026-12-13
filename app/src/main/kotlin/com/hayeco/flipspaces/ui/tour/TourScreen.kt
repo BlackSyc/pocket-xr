@@ -73,6 +73,7 @@ import com.hayeco.flipspaces.core.AddonSetup
 import com.hayeco.flipspaces.core.Look
 import com.hayeco.flipspaces.core.ShizukuStatus
 import com.hayeco.flipspaces.core.pointer.IntroPages
+import com.hayeco.flipspaces.core.shell.HelperTour
 import com.hayeco.flipspaces.core.spatial.GlassesModel
 import com.hayeco.flipspaces.core.tutorial.Tour
 
@@ -86,6 +87,12 @@ data class TourState(
     val shizuku: ShizukuStatus = ShizukuStatus.NOT_INSTALLED,
     /** 1.6.79: Shizuku runs as root where root can open no window ([Tour.shizukuRootBlocks]), so it is not Ready. */
     val shizukuRoot: Boolean = false,
+    /**
+     * Unreleased (built-in helper, stage 2): Pocket XR's own helper is the backend, so the setup step shows its steps
+     * ([HelperSetupRow]) in place of the Shizuku row. Null when Shizuku is the backend. [shizuku] is then the helper's
+     * answer mapped (Ready only while it runs), so the checks on the last step need nothing new.
+     */
+    val helper: HelperTour.Facts? = null,
     /** This copy's Space is up on the glasses now. */
     val spaceUp: Boolean = false,
     val addon: AddonSetup.Step? = null,
@@ -108,6 +115,7 @@ fun TourScreen(
     onShizuku: (Tour.ShizukuAction) -> Unit,
     onAddon: (AddonSetup.Action) -> Unit,
     onOpenSpace: () -> Unit = {},
+    onHelper: (HelperTour.Action) -> Unit = {},
 ) {
     val haptics = LocalHapticFeedback.current
     fun tick() = haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -156,7 +164,7 @@ fun TourScreen(
                     ) {
                         // The theme's body style spaces its letters out; the tour's words sit closer, as the trackpad's do.
                         androidx.compose.material3.ProvideTextStyle(MaterialTheme.typography.bodyLarge.copy(letterSpacing = 0.sp)) {
-                            StepWords(shown, state, if (state.reducedMotion) -1 else phase, practice, { seconds.floatValue }, onStep, onShizuku, onAddon, onOpenSpace)
+                            StepWords(shown, state, if (state.reducedMotion) -1 else phase, practice, { seconds.floatValue }, onStep, onShizuku, onAddon, onOpenSpace, onHelper)
                         }
                     }
                 }
@@ -263,6 +271,7 @@ private fun StepWords(
     onShizuku: (Tour.ShizukuAction) -> Unit,
     onAddon: (AddonSetup.Action) -> Unit,
     onOpenSpace: () -> Unit,
+    onHelper: (HelperTour.Action) -> Unit,
 ) {
     val reduced = state.reducedMotion
     val name = state.model?.takeIf { it != GlassesModel.UNKNOWN }?.label ?: state.glassesName
@@ -292,35 +301,40 @@ private fun StepWords(
                     reduced = reduced,
                 )
                 RowRule()
-                val action = Tour.shizukuAction(state.shizuku, state.shizukuRoot)
-                // 1.6.79: the pairing steps the home screen has, here where they are needed; the reboot reminder apart.
-                val help = Tour.shizukuHelp(state.shizuku, state.shizukuRoot)
-                val shizukuReady = Tour.shizukuReady(state.shizuku, state.shizukuRoot)
-                SetupRow(
-                    done = shizukuReady,
-                    title = stringResource(R.string.tour_shizuku),
-                    line = stringResource(
-                        when {
-                            state.shizukuRoot && state.shizuku == ShizukuStatus.READY -> R.string.tour_shizuku_root
-                            else -> when (state.shizuku) {
-                                ShizukuStatus.NOT_INSTALLED -> R.string.tour_shizuku_not_installed
-                                ShizukuStatus.NOT_RUNNING -> R.string.tour_shizuku_not_running
-                                ShizukuStatus.NO_PERMISSION -> R.string.tour_shizuku_no_permission
-                                ShizukuStatus.READY -> R.string.tour_shizuku_ready
-                            }
+                if (state.helper != null) {
+                    HelperSetupRow(state.helper, reduced, onHelper)
+                } else {
+                    val action = Tour.shizukuAction(state.shizuku, state.shizukuRoot)
+                    // 1.6.79: the pairing steps the home screen has, here where they are needed; the reboot reminder apart.
+                    val help = Tour.shizukuHelp(state.shizuku, state.shizukuRoot)
+                    val shizukuReady = Tour.shizukuReady(state.shizuku, state.shizukuRoot)
+                    SetupRow(
+                        done = shizukuReady,
+                        title = stringResource(R.string.tour_shizuku),
+                        line = stringResource(
+                            when {
+                                state.shizukuRoot && state.shizuku == ShizukuStatus.READY -> R.string.tour_shizuku_root
+                                else -> when (state.shizuku) {
+                                    ShizukuStatus.NOT_INSTALLED -> R.string.tour_shizuku_not_installed
+                                    ShizukuStatus.NOT_RUNNING -> R.string.tour_shizuku_not_running
+                                    ShizukuStatus.NO_PERMISSION -> R.string.tour_shizuku_no_permission
+                                    ShizukuStatus.READY -> R.string.tour_shizuku_ready
+                                }
+                            },
+                        ),
+                        detail = if (shizukuReady || state.shizukuRoot) null else stringResource(R.string.tour_shizuku_what),
+                        reduced = reduced,
+                        steps = help.filter { it != Tour.ShizukuHelp.AFTER_REBOOT }.map { Tour.unnumbered(stringResource(shizukuHelpWords(it))) },
+                        footnote = if (Tour.ShizukuHelp.AFTER_REBOOT in help) stringResource(R.string.home_shizuku_after_reboot) else null,
+                        buttons = when (action) {
+                            Tour.ShizukuAction.GET -> listOf(stringResource(R.string.tour_shizuku_get) to { onShizuku(action) })
+                            Tour.ShizukuAction.OPEN -> listOf(stringResource(R.string.tour_shizuku_open) to { onShizuku(action) })
+                            Tour.ShizukuAction.ALLOW -> listOf(stringResource(R.string.tour_shizuku_allow) to { onShizuku(action) })
+                            Tour.ShizukuAction.NONE -> emptyList()
                         },
-                    ),
-                    detail = if (shizukuReady || state.shizukuRoot) null else stringResource(R.string.tour_shizuku_what),
-                    reduced = reduced,
-                    steps = help.filter { it != Tour.ShizukuHelp.AFTER_REBOOT }.map { Tour.unnumbered(stringResource(shizukuHelpWords(it))) },
-                    footnote = if (Tour.ShizukuHelp.AFTER_REBOOT in help) stringResource(R.string.home_shizuku_after_reboot) else null,
-                    buttons = when (action) {
-                        Tour.ShizukuAction.GET -> listOf(stringResource(R.string.tour_shizuku_get) to { onShizuku(action) })
-                        Tour.ShizukuAction.OPEN -> listOf(stringResource(R.string.tour_shizuku_open) to { onShizuku(action) })
-                        Tour.ShizukuAction.ALLOW -> listOf(stringResource(R.string.tour_shizuku_allow) to { onShizuku(action) })
-                        Tour.ShizukuAction.NONE -> emptyList()
-                    },
-                )
+                    )
+                    if (!shizukuReady) UseHelperLink(onHelper)
+                }
                 state.addon?.let { addon ->
                     RowRule()
                     // Before anything was asked of it, the row says what the add-on is and offers Install (which asks for
@@ -433,7 +447,7 @@ private fun StepWords(
                             i + 1,
                             stringResource(
                                 when (r) {
-                                    Tour.Remaining.SHIZUKU -> R.string.tour_done_shizuku
+                                    Tour.Remaining.SHIZUKU -> if (state.helper != null) R.string.tour_helper_done_remaining else R.string.tour_done_shizuku
                                     Tour.Remaining.PLUG_IN_GLASSES -> R.string.tour_done_plug_in
                                     Tour.Remaining.OPEN_SPACE -> R.string.tour_done_open_space
                                 },
@@ -547,7 +561,7 @@ private fun RowRule() = Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().
  * when it really is done, and the state is read out as it changes.
  */
 @Composable
-private fun SetupRow(
+internal fun SetupRow(
     done: Boolean,
     title: String,
     line: String,
@@ -628,7 +642,7 @@ private fun shizukuHelpWords(help: Tour.ShizukuHelp): Int = when (help) {
 }
 
 @Composable
-private fun PillButton(label: String, primary: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun PillButton(label: String, primary: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     val click = {
         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)

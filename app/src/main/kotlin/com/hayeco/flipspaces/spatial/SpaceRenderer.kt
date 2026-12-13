@@ -160,7 +160,7 @@ private class PanelGl(var panel: SpacePanel, private val frames: PanelDrain, bro
     var fitNudges = 0
 
     /** Written by the panel host thread's callbacks too, so volatile. */
-    @Volatile var state: PanelState = PanelState.Waiting(com.hayeco.flipspaces.FlipSpacesApp.text(R.string.space_waiting_shizuku))
+    @Volatile var state: PanelState = PanelState.Waiting(com.hayeco.flipspaces.FlipSpacesApp.text(com.hayeco.flipspaces.platform.helper.HelperFix.res(R.string.space_waiting_shizuku, R.string.space_waiting_shizuku_helper)))
 
     /** False after a failure or a lost service: open the next try on a new Surface. */
     @Volatile var surfaceFresh = true
@@ -851,6 +851,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         // 0.5.11: the closed home button takes a press only while it shows ([com.hayeco.flipspaces.core.spatial.HomeReveal]).
         // 0.5.17: the open Control panel takes every press too.
         pointer.pressFilter = { ray -> controls.isOpen || launcher.isOpen || (launcher.homeHittable && launcher.homeTile().hit(ray) != null) }
+        // Unreleased (Mike, 13 Dec 2026): a window held from the trackpad is let go while the launcher is open.
+        pointer.launcherOpen = { controls.isOpen || launcher.isOpen }
         SpaceSession.follow = com.hayeco.flipspaces.TrackpadPrefs(context).follow
     }
 
@@ -4993,7 +4995,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         if (!PanelHost.ready) {
             val waiting = when (shizuku) {
                 ShizukuStatus.READY -> str(R.string.space_starting_service)
-                else -> str(R.string.space_shizuku_setup, shizuku.label)
+                // Unreleased (built-in helper, stage 2): the label names the helper while it is the backend; so does the advice.
+                else -> str(com.hayeco.flipspaces.platform.helper.HelperFix.res(R.string.space_shizuku_setup, R.string.space_shizuku_setup_helper), shizuku.label)
             }
             panels.values.filter { it.state is PanelState.Waiting }.forEach { it.state = PanelState.Waiting(waiting) }
             return

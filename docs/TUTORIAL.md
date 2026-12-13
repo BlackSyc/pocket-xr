@@ -20,7 +20,7 @@ One idea per step, nine steps, about two minutes. Every step has Skip, Back and 
 | # | Step | What it says | The picture |
 |---|---|---|---|
 | 1 | Welcome | Your apps float around you as windows; the phone is the controller. | Three glass windows in an arc, the view drifting as a head would. |
-| 2 | Get set up | A live checklist: glasses, Shizuku, the add-on (optional). Each row says where it stands now and has the one button for the next thing to do. | A phone and glasses joined by a cable; light runs along the cable once the glasses are seen. |
+| 2 | Get set up | A live checklist: glasses, Pocket XR's helper (or Shizuku), the add-on (optional). Each row says where it stands now and has the one button for the next thing to do. | A phone and glasses joined by a cable; light runs along the cable once the glasses are seen. |
 | 3 | Point and click | Move one finger, tap, two fingers to scroll. | A practice pad: the user's own finger moves a dot in a small "glasses" view, a tap clicks a button there, two fingers scroll it. |
 | 4 | Three fingers | Up: your apps. Down: Control Center. Sideways: Back. And what to use when the phone keeps those swipes. | Three finger dots swipe on a small pad; the launcher, the Control Center or Back answers above. |
 | 5 | Move and resize | Click a window's Move pill, swipe, tap to drop. Resize from the blue corner handle: hold until the dot fills, then drag. The keys over the bar do the same. | The dot picks a window up, carries it, drops it, then fills on the handle and stretches the window. |
@@ -55,6 +55,12 @@ keep what they have (the setup check, the notices).
   still open, with a button back to the checklist. Since 1.6.79 the row also lists the home screen's setup steps where
   they are needed (install, Developer options, Wireless debugging, pairing, Start), and once Shizuku is ready it keeps
   the reminder that it has to be started again after every restart.
+- **Pocket XR's own helper (unreleased, built-in helper stage 2):** the helper is now the default instead of Shizuku.
+  Step 2's row guides the setup inside Pocket XR, each ticking as it is done: turn on Developer options (Build number
+  seven times), turn on Wireless debugging (Wi-Fi needed), Pair (in Wireless debugging, "Pair device with pairing code",
+  then type the 6-digit code into Pocket XR's notification), and Start. "Already use Shizuku?" switches the row back to
+  the Shizuku steps above, and someone who already runs Shizuku keeps it after the update with no new setup. After a
+  restart the helper has to be started again (Wi-Fi and Wireless debugging on); the banners offer Start helper.
 - **Shizuku running as root, below Android 14** (1.6.79, issue #273): the row is not ticked. It says root can't open
   app windows there, lists the steps to start Shizuku with Wireless debugging instead, and its button opens Shizuku.
   Android 14 and up are not flagged, because nobody has yet seen whether root works there.

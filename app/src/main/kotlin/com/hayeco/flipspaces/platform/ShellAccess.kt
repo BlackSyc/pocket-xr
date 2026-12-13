@@ -8,16 +8,17 @@ import com.hayeco.flipspaces.FlipSpacesApp
 import com.hayeco.flipspaces.Log
 import com.hayeco.flipspaces.core.ShizukuStatus
 import com.hayeco.flipspaces.core.shell.ShellBackend
+import com.hayeco.flipspaces.core.shell.ShellBackendChoice
 import com.hayeco.flipspaces.platform.helper.BuiltInShell
 import com.hayeco.flipspaces.spatial.PanelHostService
 import rikka.shizuku.Shizuku
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * Unreleased (built-in shell helper, stage 1): the shell user (uid 2000), from whichever backend is chosen. [ShizukuShell]
- * is the Shizuku app, as before and still the default. [BuiltInShell] is Pocket XR's own helper, started over Wireless
- * debugging (Developer: "Built-in helper (test)"). [ShizukuBridge] and [com.hayeco.flipspaces.spatial.PanelHost] go
- * through [current], so the rest of the app is unchanged.
+ * Unreleased (built-in shell helper): the shell user (uid 2000), from whichever backend is chosen. [BuiltInShell] is
+ * Pocket XR's own helper, started over Wireless debugging (Settings, Pocket XR helper), and since stage 2 the default.
+ * [ShizukuShell] is the Shizuku app, kept for people who already use it or choose it. [ShizukuBridge] and
+ * [com.hayeco.flipspaces.spatial.PanelHost] go through [current].
  */
 interface ShellAccess {
     val backend: ShellBackend
@@ -58,9 +59,52 @@ interface ShellAccess {
         private val listeners = CopyOnWriteArrayList<Listener>()
         @Volatile private var hooked = false
 
-        fun backend(context: Context = FlipSpacesApp.app): ShellBackend =
-            chosen ?: ShellBackend.parse(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_BACKEND, null))
-                .also { chosen = it }
+        @Volatile private var loggedPick: String? = null
+        @Volatile private var defaultPick: ShellBackend? = null
+        @Volatile private var defaultPickMs = 0L
+        private const val DEFAULT_PICK_MS = 2_000L
+
+        /**
+         * Stage 2: the stored choice, else [ShellBackendChoice]: Shizuku for someone already using it (stored then),
+         * the built-in helper for everyone else.
+         */
+        fun backend(context: Context = FlipSpacesApp.app): ShellBackend {
+            chosen?.let { return it }
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val stored = ShellBackend.parse(prefs.getString(KEY_BACKEND, null))
+            if (stored != null) {
+                chosen = stored
+                return stored
+            }
+            // The default is read often (status labels, every frame while the panel service waits): asked again at most
+            // every 2 s, since it pings Shizuku and looks up its package.
+            val now = android.os.SystemClock.uptimeMillis()
+            defaultPick?.takeIf { now - defaultPickMs < DEFAULT_PICK_MS }?.let { return it }
+            val pick = ShellBackendChoice.decide(
+                stored = null,
+                shizukuReady = ShizukuShell.status(context) == ShizukuStatus.READY,
+                helperPaired = BuiltInShell.paired(context),
+            )
+            if (pick.store) {
+                prefs.edit().putString(KEY_BACKEND, pick.backend.name).apply()
+                chosen = pick.backend
+            }
+            defaultPick = pick.backend.takeIf { !pick.store }
+            defaultPickMs = now
+            val line = "shell backend: ${pick.backend.name} (${pick.why})"
+            if (line != loggedPick) {
+                loggedPick = line
+                Log.i(TAG, line)
+            }
+            return pick.backend
+        }
+
+        /** True when the built-in helper is the backend: the wording says "Pocket XR helper", not Shizuku. */
+        fun builtIn(context: Context = FlipSpacesApp.app): Boolean = backend(context) == ShellBackend.BUILT_IN
+
+        /** [shizukuText] or [helperText] (string resources), for the backend in use. */
+        fun text(context: Context, shizukuText: Int, helperText: Int): String =
+            context.getString(if (builtIn(context)) helperText else shizukuText)
 
         fun current(context: Context = FlipSpacesApp.app): ShellAccess = of(backend(context))
 

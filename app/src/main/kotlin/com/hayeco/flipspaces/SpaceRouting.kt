@@ -109,6 +109,15 @@ object SpaceRouting {
 
     /** The banner's one-tap fix. Shizuku and the Play Store open on the phone, where Mike starts Shizuku. */
     fun fix(caller: Activity, fix: FlatFix) {
+        // Unreleased (built-in helper, stage 2): with Pocket XR's own helper, the same buttons read "Start helper" and
+        // "Set up helper" (FlatFix.buttonLabel), and do that instead of opening Shizuku or its Play page.
+        if (com.hayeco.flipspaces.platform.ShellAccess.builtIn(caller)) {
+            when (fix) {
+                FlatFix.OPEN_SHIZUKU -> com.hayeco.flipspaces.platform.helper.HelperFix.start(caller)
+                FlatFix.ALLOW_SHIZUKU, FlatFix.GET_SHIZUKU -> com.hayeco.flipspaces.platform.helper.HelperFix.openSetup(caller)
+            }
+            return
+        }
         when (fix) {
             FlatFix.OPEN_SHIZUKU -> {
                 val intent = caller.packageManager.getLaunchIntentForPackage(ShizukuBridge.PACKAGE)
@@ -120,6 +129,11 @@ object SpaceRouting {
     }
 
     fun openShizukuPage(caller: Activity) {
+        // Unreleased (built-in helper, stage 2): "get" the helper is its setup screen (the Spatial windows screen's button).
+        if (com.hayeco.flipspaces.platform.ShellAccess.builtIn(caller)) {
+            com.hayeco.flipspaces.platform.helper.HelperFix.openSetup(caller)
+            return
+        }
         val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${ShizukuBridge.PACKAGE}"))
         if (!startOnPhone(caller, market)) {
             startOnPhone(caller, Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${ShizukuBridge.PACKAGE}")))

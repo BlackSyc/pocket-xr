@@ -14,9 +14,35 @@ import java.util.Date
 
 class BuiltInShellTest {
     @Test fun backendParse() {
-        assertEquals(ShellBackend.SHIZUKU, ShellBackend.parse(null))
-        assertEquals(ShellBackend.SHIZUKU, ShellBackend.parse("nonsense"))
+        assertNull(ShellBackend.parse(null))
+        assertNull(ShellBackend.parse("nonsense"))
         assertEquals(ShellBackend.BUILT_IN, ShellBackend.parse("BUILT_IN"))
+        assertEquals(ShellBackend.SHIZUKU, ShellBackend.parse("SHIZUKU"))
+    }
+
+    @Test fun newUsersGetTheBuiltInHelper() {
+        val pick = ShellBackendChoice.decide(stored = null, shizukuReady = false, helperPaired = false)
+        assertEquals(ShellBackend.BUILT_IN, pick.backend)
+        assertFalse(pick.store)
+        // Shizuku installed but not running is not someone using it now: the helper.
+        assertEquals(ShellBackend.BUILT_IN, ShellBackendChoice.decide(null, shizukuReady = false, helperPaired = true).backend)
+    }
+
+    @Test fun shizukuUsersKeepShizukuAfterTheUpdate() {
+        val pick = ShellBackendChoice.decide(stored = null, shizukuReady = true, helperPaired = false)
+        assertEquals(ShellBackend.SHIZUKU, pick.backend)
+        // Stored, so a restart that stops Shizuku does not move them to an unpaired helper.
+        assertTrue(pick.store)
+    }
+
+    @Test fun aPairedHelperWinsOverARunningShizuku() {
+        assertEquals(ShellBackend.BUILT_IN, ShellBackendChoice.decide(null, shizukuReady = true, helperPaired = true).backend)
+    }
+
+    @Test fun theUsersOwnChoiceWins() {
+        assertEquals(ShellBackend.SHIZUKU, ShellBackendChoice.decide(ShellBackend.SHIZUKU, shizukuReady = false, helperPaired = true).backend)
+        assertEquals(ShellBackend.BUILT_IN, ShellBackendChoice.decide(ShellBackend.BUILT_IN, shizukuReady = true, helperPaired = false).backend)
+        assertFalse(ShellBackendChoice.decide(ShellBackend.BUILT_IN, true, false).store)
     }
 
     @Test fun helperStatus() {

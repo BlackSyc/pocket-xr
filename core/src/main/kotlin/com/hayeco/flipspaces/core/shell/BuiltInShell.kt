@@ -3,9 +3,10 @@ package com.hayeco.flipspaces.core.shell
 import com.hayeco.flipspaces.core.ShizukuStatus
 
 /**
- * Unreleased (stage 1 of the built-in shell helper, Dec 2026): where Pocket XR gets the shell user (uid 2000) from.
- * [SHIZUKU] is the Shizuku app, as before. [BUILT_IN] is Pocket XR's own helper, started over Wireless debugging after
- * the user pairs Pocket XR once (app platform/helper). Shizuku stays the default in this build.
+ * Unreleased (the built-in shell helper, Dec 2026): where Pocket XR gets the shell user (uid 2000) from. [SHIZUKU] is
+ * the Shizuku app, as before. [BUILT_IN] is Pocket XR's own helper, started over Wireless debugging after the user pairs
+ * Pocket XR once (app platform/helper). Stage 2 (Mike, 13 Dec 2026: "i thought we replaced shizuku"): the built-in
+ * helper is the default ([ShellBackendChoice]).
  */
 enum class ShellBackend {
     SHIZUKU,
@@ -13,8 +14,24 @@ enum class ShellBackend {
     ;
 
     companion object {
-        /** The stored name, or [SHIZUKU] for none or an unknown one. */
-        fun parse(name: String?): ShellBackend = entries.firstOrNull { it.name == name } ?: SHIZUKU
+        /** The stored name, or null for none or an unknown one: no choice was made. */
+        fun parse(name: String?): ShellBackend? = entries.firstOrNull { it.name == name }
+    }
+}
+
+/**
+ * Which backend the app uses (stage 2). The user's own choice wins. With none, someone who already uses Shizuku (it is
+ * running and Pocket XR is allowed) and has not paired the built-in helper keeps Shizuku after the update, with no new
+ * setup; that choice is then stored, so Shizuku stopping later (a restart) does not move them to an unpaired helper.
+ * Everyone else gets the built-in helper.
+ */
+object ShellBackendChoice {
+    data class Pick(val backend: ShellBackend, val store: Boolean, val why: String)
+
+    fun decide(stored: ShellBackend?, shizukuReady: Boolean, helperPaired: Boolean): Pick = when {
+        stored != null -> Pick(stored, store = false, why = "chosen in Pocket XR")
+        shizukuReady && !helperPaired -> Pick(ShellBackend.SHIZUKU, store = true, why = "Shizuku already runs and allows Pocket XR, and the built-in helper is not paired")
+        else -> Pick(ShellBackend.BUILT_IN, store = false, why = "the default")
     }
 }
 

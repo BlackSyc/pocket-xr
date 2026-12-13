@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Unreleased (built-in helper, stage 2): the words used instead of the Shizuku ones while Pocket XR's own helper is the
+  backend. Each is named like the Shizuku string it stands in for, with _helper. English for now; the translations follow.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Core's status words (ShizukuStatus.label). The helper never asks for permission; no_permission is a fallback. -->
+    <string name="core_shizuku_not_installed_helper">The Pocket XR helper isn\'t set up</string>
+    <string name="core_shizuku_not_running_helper">The Pocket XR helper isn\'t running</string>
+    <string name="core_shizuku_no_permission_helper">The Pocket XR helper isn\'t allowed yet</string>
+    <string name="core_shizuku_ready_helper">The Pocket XR helper is ready</string>
+
+    <!-- The flat home's banner and its one-tap fix. -->
+    <string name="spatial_fix_open_shizuku_helper">Start helper</string>
+    <string name="spatial_fix_allow_shizuku_helper">Set up helper</string>
+    <string name="spatial_fix_get_shizuku_helper">Set up helper</string>
+    <string name="spatial_flat_not_running_helper">Flat mode: the Pocket XR helper isn\'t running</string>
+    <string name="spatial_flat_not_running_reason_helper">App panels need the Pocket XR helper. It stops when the phone restarts, so tap Start helper. Wi-Fi and Wireless debugging need to be on.</string>
+    <string name="spatial_flat_not_installed_helper">Flat mode: the Pocket XR helper isn\'t set up</string>
+    <string name="spatial_flat_not_installed_reason_helper">App panels need the Pocket XR helper. Set it up once with Wireless debugging.</string>
+
+    <!-- What a tap on Start helper says. -->
+    <string name="helper_fix_starting">Starting the Pocket XR helper…</string>
+    <string name="helper_fix_started">The Pocket XR helper is running.</string>
+    <string name="helper_fix_wireless_off">The helper couldn\'t start. Turn on Wireless debugging (the phone needs to be on Wi-Fi), then tap Start helper again.</string>
+
+    <!-- %1$s is the helper's state, such as "The Pocket XR helper isn't running" -->
+    <string name="spatial_mode_needs_shizuku_helper">%1$s. App panels need it to create their virtual displays.</string>
+    <string name="spatial_route_shell_next_helper">the Pocket XR helper is tried next</string>
+    <!-- %1$s is the helper's state, such as "The Pocket XR helper isn't running" -->
+    <string name="spatial_route_start_shizuku_helper">%1$s: start it so it can connect instead</string>
+    <string name="spatial_wifi_needs_shizuku_helper">Wi-Fi needs the Pocket XR helper running to be read and changed from the Space.</string>
+    <string name="core_game_controller_gamepad_subtitle_helper">A gamepad games see as real (needs the Pocket XR helper)</string>
+
+    <!-- Opening an app on the glasses. %1$s: app name, %2$s: Android's error or a slot -->
+    <string name="home_shizuku_failed_too_helper">The Pocket XR helper couldn\'t open %1$s either: %2$s</string>
+    <string name="home_refused_trying_shizuku_helper">Android refused %1$s on the glasses (%2$s). Trying again through the Pocket XR helper.</string>
+    <string name="home_opened_in_slot_shizuku_helper">%1$s opened in slot %2$s on the glasses through the Pocket XR helper.</string>
+    <string name="home_opened_full_screen_shizuku_helper">%1$s opened full screen on the glasses through the Pocket XR helper because freeform windowing is off.</string>
+    <!-- %2$s: " Android said: ..." or nothing -->
+    <string name="home_refused_start_shizuku_helper">Android refused %1$s on the glasses.%2$s Start the Pocket XR helper and Pocket XR can open it with shell rights. The helper stops when the phone restarts. Start it again in Pocket XR, Settings, Pocket XR helper, with Wi-Fi and Wireless debugging on.</string>
+    <string name="home_refused_setup_shizuku_helper">Android refused %1$s on the glasses.%2$s Set up the Pocket XR helper and Pocket XR can open it with shell rights. You\'ll find it in Pocket XR, Settings, Pocket XR helper.</string>
+
+    <!-- The phone's own pages (Wi-Fi, Bluetooth, notifications) when a shell command printed nothing. -->
+    <string name="sys_shizuku_not_running_helper">The Pocket XR helper isn\'t running</string>
+
+    <!-- The panel service. %1$s is the technical error, in English. -->
+    <string name="panel_shizuku_would_not_start_helper">The Pocket XR helper couldn\'t start the panel service: %1$s</string>
+    <string name="panel_service_not_connected_shizuku_helper">The panel service isn\'t connected (Pocket XR helper)</string>
+
+    <!-- The Space's panel placeholders. %1$s: the helper's state, such as "The Pocket XR helper isn't running" -->
+    <string name="space_waiting_shizuku_helper">Waiting for the Pocket XR helper</string>
+    <string name="space_shizuku_setup_helper">%1$s. On the phone, open Pocket XR, Settings, Pocket XR helper.</string>
+
+    <!-- The trackpad's note after a phone restart. -->
+    <string name="pad_shizuku_start_helper">The Pocket XR helper isn\'t running. Start it for app windows. Wi-Fi and Wireless debugging need to be on.</string>
+    <string name="pad_shizuku_start_action_helper">Tap here to start it</string>
+
+    <!-- The head tracking diagnostics screen. -->
+    <string name="head_usb_ethernet_helper">USB Ethernet (eth0, eth1) through the Pocket XR helper:</string>
+    <string name="head_routes_order_helper">Routes, in the order tried (the app\'s own socket, then the Pocket XR helper):</string>
+
+    <!-- Spatial windows: the setup card when app panels can't open yet, and two notes that named Shizuku. -->
+    <string name="home_shizuku_setup_title_helper">One-time setup: Pocket XR helper</string>
+    <string name="home_shizuku_why_helper">App panels need the Pocket XR helper. It lets Pocket XR create the virtual displays apps run on, start apps there and pass your clicks to them. Until then, apps open as flat DeX windows. There\'s nothing to install. You pair it once with Wireless debugging.</string>
+    <string name="home_shizuku_after_reboot_helper">The helper stops when the phone restarts. Tap Start helper here, or in Settings, Pocket XR helper. Wi-Fi and Wireless debugging need to be on.</string>
+    <string name="home_secure_note_helper">Protected video shows black on panels. Apps that mark their windows secure (FLAG_SECURE, DRM video such as Netflix, some banking apps) can\'t be captured into a panel, even with the Pocket XR helper. Open those in flat DeX mode.</string>
+    <string name="home_plain_display_help_helper">With the Pocket XR helper running, DeX is switched off for the Space\'s session when you plug in, so the Space can fill the glasses. Every setting changed is logged and put back when the Space closes or the glasses unplug. If it doesn\'t work within a few seconds, DeX comes back and the Space opens as before.</string>
+
+    <!-- The main Settings list: the Spatial windows row's detail. -->
+    <string name="home_spatial_windows_detail_helper">Screen size, 3D, eye distance, window glow and colour, hand pointer; Pocket XR helper</string>
+
+    <!-- Glasses desktop mode, on phones without DeX: turned on or off through the helper. -->
+    <string name="home_desktop_shizuku_note_helper">Can\'t find them? Pocket XR can turn the same settings on for you through the Pocket XR helper.</string>
+    <string name="home_desktop_shizuku_button_helper">Turn on with Pocket XR helper</string>
+    <string name="home_desktop_shizuku_not_running_helper">The Pocket XR helper isn\'t running. Start it in Settings, Pocket XR helper.</string>
+    <string name="home_desktop_shizuku_permission_helper">The Pocket XR helper isn\'t ready yet. Open Settings, Pocket XR helper, then try again.</string>
+    <string name="home_desktop_mode_on_helper">Apps can open on the glasses, but your phone\'s own casting to the glasses and its modes stay off until you turn this off. Needs the Pocket XR helper.</string>
+    <string name="home_desktop_mode_off_button_helper">Turn off with Pocket XR helper</string>
+</resources>

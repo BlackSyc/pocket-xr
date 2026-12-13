@@ -306,7 +306,7 @@ object PanelHost {
         }
         // A try is waiting for its connection or its retry: the backoff decides when to bind again.
         if (host != null || _state.value == State.Binding || retryPending) return
-        setState(State.Binding, "binding the Shizuku user service")
+        setState(State.Binding, "binding the panel service (${ShellAccess.backend().name})")
         bind(context)
     }
 
@@ -318,12 +318,12 @@ object PanelHost {
     private fun bind(context: Context) {
         val shell = ShellAccess.current(context)
         val wait = retry.tried()
-        Log.i(TAG, "bind try ${retry.tries}: asking Shizuku for the panel service; next try in ${wait / 1000} s if it does not connect")
+        Log.i(TAG, "bind try ${retry.tries}: asking ${shell.backend.name} for the panel service; next try in ${wait / 1000} s if it does not connect")
         try {
             bound = shell
             shell.bindPanelHost(context, connection, SERVICE_VERSION)
         } catch (e: Exception) {
-            setState(State.Failed(FlipSpacesApp.text(R.string.panel_shizuku_would_not_start, "${e.javaClass.simpleName}: ${e.message}")), "bindUserService threw (try ${retry.tries})")
+            setState(State.Failed(FlipSpacesApp.text(com.hayeco.flipspaces.platform.helper.HelperFix.res(R.string.panel_shizuku_would_not_start, R.string.panel_shizuku_would_not_start_helper), "${e.javaClass.simpleName}: ${e.message}")), "bindUserService threw (try ${retry.tries})")
         }
         retryPending = true
         main.postDelayed(retryRunnable, wait)
@@ -607,7 +607,7 @@ object PanelHost {
         calls.execute {
             val h = host
             if (h == null) {
-                main.post { done(FlipSpacesApp.text(R.string.panel_service_not_connected_shizuku)) }
+                main.post { done(FlipSpacesApp.text(com.hayeco.flipspaces.platform.helper.HelperFix.res(R.string.panel_service_not_connected_shizuku, R.string.panel_service_not_connected_shizuku_helper))) }
                 return@execute
             }
             val err = runCatching { h.gamepadOpen() }.getOrElse { "${it.javaClass.simpleName}: ${it.message}" }
