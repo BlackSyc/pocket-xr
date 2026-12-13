@@ -28,10 +28,11 @@ object MirrorOnlyNotice {
     fun skip(refusedDisplayId: Int?, displayId: Int, dexInstalled: Boolean): Boolean =
         !dexInstalled && refusedDisplayId != null && refusedDisplayId == displayId
 
+    // Unreleased (built-in helper, stage 2): names the Pocket XR helper, not Shizuku, which is no longer needed.
     val MESSAGE_NO_DEX: String
         get() = UiText.get(
             "core_mirror_only_no_dex",
-            "This phone only mirrors its screen to the glasses. Android won't let any app open on them, not even through Shizuku. Pocket XR needs Samsung DeX or a phone that can extend its screen to the glasses.",
+            "This phone only mirrors its screen to the glasses. Android won't let any app open on them, not even with the Pocket XR helper. Pocket XR needs Samsung DeX or a phone that can extend its screen to the glasses.",
         )
 
     /** On a phone with DeX the usual advice still holds: turn DeX on. */

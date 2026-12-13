@@ -13,8 +13,11 @@ enum class HeadRouteKind(val label: String) {
     /** The app's own socket, bound to the glasses' Android Network (Network.socketFactory). */
     DIRECT("app socket bound to the network"),
 
-    /** A helper run as the shell user through Shizuku binds to the network and pipes the stream to the app. */
-    SHELL("Shizuku shell helper bound to the network"),
+    /**
+     * A helper run as the shell user (through the Pocket XR helper or Shizuku) binds to the network and pipes the stream
+     * to the app. Unreleased (built-in helper, stage 2): shown on the head tracking screen, so it no longer names Shizuku.
+     */
+    SHELL("shell helper bound to the network"),
 
     /** The app's own socket from the link-local address of an interface Android made no Network for. */
     ADDRESS("app socket from the link-local address"),
