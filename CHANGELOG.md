@@ -2,6 +2,19 @@
 
 Each release lists what changed for people using Pocket XR. Versions follow [semantic versioning](https://semver.org/).
 
+## 1.6.88: The Space opens when the helper starts, and locking keeps your windows
+
+- **The Space opens as soon as the helper starts.** Tapping Start on the helper screen started the helper, but the
+  Space only opened after the phone was locked and unlocked. Now it opens straight away. Found by Mike on a Galaxy
+  Z Flip 7.
+- **Locking the phone no longer closes your windows.** With a Space open, locking the phone turned every window into
+  "closed, Reopen or Close", so each had to be reopened by hand. Android hides apps while the phone is locked, and
+  Pocket XR took that as the app closing. Now the windows come back by themselves after you unlock. A window whose
+  app really closed still shows the card. This likely happened in earlier versions too. Found by Mike on a Galaxy
+  Z Flip 7 with an XREAL Aura.
+
+Both fixes come from the Flip 7's logs and haven't been tried on a phone yet.
+
 ## Add-on 1.3.4: a cursor you can see on white pages, and a back arrow
 
 - **The cursor shows on white pages.** In a full screen app the add-on's cursor was a thin white ring, easy to lose
