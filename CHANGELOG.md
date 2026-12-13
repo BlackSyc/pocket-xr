@@ -2,6 +2,17 @@
 
 Each release lists what changed for people using Pocket XR. Versions follow [semantic versioning](https://semver.org/).
 
+## 1.6.89: Your windows stay in the glasses while the phone is locked
+
+- **Use your windows with the phone locked.** Locking the phone hid every app window in the glasses until you
+  unlocked it again. Android kept the windows in the same group as the phone's own screen, so they slept and locked
+  with it. Each window now gets a group of its own, so your apps keep showing and working in the glasses while the
+  phone is locked. Asked for by Mike, and tried on a Galaxy Z Flip 7 with an XREAL Aura with the phone locked.
+- If something looks wrong, Developer settings has "Windows stay awake when the phone sleeps", now on by default.
+  Turning it off goes back to the old behaviour for windows you open after.
+
+This is on Android 14 and up. Other phones than the Flip 7 haven't been tried yet.
+
 ## 1.6.88: The Space opens when the helper starts, and locking keeps your windows
 
 - **The Space opens as soon as the helper starts.** Tapping Start on the helper screen started the helper, but the
