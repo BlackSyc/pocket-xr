@@ -144,6 +144,7 @@ class MainActivity : ComponentActivity() {
                     } else if (SpaceActivity.runningOn(connected.display.id) != null) {
                         // 0.4.3: a Space already up stays (with Shizuku down it shows placeholders), never swapped for the flat home.
                         Log.i("FlipSpaces/Mode", "main screen plug-in step, display ${connected.display.id}: the Space is already up; kept")
+                        SpaceActivity.runningOn(connected.display.id)?.onGlassesDisplay(connected.display.id, "the main screen kept it")
                     } else if (!com.hayeco.flipspaces.core.OpenOnPlugIn.mainScreenOpens(GlassesReadyService.openOnPlugIn(this@MainActivity))) {
                         // Unreleased (the Beam Pro tester): the switch is off; the Open button still opens them.
                         Log.i("FlipSpaces/Mode", "main screen plug-in step, display ${connected.display.id}: Open on the glasses when plugged in is off; not opened")

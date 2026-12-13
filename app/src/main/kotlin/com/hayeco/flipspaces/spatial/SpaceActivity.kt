@@ -197,7 +197,7 @@ class SpaceActivity : Activity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { backInSpace("callback") }
         }
-        closeIfMovedToPhone()
+        if (!closeIfMovedToPhone()) onGlassesDisplay(com.hayeco.flipspaces.GlassesAutoOpen.glassesDisplayId(), "started again there")
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -775,6 +775,7 @@ class SpaceActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        onGlassesDisplay(com.hayeco.flipspaces.GlassesAutoOpen.glassesDisplayId(), "resumed")
         fillDisplay()
         if (com.hayeco.flipspaces.pcvr.AlvrBridge.available) pcVrStatus.start()
     }
@@ -786,6 +787,7 @@ class SpaceActivity : Activity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (closeIfMovedToPhone()) return
+        onGlassesDisplay(com.hayeco.flipspaces.GlassesAutoOpen.glassesDisplayId(), "its configuration changed")
         reportDisplaySize()
         // 0.5.1: turned freeform after the first onResume (the desktop shell's transition): ask
         // for full screen again, so the log says what the system answers.
@@ -844,6 +846,29 @@ class SpaceActivity : Activity() {
         // 1.6.3: the glasses may still be there (Recent apps moved it, not an unplug): open the Space on them again.
         com.hayeco.flipspaces.GlassesAutoOpen.slipped(openedOn)
         return true
+    }
+
+    /**
+     * Unreleased (Mike's Flip 7 and Aura, 13 Dec 2026): a Space that shows on the glasses' display [glassesId] but was
+     * opened on another one (started on the phone, then brought to the front on the glasses, or moved there after a
+     * replug) takes their display as where it was opened ([SpaceUnplug.adoptGlasses]). Before, it kept the phone, so it
+     * drew one 2D picture, never asked the glasses for 3D, and stayed open on the phone's terms. Now it does what a Space
+     * opened there does: asks for its view (3D side by side when chosen), its frame rate and its task hold. Main thread.
+     */
+    internal fun onGlassesDisplay(glassesId: Int?, why: String) {
+        if (isFinishing || isDestroyed) return
+        val now = display?.displayId
+        if (!SpaceUnplug.adoptGlasses(openedOn, now, glassesId) || now == null) return
+        Log.i(
+            MODE_TAG,
+            "the Space is up on the glasses' display $now but was opened on display $openedOn ($why): " +
+                "taken as opened on display $now, so it asks the glasses for its view and closes when they go",
+        )
+        openedOn = now
+        reportDisplaySize()
+        if (::view.isInitialized) view.holder.surface?.takeIf { it.isValid }?.let { voteFrameRate(it, "the Space taken as on the glasses") }
+        askForStereoMode()
+        if (PanelHost.ready) holdOnGlasses()
     }
 
     /**
