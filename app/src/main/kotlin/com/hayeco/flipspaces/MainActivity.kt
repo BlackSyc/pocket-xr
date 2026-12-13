@@ -112,7 +112,11 @@ class MainActivity : ComponentActivity() {
                     connected?.let { SpacesLauncher.assess(this, it.display) }
                 }
                 val settingsTarget = remember(resumes) { SettingsShortcuts.best(this) }
-                val surface = remember(resumes, connected?.display?.id) { SpaceRouter.surfaceFor(SpaceRouting.choice(this)) }
+                // Unreleased (Mike's Flip 7 on 1.6.87, 13 Dec 2026: Start on the helper screen started the helper, but the
+                // Space only opened after the phone was locked and unlocked): the surface was worked out once per resume, so
+                // a helper that started with this screen in front left it on the flat choice, and nothing opened the Space.
+                // The helper coming up clears the flat banner ([GlassesAutoOpen]), so the banner changing works it out again.
+                val surface = remember(resumes, connected?.display?.id, banner) { SpaceRouter.surfaceFor(SpaceRouting.choice(this)) }
 
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                     resumes++
