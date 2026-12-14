@@ -613,8 +613,12 @@ object GlassesCameraProvider {
             Log.i(TAG, "Streaming ${choice.label}" + when {
                 ultra -> " (XREAL Air 2 Ultra: camera 0 of the grey pair, unscrambled)"
                 XrealEyeCamera.isOneSeries(device.vendorId, device.productId) -> " (XREAL Eye on a One series pair)"
+                GlassesUsb.isVitureCamera(device.vendorId, device.productId) -> " (VITURE glasses camera)"
                 else -> ""
             })
+            if (GlassesUsb.isVitureCamera(device.vendorId, device.productId)) {
+                Log.i(TAG, "VITURE camera formats: " + streaming.formats.joinToString(" | ") { f -> f.label + ": " + f.frames.joinToString(", ") { it.label } })
+            }
             val eye = XrealEyeCamera.isOneSeries(device.vendorId, device.productId)
             if (eye) Log.i(TAG, "XREAL Eye formats: " + streaming.formats.joinToString(" | ") { f -> f.label + ": " + f.frames.joinToString(", ") { it.label } })
             // 8 December 2026: the XREAL Eye gets its own low hand and far hand limits (HandFeed).

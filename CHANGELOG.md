@@ -2,16 +2,20 @@
 
 Each release lists what changed for people using Pocket XR. Versions follow [semantic versioning](https://semver.org/).
 
-## 1.6.90: 6DoF on the XREAL Aura in the normal Space
+## 1.6.90: 6DoF on the XREAL Aura in the normal Space, and hands on VITURE
 
 - **6DoF in the Space on the Aura.** Turn off Head tracking and 3D in Pocket XR's Settings, then turn on Spatial
   Anchor in the glasses' own menu. The glasses then hold the picture in the room as you lean in and move. Pocket XR
   used to turn Spatial Anchor off again each time the glasses reconnected, which undid it after a re-plug. It now
   leaves it on while Head tracking is off. With Head tracking on it still goes off, so the picture doesn't move twice.
 - Steady mode in 6DoF is unchanged and still holds the wide screen still in the room.
+- **Hand tracking on VITURE glasses with a camera.** The Luma Pro, Luma Cyber, Luma Ultra and Beast have a camera on
+  the front, which Pocket XR now picks as the glasses' hand camera. Open Hands and tap Start to point, pinch and drag.
+  Their camera carries its maker's USB id, not VITURE's, so Pocket XR now knows it by that. Not yet tried on VITURE
+  glasses, so Send logs after trying helps a lot. The plain Luma, Pro and Pro 2 have no camera.
 
-The Spatial Anchor steps were tried on a Galaxy Z Flip 7 with an XREAL Aura. Leaving it on after a re-plug is new and
-not yet tried on the glasses.
+The Spatial Anchor steps were tried on a Galaxy Z Flip 7 with an XREAL Aura. Leaving it on after a re-plug, and hand
+tracking on VITURE glasses, are new and not yet tried on the glasses.
 
 ## 1.6.89: Your windows stay in the glasses while the phone is locked
 

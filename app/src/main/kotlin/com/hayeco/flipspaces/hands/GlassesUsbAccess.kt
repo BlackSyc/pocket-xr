@@ -19,12 +19,10 @@ object GlassesUsbAccess {
 
     fun manager(context: Context): UsbManager = context.getSystemService(UsbManager::class.java)
 
-    /** XREAL Aura first, then any XREAL device with a camera, then any USB camera (handy for testing). */
+    /** XREAL Aura first, then any XREAL device with a camera, then a VITURE glasses camera, then any USB camera ([GlassesUsb.pickCamera]). */
     fun find(context: Context): UsbDevice? {
         val devices = runCatching { manager(context).deviceList.values.toList() }.getOrDefault(emptyList())
-        return devices.firstOrNull { GlassesUsb.isAura(it.vendorId, it.productId) }
-            ?: devices.firstOrNull { GlassesUsb.isXreal(it.vendorId) && hasVideo(it) }
-            ?: devices.firstOrNull { hasVideo(it) }
+        return GlassesUsb.pickCamera(devices.map { Triple(it.vendorId, it.productId, hasVideo(it)) })?.let { devices[it] }
     }
 
     /**
