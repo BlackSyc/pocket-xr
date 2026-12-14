@@ -709,8 +709,11 @@ object GlassesDisplayControl {
                         if (!anchorChecked && commands.spatialAnchor != null && commands.ultrawide != null) {
                             anchorChecked = true
                             val sixDofHold = (steadySixDof && steadyHeld) || (commands.ultrawide == 1 && sixDofWanted())
-                            if (commands.spatialAnchor == 1 && steadyWant == null && auraOn() && !sixDofHold) commands.spatialAnchorOff()
+                            // Unreleased: with Head tracking off the anchor is the user's 6DoF in the normal Space, so it stays.
+                            val headTracking = app?.let { SpaceStore(it).headTracking } != false
+                            if (com.hayeco.flipspaces.core.spatial.SteadyMode.anchorAutoOff(commands.spatialAnchor, steadyWant != null, auraOn(), sixDofHold, headTracking)) commands.spatialAnchorOff()
                             else if (commands.spatialAnchor == 1 && sixDofHold) Log.i(TAG, "Spatial Anchor left on: Steady mode in 6DoF holds the canvas")
+                            else if (commands.spatialAnchor == 1 && !headTracking && auraOn()) Log.i(TAG, "Spatial Anchor left on: Head tracking is off, so the glasses' anchor holds the Space (6DoF)")
                         }
                         steadyWant?.let { on ->
                             val step = commands.steady(on, now, steadySixDof, steadyAppAnchor)
