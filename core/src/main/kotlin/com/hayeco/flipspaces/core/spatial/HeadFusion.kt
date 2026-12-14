@@ -501,9 +501,11 @@ data class FusionSettings(
     val magNormTol: Float = 0.05f,
     /**
      * Unreleased (magtest2): the dip may stray this far from the reference. 3 deg refused nearly every worn reading on
-     * Mike's Aura even the right way round, whose dip spread over a run was about 5 deg.
+     * Mike's Aura even the right way round; magtest4: 12, as the corrected field's dip varied 8 deg (sd) through nods and tilts.
      */
-    val magDipTolDeg: Float = 8f,
+    val magDipTolDeg: Float = 12f,
+    /** Unreleased (magtest4): take the factory "mag_bias" away first. Off: the glasses' readings are already free of it. */
+    val magFactoryBias: Boolean = false,
     /** Unreleased (magtest2): the hold uses the transposed factory turn from the magnetometer's axes ([updateMag]). */
     val magTranspose: Boolean = true,
     val magMaxGyro: Float = 0.5f,
@@ -875,8 +877,13 @@ class HeadFusion(var settings: FusionSettings = FusionSettings()) {
         magReports++
         val cal = settings.magCalibration ?: return
         if (!(raw.x.isFinite() && raw.y.isFinite() && raw.z.isFinite()) || !initialised) return
-        val head = settings.axes.apply(cal.apply(raw))
-        val headT = settings.axes.apply(cal.apply(raw, transpose = true))
+        // Unreleased (magtest4, Mike's chair-turn capture 13 December 2026): the glasses send the field already free of
+        // its fixed offset (about 29 in size, likely microtesla); the factory "mag_bias" (550, 657, -298 on his Aura) is
+        // in other units, and taking it away left a vector fixed to the head. Without it, and with the transposed turn,
+        // the room heading held to 6.9 deg over 793 deg of turning ([FusionSettings.magFactoryBias]).
+        val withBias = settings.magFactoryBias
+        val head = settings.axes.apply(cal.apply(raw, withBias = withBias))
+        val headT = settings.axes.apply(cal.apply(raw, transpose = true, withBias = withBias))
         if (startAligned) magYaw.diagnose(q, head, headT, lastOmega, settings.magMaxGyro)
         if (!settings.magYaw || !startAligned || settings.legacyBias) return
         // Unreleased (magtest2, Mike's Aura 13 December 2026): the hold takes the transposed turn. Over a 3 minute
