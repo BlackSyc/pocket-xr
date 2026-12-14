@@ -161,9 +161,12 @@ Other phones with video out should work. Own glasses or a phone not marked as co
 I wanted to get 1.0 into people's hands rather than wait until everything was done, so some big pieces are left open
 on purpose. These are the ones I'm most excited to see the community build:
 
-- **6DoF tracking.** Pocket XR follows your head turning (3DoF), and on the XREAL Aura Steady mode holds in 6DoF
-  (1.4.0). 6DoF all around you, on more glasses, is open: docs/6DOF-PLAN.md says where a head position can come from
-  on each pair, and the app already carries one through the Space.
+- **6DoF tracking.** Pocket XR follows your head turning (3DoF). On the XREAL Aura, **Steady mode in 6DoF** (on in
+  Settings) holds the wide screen still in the room as you lean in and move (1.4.0). For 6DoF in the normal Space on the
+  Aura, turn off Head tracking and 3D in Pocket XR's Settings, then turn on **Spatial Anchor** in the glasses' own menu.
+  The glasses then hold the picture in front of you in 6DoF. 6DoF all around you, on more glasses, is open:
+  docs/6DOF-PLAN.md says where a head position can come from on each pair, and the app already carries one through the
+  Space.
 - **Hand tracking on the One series**, through the XREAL Eye camera add-on: it works in test builds and is getting
   ready for a release.
 - **More glasses and phones.** Testing and Glasses reports from anything under "Early or experimental support", and
