@@ -85,4 +85,35 @@ class HelperNextStepTest {
         assertFalse(HelperNextStep.showSteps(f))
         assertEquals(Hint.NONE, HelperNextStep.hint(Step.READY, f))
     }
+
+    @Test fun developerOptionsAlreadyOnSaysPairWithCode() {
+        // Mutton_Chap, Pixel 10 Fold: Developer options were on before Pocket XR, so pairing is the first thing to do.
+        val f = facts(dev = true, wifi = false, status = HelperStatus.NOT_PAIRED)
+        assertEquals(Button.PAIR, HelperNextStep.button(f))
+        assertFalse(HelperNextStep.canPairAgain(f))
+    }
+
+    @Test fun blockedNotificationsComeBeforePairing() {
+        // The code is typed into a notification: with them blocked, Wireless debugging would open and nothing would ask.
+        val f = Facts(true, true, HelperStatus.NOT_PAIRED, notificationsBlocked = true)
+        assertEquals(Step.NOTIFICATIONS, HelperNextStep.next(f))
+        assertEquals(Hint.ALLOW_NOTIFICATIONS, HelperNextStep.hint(Step.NOTIFICATIONS, f))
+        assertEquals(Button.ALLOW_NOTIFICATIONS, HelperNextStep.button(f))
+        assertNull(HelperNextStep.watch(Step.NOTIFICATIONS))
+        // Allowed again: pairing next.
+        assertEquals(Step.PAIR, HelperNextStep.next(f.copy(notificationsBlocked = false)))
+    }
+
+    @Test fun developerOptionsStillComeFirstWithNotificationsBlocked() {
+        val f = Facts(false, false, HelperStatus.NOT_PAIRED, notificationsBlocked = true)
+        assertEquals(Step.DEVELOPER_OPTIONS, HelperNextStep.next(f))
+        assertEquals(Button.SET_UP, HelperNextStep.button(f))
+    }
+
+    @Test fun blockedNotificationsDoNotStopAPairedPhone() {
+        val f = Facts(true, true, HelperStatus.STOPPED, notificationsBlocked = true)
+        assertEquals(Step.START, HelperNextStep.next(f))
+        assertEquals(Button.START, HelperNextStep.button(f))
+        assertTrue(HelperNextStep.canPairAgain(f))
+    }
 }

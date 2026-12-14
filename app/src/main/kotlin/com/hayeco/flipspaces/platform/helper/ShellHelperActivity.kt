@@ -166,8 +166,12 @@ class ShellHelperActivity : ComponentActivity() {
             Text(stringResource(statusText(facts.status)), style = MaterialTheme.typography.titleMedium)
             HelperNextStep.button(facts)?.let { button ->
                 Button(onClick = { next() }, enabled = HelperNextStep.enabled(facts), modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(buttonText(button)))
+                    Text(stringResource(HelperSetup.buttonText(button)))
                 }
+            }
+            // Pairing by hand when a paired phone no longer lets Pocket XR in (its pairing was cleared in Settings).
+            if (HelperNextStep.canPairAgain(facts)) {
+                TextButton(onClick = { HelperSetup.pairAgain(this@ShellHelperActivity) }) { Text(stringResource(R.string.helper_setup_pair_again)) }
             }
             HelperSetup.hintText(HelperNextStep.hint(step, facts))?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
             if (step == HelperNextStep.Step.START) Text(stringResource(R.string.helper_setup_next_start), style = MaterialTheme.typography.bodySmall)
@@ -236,11 +240,6 @@ class ShellHelperActivity : ComponentActivity() {
         HelperStatus.STOPPED -> R.string.helper_setup_status_stopped
         HelperStatus.STARTING -> R.string.helper_setup_status_starting
         HelperStatus.RUNNING -> R.string.helper_setup_ready
-    }
-
-    private fun buttonText(button: HelperNextStep.Button): Int = when (button) {
-        HelperNextStep.Button.SET_UP -> R.string.spatial_fix_get_shizuku_helper
-        HelperNextStep.Button.START -> R.string.spatial_fix_open_shizuku_helper
     }
 
     private companion object {

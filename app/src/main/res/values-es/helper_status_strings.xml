@@ -65,4 +65,8 @@
     <string name="helper_setup_wireless_off">El asistente no pudo llegar a Depuración inalámbrica. Actívala, con el teléfono en Wi-Fi, y el asistente se inicia solo.</string>
     <string name="helper_setup_notif_paired_text">Iniciando el asistente. Pocket XR vuelve cuando esté listo.</string>
     <string name="helper_setup_notif_timeout">No llegó ningún código de vinculación en 3 minutos. Toca Configurar asistente en Pocket XR para intentarlo de nuevo.</string>
+    <string name="helper_setup_button_pair">Vincular con código</string>
+    <string name="helper_setup_button_notifications">Permitir notificaciones</string>
+    <string name="helper_setup_pair_again">Vincular de nuevo</string>
+    <string name="helper_setup_next_notifications">Las notificaciones de Pocket XR están desactivadas. El código de vinculación se escribe en una notificación. Actívalas y vuelve aquí.</string>
 </resources>

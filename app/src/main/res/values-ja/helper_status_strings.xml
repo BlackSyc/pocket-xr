@@ -65,4 +65,8 @@
     <string name="helper_setup_wireless_off">ヘルパーがワイヤレスデバッグに接続できませんでした。スマホを Wi-Fi につないだままオンにすると、ヘルパーが自動で起動します。</string>
     <string name="helper_setup_notif_paired_text">ヘルパーを起動しています。準備ができたら Pocket XR に戻ります。</string>
     <string name="helper_setup_notif_timeout">3 分以内にペア設定コードが届きませんでした。Pocket XR で「ヘルパーを設定」をタップしてやり直してください。</string>
+    <string name="helper_setup_button_pair">コードでペア設定</string>
+    <string name="helper_setup_button_notifications">通知を許可</string>
+    <string name="helper_setup_pair_again">もう一度ペア設定</string>
+    <string name="helper_setup_next_notifications">Pocket XR の通知がオフです。ペア設定コードは通知に入力します。通知をオンにしてから、ここに戻ってください。</string>
 </resources>

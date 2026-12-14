@@ -65,4 +65,8 @@
     <string name="helper_setup_wireless_off">小幫手無法連上「無線偵錯」。請在手機連上 Wi-Fi 時開啟它，小幫手會自動啟動。</string>
     <string name="helper_setup_notif_paired_text">正在啟動小幫手。準備就緒後會回到 Pocket XR。</string>
     <string name="helper_setup_notif_timeout">3 分鐘內沒有收到配對碼。在 Pocket XR 中輕觸「設定小幫手」重試。</string>
+    <string name="helper_setup_button_pair">使用配對碼配對</string>
+    <string name="helper_setup_button_notifications">允許通知</string>
+    <string name="helper_setup_pair_again">重新配對</string>
+    <string name="helper_setup_next_notifications">Pocket XR 的通知已關閉。配對碼需在通知中輸入，請開啟通知後回到這裡。</string>
 </resources>

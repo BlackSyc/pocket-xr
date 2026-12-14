@@ -65,4 +65,8 @@
     <string name="helper_setup_wireless_off">助手无法连接到“无线调试”。请在手机连接 Wi-Fi 时开启它，助手会自动启动。</string>
     <string name="helper_setup_notif_paired_text">正在启动助手。准备就绪后会回到 Pocket XR。</string>
     <string name="helper_setup_notif_timeout">3 分钟内没有收到配对码。在 Pocket XR 中点按“设置助手”重试。</string>
+    <string name="helper_setup_button_pair">使用配对码配对</string>
+    <string name="helper_setup_button_notifications">允许通知</string>
+    <string name="helper_setup_pair_again">重新配对</string>
+    <string name="helper_setup_next_notifications">Pocket XR 的通知已关闭。配对码需在通知中输入，请开启通知后回到这里。</string>
 </resources>

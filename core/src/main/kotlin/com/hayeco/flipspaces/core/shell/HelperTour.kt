@@ -11,11 +11,16 @@ package com.hayeco.flipspaces.core.shell
 object HelperTour {
     enum class Step { DEVELOPER_OPTIONS, WIRELESS_DEBUGGING, PAIR, START }
 
-    /** What the phone says now. [developerOptions] and [wirelessDebugging] are null when they could not be read. */
+    /**
+     * What the phone says now. [developerOptions] and [wirelessDebugging] are null when they could not be read.
+     * [notificationsBlocked]: Pocket XR may not show its pairing notification (refused, or switched off), so the box the
+     * code is typed into cannot appear.
+     */
     data class Facts(
         val developerOptions: Boolean?,
         val wirelessDebugging: Boolean?,
         val status: HelperStatus,
+        val notificationsBlocked: Boolean = false,
     )
 
     enum class Mark { DONE, TO_DO, UNKNOWN }
@@ -84,6 +89,13 @@ object HelperNextStep {
         /** Developer options are off: About phone, to tap Build number 7 times. */
         DEVELOPER_OPTIONS,
 
+        /**
+         * Not paired, and Pocket XR's notifications are blocked: the code is typed into one, so they come first (a
+         * Pixel 10 Fold with Developer options already on went straight to Wireless debugging and was never asked for
+         * the code, 14 Dec 2026).
+         */
+        NOTIFICATIONS,
+
         /** Not paired: listen for the pairing code first, then the Wireless debugging page. */
         PAIR,
 
@@ -106,6 +118,7 @@ object HelperNextStep {
         facts.status == HelperStatus.STARTING -> Step.STARTING
         // Turning Developer options off also turns Wireless debugging off, so even a paired phone starts here again.
         facts.developerOptions == false -> Step.DEVELOPER_OPTIONS
+        facts.status == HelperStatus.NOT_PAIRED && facts.notificationsBlocked -> Step.NOTIFICATIONS
         facts.status == HelperStatus.NOT_PAIRED -> Step.PAIR
         facts.wirelessDebugging == false -> Step.WIRELESS_DEBUGGING
         // Unreadable counts as on: the start says so if it is not, and the app then opens the page.
@@ -113,10 +126,11 @@ object HelperNextStep {
     }
 
     /** The one-line hint shown (and toasted) as the step's Settings page opens. */
-    enum class Hint { TAP_BUILD_NUMBER, TURN_ON_WIRELESS_THEN_PAIR, PAIR_WITH_CODE, TURN_ON_WIRELESS, NONE }
+    enum class Hint { TAP_BUILD_NUMBER, ALLOW_NOTIFICATIONS, TURN_ON_WIRELESS_THEN_PAIR, PAIR_WITH_CODE, TURN_ON_WIRELESS, NONE }
 
     fun hint(step: Step, facts: HelperTour.Facts): Hint = when (step) {
         Step.DEVELOPER_OPTIONS -> Hint.TAP_BUILD_NUMBER
+        Step.NOTIFICATIONS -> Hint.ALLOW_NOTIFICATIONS
         // Pairing needs Wireless debugging on first; when it cannot be read, say so too (it does no harm).
         Step.PAIR -> if (facts.wirelessDebugging == true) Hint.PAIR_WITH_CODE else Hint.TURN_ON_WIRELESS_THEN_PAIR
         Step.WIRELESS_DEBUGGING -> Hint.TURN_ON_WIRELESS
@@ -129,18 +143,32 @@ object HelperNextStep {
     fun watch(step: Step): Watch? = when (step) {
         Step.DEVELOPER_OPTIONS -> Watch.DEVELOPER_OPTIONS
         Step.WIRELESS_DEBUGGING -> Watch.WIRELESS_DEBUGGING
-        // Pairing ends in the notification's reply, not a setting; the rest open nothing.
-        Step.PAIR, Step.START, Step.STARTING, Step.READY -> null
+        // Pairing ends in the notification's reply, not a setting; notifications are read again on return; the rest
+        // open nothing.
+        Step.NOTIFICATIONS, Step.PAIR, Step.START, Step.STARTING, Step.READY -> null
     }
 
-    /** The button's words: set up before pairing, start after. Null while it runs (the screen says Ready instead). */
-    enum class Button { SET_UP, START }
+    /**
+     * The button's words: set up before Developer options, allow notifications or pair with code while unpaired (so
+     * the button says what it will do), start after. Null while it runs (the screen says Ready instead).
+     */
+    enum class Button { SET_UP, ALLOW_NOTIFICATIONS, PAIR, START }
 
     fun button(facts: HelperTour.Facts): Button? = when (facts.status) {
         HelperStatus.RUNNING -> null
-        HelperStatus.NOT_PAIRED -> Button.SET_UP
+        HelperStatus.NOT_PAIRED -> when (next(facts)) {
+            Step.NOTIFICATIONS -> Button.ALLOW_NOTIFICATIONS
+            Step.PAIR -> Button.PAIR
+            else -> Button.SET_UP
+        }
         HelperStatus.STOPPED, HelperStatus.STARTING -> Button.START
     }
+
+    /**
+     * "Pair again", under the button: pairing by hand when a paired phone no longer accepts Pocket XR (Wireless
+     * debugging's paired devices were cleared). Only while it is paired and stopped; unpaired, the button pairs.
+     */
+    fun canPairAgain(facts: HelperTour.Facts): Boolean = facts.status == HelperStatus.STOPPED
 
     /** The button is greyed while a start is under way, so it is not started twice. */
     fun enabled(facts: HelperTour.Facts): Boolean = facts.status != HelperStatus.STARTING && facts.status != HelperStatus.RUNNING

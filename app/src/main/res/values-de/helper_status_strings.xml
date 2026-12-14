@@ -65,4 +65,8 @@
     <string name="helper_setup_wireless_off">Der Helfer hat „Wireless Debugging“ nicht erreicht. Schalte es ein, mit dem Handy im WLAN, dann startet der Helfer von selbst.</string>
     <string name="helper_setup_notif_paired_text">Der Helfer startet jetzt. Pocket XR kommt zurück, sobald er bereit ist.</string>
     <string name="helper_setup_notif_timeout">In 3 Minuten kam kein Kopplungscode. Tippe in Pocket XR auf „Helfer einrichten“, um es noch mal zu versuchen.</string>
+    <string name="helper_setup_button_pair">Mit Code koppeln</string>
+    <string name="helper_setup_button_notifications">Benachrichtigungen erlauben</string>
+    <string name="helper_setup_pair_again">Erneut koppeln</string>
+    <string name="helper_setup_next_notifications">Die Benachrichtigungen von Pocket XR sind aus. Der Kopplungscode wird in eine Benachrichtigung eingegeben. Schalte sie ein und komm dann hierher zurück.</string>
 </resources>

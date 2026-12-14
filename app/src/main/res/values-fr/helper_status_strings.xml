@@ -65,4 +65,8 @@
     <string name="helper_setup_wireless_off">L\'assistant n\'a pas pu joindre Débogage sans fil. Activez-le, avec le téléphone en Wi-Fi, et l\'assistant démarre tout seul.</string>
     <string name="helper_setup_notif_paired_text">Démarrage de l\'assistant. Pocket XR revient dès qu\'il est prêt.</string>
     <string name="helper_setup_notif_timeout">Aucun code d\'association en 3 minutes. Touchez Configurer l\'assistant dans Pocket XR pour réessayer.</string>
+    <string name="helper_setup_button_pair">Associer avec un code</string>
+    <string name="helper_setup_button_notifications">Autoriser les notifications</string>
+    <string name="helper_setup_pair_again">Associer à nouveau</string>
+    <string name="helper_setup_next_notifications">Les notifications de Pocket XR sont désactivées. Le code d\'association se saisit dans une notification. Activez-les, puis revenez ici.</string>
 </resources>

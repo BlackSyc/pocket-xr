@@ -76,7 +76,7 @@ internal fun HelperSetupRow(facts: HelperTour.Facts, reduced: Boolean, onHelper:
                 )
             }
             HelperNextStep.button(facts)?.let { button ->
-                val words = stringResource(if (button == HelperNextStep.Button.SET_UP) R.string.spatial_fix_get_shizuku_helper else R.string.spatial_fix_open_shizuku_helper)
+                val words = stringResource(HelperSetup.buttonText(button))
                 // Greyed while it starts: a second tap would only start it twice.
                 PillButton(words, primary = HelperNextStep.enabled(facts), onClick = { if (HelperNextStep.enabled(facts)) onHelper(HelperTour.Action.SET_UP) })
             }
