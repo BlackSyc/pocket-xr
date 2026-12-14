@@ -499,7 +499,13 @@ data class FusionSettings(
     val magTauS: Float = 30f,
     val magMaxRate: Float = 0.003f,
     val magNormTol: Float = 0.05f,
-    val magDipTolDeg: Float = 3f,
+    /**
+     * Unreleased (magtest2): the dip may stray this far from the reference. 3 deg refused nearly every worn reading on
+     * Mike's Aura even the right way round, whose dip spread over a run was about 5 deg.
+     */
+    val magDipTolDeg: Float = 8f,
+    /** Unreleased (magtest2): the hold uses the transposed factory turn from the magnetometer's axes ([updateMag]). */
+    val magTranspose: Boolean = true,
     val magMaxGyro: Float = 0.5f,
     val magRefS: Float = 3f,
 ) {
@@ -870,9 +876,13 @@ class HeadFusion(var settings: FusionSettings = FusionSettings()) {
         val cal = settings.magCalibration ?: return
         if (!(raw.x.isFinite() && raw.y.isFinite() && raw.z.isFinite()) || !initialised) return
         val head = settings.axes.apply(cal.apply(raw))
-        if (startAligned) magYaw.diagnose(q, head, settings.axes.apply(cal.apply(raw, transpose = true)), lastOmega, settings.magMaxGyro)
+        val headT = settings.axes.apply(cal.apply(raw, transpose = true))
+        if (startAligned) magYaw.diagnose(q, head, headT, lastOmega, settings.magMaxGyro)
         if (!settings.magYaw || !startAligned || settings.legacyBias) return
-        val turn = magYaw.step(q, head, lastOmega, timestampNs, settings) ?: return
+        // Unreleased (magtest2, Mike's Aura 13 December 2026): the hold takes the transposed turn. Over a 3 minute
+        // worn run its dip spread stayed the smaller of the two the whole time (5.0 deg against 8.5), which is the
+        // sign of the right way ([MagYaw]); the other way's dip check refused 94 % of readings.
+        val turn = magYaw.step(q, if (settings.magTranspose) headT else head, lastOmega, timestampNs, settings) ?: return
         q = (turn * q).normalized()
     }
 

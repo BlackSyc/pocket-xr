@@ -139,7 +139,7 @@ class MagYaw {
             java.util.Locale.ROOT, "yaw hold on: %d accepted, %d moving, %d size, %d dip, %d flat; last error %.2f deg, turned %.2f deg",
             accepted, rejectedMoving, rejectedSize, rejectedDip, rejectedFlat, lastErrDeg, appliedDeg,
         )
-        return "head magnetometer: $reports readings, $ref, $dips, $hold"
+        return "head magnetometer: $reports readings, $ref, $dips (the hold uses the other way), $hold"
     }
 
     private class Spread {
