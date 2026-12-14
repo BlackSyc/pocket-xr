@@ -2,12 +2,21 @@
 
 Each release lists what changed for people using Pocket XR. Versions follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.6.91: Helper setup that always asks for the pairing code
 
+- **The helper setup no longer gets stuck before the pairing code.** The code is typed into a Pocket XR notification.
+  With Pocket XR's notifications off, Set up helper opened Wireless debugging and then nothing asked for the code. This
+  showed most with Developer options already on, where pairing is the first step. The button now says **Allow
+  notifications** and opens Pocket XR's notification settings first, then **Pair with code**. The setup screen also has
+  **Pair again** for a phone whose pairing was cleared in Settings. Reported by Mutton_Chap on a Pixel 10 Fold.
 - **The PC wake relay is easier to find.** It was tucked away in the trackpad Menu's Help and more. It is now on the
   PC screens page (Settings, then PC screens), under your PC screens, showing whether it is on. Each PC screen's Set up
   has it too, next to Away from home. A short line says what it does: it wakes your sleeping PC when you connect from
   away, so keep it on, on a spare phone left at home on your Wi-Fi.
+- The magnetometer yaw hold (Developer, off by default) now works through the shell helper and reads the glasses'
+  field correctly. It stays off by default.
+
+The helper setup steps were tried on the Android emulator, not yet on a phone.
 
 ## 1.6.90: 6DoF on the XREAL Aura in the normal Space, and hands on VITURE
 
