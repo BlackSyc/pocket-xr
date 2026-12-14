@@ -40,7 +40,7 @@
     <string name="pc_screen_setup_running">Die Einrichtung läuft auf %1$s: Beantworte dort die Fragen. Tippe dann unten auf deinen PC.</string>
     <string name="pc_screen_setup_refused">%1$s hat nicht Ja gesagt. Tippe auf „Meinen PC einrichten“, um erneut zu fragen.</string>
     <string name="wake_relay_title">PC-Weckrelais</string>
-    <string name="wake_relay_row_subtitle">Dieses Handy weckt zu Hause deinen PC, wenn du unterwegs bist</string>
+    <string name="wake_relay_why">Weckt deinen schlafenden PC, wenn du dich von unterwegs verbindest. Lass es auf einem Ersatzhandy eingeschaltet, das zu Hause im WLAN bleibt.</string>
     <string name="wake_relay_explain">Ein schlafender PC kann nur aus seinem eigenen Heimnetz geweckt werden. Lass dieses Handy zu Hause im WLAN, am Ladekabel, mit diesem Schalter an und Tailscale an (angemeldet mit demselben Konto wie dein PC und dein anderes Handy). Dann weckt Pocket XR auf deinem anderen Handy den PC von überall über dieses Handy. Öffne einmal zu Hause einen PC-Bildschirm auf deinem anderen Handy, damit es dieses Handy findet.</string>
     <string name="wake_relay_turn_on">Weckrelais einschalten</string>
     <string name="wake_relay_turn_off">Weckrelais ausschalten</string>

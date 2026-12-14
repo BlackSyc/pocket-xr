@@ -40,7 +40,7 @@
     <string name="pc_screen_setup_running">La configuration est en cours sur %1$s : répondez à ses questions là-bas. Puis touchez votre PC ci-dessous.</string>
     <string name="pc_screen_setup_refused">%1$s n\'a pas dit oui. Touchez « Configurer mon PC » pour redemander.</string>
     <string name="wake_relay_title">Relais de réveil du PC</string>
-    <string name="wake_relay_row_subtitle">Ce téléphone, resté à la maison, réveille votre PC quand vous êtes loin</string>
+    <string name="wake_relay_why">Réveille votre PC en veille quand vous vous connectez à distance. Laissez-le activé sur un téléphone de rechange resté à la maison sur votre Wi-Fi.</string>
     <string name="wake_relay_explain">Un PC en veille ne peut être réveillé que depuis son propre réseau domestique. Laissez ce téléphone à la maison sur le Wi-Fi, branché, avec cet interrupteur activé et Tailscale activé (connecté au même compte que votre PC et votre autre téléphone). Pocket XR sur votre autre téléphone réveille alors le PC par son intermédiaire, où que vous soyez. Ouvrez une fois un écran PC sur votre autre téléphone à la maison pour qu\'il trouve ce téléphone.</string>
     <string name="wake_relay_turn_on">Activer le relais de réveil</string>
     <string name="wake_relay_turn_off">Désactiver le relais de réveil</string>

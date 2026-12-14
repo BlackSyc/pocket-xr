@@ -40,7 +40,7 @@
     <string name="pc_screen_setup_running">%1$s 上正在進行設定：請在那裡回答問題，然後輕觸下方你的電腦。</string>
     <string name="pc_screen_setup_refused">%1$s 沒有同意。輕觸「設定我的電腦」再問一次。</string>
     <string name="wake_relay_title">電腦喚醒中繼</string>
-    <string name="wake_relay_row_subtitle">把這支手機留在家裡，在外面也能喚醒你的電腦</string>
+    <string name="wake_relay_why">在外面連線時，喚醒你睡眠中的電腦。請在一支留在家裡、連著家中 Wi-Fi 的備用手機上保持開啟。</string>
     <string name="wake_relay_explain">睡眠中的電腦只能從它自己的家用網路喚醒。把這支手機留在家裡，連著 Wi-Fi、插著電，開啟這個開關並開啟 Tailscale（與你的電腦和另一支手機登入同一個帳戶）。這樣，你另一支手機上的 Pocket XR 就能隨時隨地透過它喚醒電腦。請在家時用另一支手機開啟一次電腦螢幕，讓它找到這支手機。</string>
     <string name="wake_relay_turn_on">開啟喚醒中繼</string>
     <string name="wake_relay_turn_off">關閉喚醒中繼</string>
