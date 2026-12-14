@@ -92,8 +92,8 @@ class GyroTempTable(temps: FloatArray, biases: List<Vec3>, val referenceC: Float
  */
 data class MagCalibration(val bias: Vec3, val scale: Vec3, val toGyro: Quat) {
     /** The calibrated field in the gyro's axes, [transpose] taking the quaternion the other way. */
-    fun apply(raw: Vec3, transpose: Boolean = false): Vec3 {
-        val v = raw - bias
+    fun apply(raw: Vec3, transpose: Boolean = false, withBias: Boolean = true): Vec3 {
+        val v = if (withBias) raw - bias else raw
         val s = Vec3(v.x * scale.x, v.y * scale.y, v.z * scale.z)
         return (if (transpose) toGyro.conjugate() else toGyro).rotate(s)
     }

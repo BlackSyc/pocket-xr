@@ -924,7 +924,11 @@ object HeadTracker {
                 // head pointed, a snap on every drop).
                 val opened = SystemClock.elapsedRealtime()
                 // 1.6.84: with the magnetometer's yaw hold on, its own port is read alongside ([MagSideStream]).
-                val magSide = if (settings.magYaw && route.kind == HeadRouteKind.DIRECT) MagSideStream(route, context).also { it.start() } else null
+                // Unreleased (Mike's Aura on a Flip 7, 13 December 2026): on every route, not only the app's own socket.
+                // Where Android refuses that socket (EPERM on the Flip 7) the head stream comes through the shell
+                // helper, and the yaw hold read nothing there: every line said "no magnetometer readings". A shell
+                // route starts a helper of its own for this port, so the head stream's helper is not touched.
+                val magSide = if (settings.magYaw) MagSideStream(route, context).also { it.start() } else null
                 val streamed = stream(link, route.label, fusion)
                 magSide?.stopNow()
                 runCatching { link.close() }
