@@ -23,7 +23,7 @@ import io.github.muntashirakon.adb.android.AdbMdns
  */
 internal object AdbPairing {
     private const val TAG = "FlipSpaces/ShellHelper"
-    private const val CHANNEL = "shell_helper_pairing"
+    const val CHANNEL = "shell_helper_pairing"
     private const val NOTIFICATION_ID = 4108
     const val ACTION_REPLY = "com.hayeco.flipspaces.action.SHELL_HELPER_PAIR_REPLY"
     const val KEY_CODE = "pairing_code"

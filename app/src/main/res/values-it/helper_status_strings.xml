@@ -65,4 +65,8 @@
     <string name="helper_setup_wireless_off">L\'helper non ha raggiunto Debug wireless. Attivalo, con il telefono sul Wi-Fi, e l\'helper si avvia da solo.</string>
     <string name="helper_setup_notif_paired_text">Avvio dell\'helper. Pocket XR torna quando è pronto.</string>
     <string name="helper_setup_notif_timeout">Nessun codice di accoppiamento in 3 minuti. Tocca Configura helper in Pocket XR per riprovare.</string>
+    <string name="helper_setup_button_pair">Accoppia con codice</string>
+    <string name="helper_setup_button_notifications">Consenti notifiche</string>
+    <string name="helper_setup_pair_again">Accoppia di nuovo</string>
+    <string name="helper_setup_next_notifications">Le notifiche di Pocket XR sono disattivate. Il codice di accoppiamento si scrive in una notifica. Attivale e poi torna qui.</string>
 </resources>

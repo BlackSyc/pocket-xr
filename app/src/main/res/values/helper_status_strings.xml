@@ -94,4 +94,8 @@
     <string name="helper_setup_wireless_off">The helper couldn\'t reach Wireless debugging. Turn it on, with the phone on Wi-Fi, and the helper starts by itself.</string>
     <string name="helper_setup_notif_paired_text">Starting the helper now. Pocket XR comes back when it\'s ready.</string>
     <string name="helper_setup_notif_timeout">No pairing code came in 3 minutes. Tap Set up helper in Pocket XR to try again.</string>
+    <string name="helper_setup_button_pair">Pair with code</string>
+    <string name="helper_setup_button_notifications">Allow notifications</string>
+    <string name="helper_setup_pair_again">Pair again</string>
+    <string name="helper_setup_next_notifications">Pocket XR\'s notifications are off. The pairing code is typed into one, so turn them on, then come back here.</string>
 </resources>

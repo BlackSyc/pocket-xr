@@ -65,4 +65,8 @@
     <string name="helper_setup_wireless_off">Помощник не смог связаться с «Отладкой по Wi-Fi». Включите её, когда телефон подключён к Wi-Fi, и помощник запустится сам.</string>
     <string name="helper_setup_notif_paired_text">Помощник запускается. Pocket XR вернётся, когда всё будет готово.</string>
     <string name="helper_setup_notif_timeout">За 3 минуты код подключения не пришёл. Нажмите «Настроить помощника» в Pocket XR, чтобы попробовать ещё раз.</string>
+    <string name="helper_setup_button_pair">Подключить по коду</string>
+    <string name="helper_setup_button_notifications">Разрешить уведомления</string>
+    <string name="helper_setup_pair_again">Подключить заново</string>
+    <string name="helper_setup_next_notifications">Уведомления Pocket XR отключены. Код подключения вводится в уведомлении. Включите их и вернитесь сюда.</string>
 </resources>

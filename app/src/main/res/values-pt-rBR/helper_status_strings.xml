@@ -65,4 +65,8 @@
     <string name="helper_setup_wireless_off">O auxiliar não conseguiu chegar à Depuração sem fio. Ative-a, com o celular no Wi-Fi, e o auxiliar inicia sozinho.</string>
     <string name="helper_setup_notif_paired_text">Iniciando o auxiliar. O Pocket XR volta quando estiver pronto.</string>
     <string name="helper_setup_notif_timeout">Nenhum código de pareamento chegou em 3 minutos. Toque em Configurar auxiliar no Pocket XR para tentar de novo.</string>
+    <string name="helper_setup_button_pair">Parear com código</string>
+    <string name="helper_setup_button_notifications">Permitir notificações</string>
+    <string name="helper_setup_pair_again">Parear de novo</string>
+    <string name="helper_setup_next_notifications">As notificações do Pocket XR estão desativadas. O código de pareamento é digitado em uma notificação. Ative-as e volte aqui.</string>
 </resources>
