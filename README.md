@@ -89,7 +89,8 @@ This list only says what someone has actually seen working. Thanks to everyone w
 | Other glasses | Help wanted. Windows are drawn with plain fallbacks; head tracking works only if they send it the way a known model does. |
 
 Hand tracking works on the XREAL Aura. On the XREAL One series it comes through the XREAL Eye camera add-on, in test
-builds for now (it works for @MrPopkorn and gets steadier with each build). Since 1.6.9 the XREAL Air 2 Ultra can try
+builds for now (it works for @MrPopkorn and gets steadier with each build). From 1.6.90 VITURE glasses with a camera (Luma Pro, Luma Cyber, Luma Ultra
+and Beast) can try it through that camera; not yet tried on them. Since 1.6.9 the XREAL Air 2 Ultra can try
 it too, through its grey tracking cameras; that is experimental and not yet seen working. **Aura firmware 16.1.04
 turns the camera off for phones** (the puck still uses it), so on that firmware hand tracking can't see your hands,
 and no setting from the phone turns it back on. Everything else works. If you use hand tracking, hold off on updating
