@@ -2,6 +2,13 @@
 
 Each release lists what changed for people using Pocket XR. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- **The PC wake relay is easier to find.** It was tucked away in the trackpad Menu's Help and more. It is now on the
+  PC screens page (Settings, then PC screens), under your PC screens, showing whether it is on. Each PC screen's Set up
+  has it too, next to Away from home. A short line says what it does: it wakes your sleeping PC when you connect from
+  away, so keep it on, on a spare phone left at home on your Wi-Fi.
+
 ## 1.6.90: 6DoF on the XREAL Aura in the normal Space, and hands on VITURE
 
 - **6DoF in the Space on the Aura.** Turn off Head tracking and 3D in Pocket XR's Settings, then turn on Spatial
