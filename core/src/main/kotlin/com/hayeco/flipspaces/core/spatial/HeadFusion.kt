@@ -498,7 +498,8 @@ data class FusionSettings(
     val magYaw: Boolean = false,
     val magTauS: Float = 30f,
     val magMaxRate: Float = 0.003f,
-    val magNormTol: Float = 0.05f,
+    /** Unreleased (magtest4): 0.05 refused half the readings of Mike's chair-turn capture, whose size varied with the head's angle; 0.15 keeps 82 %. */
+    val magNormTol: Float = 0.15f,
     /**
      * Unreleased (magtest2): the dip may stray this far from the reference. 3 deg refused nearly every worn reading on
      * Mike's Aura even the right way round; magtest4: 12, as the corrected field's dip varied 8 deg (sd) through nods and tilts.
