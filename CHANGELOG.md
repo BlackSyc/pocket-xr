@@ -2,6 +2,15 @@
 
 Each release lists what changed for people using Pocket XR. Versions follow [semantic versioning](https://semver.org/).
 
+## 1.6.92: Trackpad clear of the phone's navigation buttons
+
+- **The trackpad's bottom row is no longer under the phone's buttons.** With three-button navigation, the phone's Back,
+  Home and Recents buttons covered the lower part of the trackpad's Back, Recenter and Home bar, so taps there went to
+  the phone. The trackpad now sits above those buttons, or beside them in landscape. Gesture navigation and the cover
+  screen look as before. Reported by dann1551.
+
+This was tried on the Android emulator, not yet on a phone.
+
 ## 1.6.91: Helper setup that always asks for the pairing code
 
 - **The helper setup no longer gets stuck before the pairing code.** The code is typed into a Pocket XR notification.
