@@ -237,8 +237,7 @@ with Google; nothing else changes.
 | CAMERA | The glasses' camera for hand tracking; Android also requires it before granting USB access to a camera device |
 | RECORD_AUDIO | Never records. Android shows "Always open Pocket XR" for USB glasses with a microphone only to apps holding it |
 | INTERNET, ACCESS_NETWORK_STATE, CHANGE_NETWORK_STATE | The glasses' USB network (head tracking stream), the one-time hand model download |
-| FOREGROUND_SERVICE, FOREGROUND_SERVICE_CAMERA | Hand tracking on the glasses' camera while the user has started it |
-| FOREGROUND_SERVICE_CONNECTED_DEVICE, RECEIVE_BOOT_COMPLETED | Keeping Pocket XR ready for the glasses' USB plug-in |
+| FOREGROUND_SERVICE, FOREGROUND_SERVICE_CONNECTED_DEVICE, RECEIVE_BOOT_COMPLETED | Keeping Pocket XR ready for the glasses' USB plug-in, and hand tracking on the glasses' camera, read over USB, while the user has it on (no FOREGROUND_SERVICE_CAMERA since 1.6.93) |
 | POST_NOTIFICATIONS | The foreground services' notifications and setup prompts |
 | BLUETOOTH_CONNECT | The Control Center's Bluetooth page (paired and connected devices) |
 | VIBRATE | Trackpad taps |

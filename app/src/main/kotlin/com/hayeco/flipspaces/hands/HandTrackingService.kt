@@ -15,7 +15,7 @@ import com.hayeco.flipspaces.R
 import com.hayeco.flipspaces.core.hands.ProviderStatus
 
 /**
- * Foreground service (type camera) that keeps the glasses camera and hand tracking running
+ * Foreground service (type connectedDevice since 1.6.93, camera before) that keeps the glasses camera and hand tracking running
  * while Mike looks at the glasses instead of the phone. Its notification has a Stop button,
  * which since 0.5.0 means "until the glasses are plugged in again" ([HandInputManager.autoStart]).
  */
@@ -38,7 +38,9 @@ class HandTrackingService : Service() {
             return START_NOT_STICKY
         }
         try {
-            startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)
+            // 1.6.93: connected device (the glasses on USB), not camera: see the manifest. Android 14+ asks for
+            // CHANGE_NETWORK_STATE (held) or USB access before this type starts.
+            startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         } catch (e: RuntimeException) {
             // SecurityException without the CAMERA permission; ForegroundServiceStartNotAllowedException from the background.
             GlassesCameraProvider.markFailed(getString(R.string.hands_android_refused, e.message.toString()))
