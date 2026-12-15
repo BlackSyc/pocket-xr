@@ -357,6 +357,7 @@ class TrackpadActivity : Activity(), PadHost {
     fun finishForMove() {
         if (touching) send(pad.cancel())
         touching = false
+        RecentsWatchService.ownRemoval()
         finishAndRemoveTask()
     }
 

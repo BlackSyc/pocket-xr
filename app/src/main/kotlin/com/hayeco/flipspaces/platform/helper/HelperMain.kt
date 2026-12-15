@@ -46,25 +46,82 @@ object HelperMain {
         @Suppress("DEPRECATION")
         Looper.prepareMainLooper()
         val service = HelperService(appUid, versionCode)
-        // Pocket XR may be starting up itself (getContentProviderExternal starts its process); a few tries.
-        var sent = false
+        if (!handOver(packageName, appUid, service)) {
+            HelperLog.line("helper exits: Pocket XR could not be reached")
+            exitProcess(3)
+        }
+        Looper.loop()
+    }
+
+    /**
+     * Hands the binder to Pocket XR. Pocket XR may be starting up itself (getContentProviderExternal starts its
+     * process); a few tries. Fork: Pocket XR's reply carries a token of its process; when that process ends (swiped
+     * away, Exit, killed), [appEnded] keeps the helper waiting for the next one, so a new start of Pocket XR finds the
+     * helper again within a second instead of starting a new one over Wireless debugging.
+     */
+    private fun handOver(packageName: String, appUid: Int, service: HelperService): Boolean {
         for (attempt in 1..5) {
             val reply = runCatching { ProviderCall.sendBinder(packageName, appUid / 100_000, service) }
             if (reply.isSuccess) {
-                HelperLog.line("binder handed to $packageName (try $attempt): ${reply.getOrNull()}")
-                sent = true
-                break
+                val (text, token) = reply.getOrThrow()
+                HelperLog.line("binder handed to $packageName (try $attempt): $text")
+                if (token == null) {
+                    HelperLog.line("no process token in the reply: the helper will not follow Pocket XR's next start")
+                } else {
+                    val linked = runCatching { token.linkToDeath({ appEnded(packageName, appUid, service) }, 0) }
+                    if (linked.isFailure) appEnded(packageName, appUid, service)
+                }
+                return true
             }
             val e = reply.exceptionOrNull()
             val cause = (e as? java.lang.reflect.InvocationTargetException)?.targetException ?: e
             HelperLog.line("handing the binder to $packageName failed (try $attempt): ${cause?.javaClass?.name}: ${cause?.message}")
             Thread.sleep(500L * attempt)
         }
-        if (!sent) {
-            HelperLog.line("helper exits: Pocket XR could not be reached")
-            exitProcess(3)
+        return false
+    }
+
+    /**
+     * Fork: Pocket XR's process ended. Its windows' displays are released (nothing is left on them), and the helper
+     * looks once a second for Pocket XR's process to start again, then hands it the binder. It never starts Pocket XR
+     * itself: the binder is only handed over once its process is running.
+     */
+    private fun appEnded(packageName: String, appUid: Int, service: HelperService) {
+        HelperLog.line("Pocket XR's process ended: its panel displays released; waiting for it to start again")
+        service.releasePanelHost()
+        Thread({
+            while (true) {
+                Thread.sleep(REJOIN_POLL_MS)
+                // Pocket XR installed again (an update, or a new build from Android Studio) moves its APK: this helper's
+                // code is old then, so it ends, and the new Pocket XR starts its own.
+                val apk = System.getProperty("java.class.path").orEmpty().split(':').firstOrNull().orEmpty()
+                if (apk.isNotEmpty() && !java.io.File(apk).exists()) {
+                    HelperLog.line("helper exits: the APK it was started from ($apk) is gone, Pocket XR was installed again")
+                    exitProcess(0)
+                }
+                if (!running(packageName)) continue
+                // Its process is up: a moment for its provider to be published.
+                Thread.sleep(300L)
+                if (handOver(packageName, appUid, service)) return@Thread
+            }
+        }, "helper-rejoin").apply {
+            isDaemon = true
+            start()
         }
-        Looper.loop()
+    }
+
+    private const val REJOIN_POLL_MS = 1_000L
+
+    /** True when a process named [packageName] (Pocket XR's main process) is running. The shell may read every /proc entry. */
+    private fun running(packageName: String): Boolean {
+        val pids = java.io.File("/proc").list() ?: return false
+        for (pid in pids) {
+            if (pid.isEmpty() || !pid.all { it.isDigit() }) continue
+            val name = runCatching { java.io.File("/proc/$pid/cmdline").readBytes() }.getOrNull() ?: continue
+            val end = name.indexOf(0).let { if (it < 0) name.size else it }
+            if (end == packageName.length && String(name, 0, end) == packageName) return true
+        }
+        return false
     }
 }
 
@@ -95,7 +152,8 @@ internal object HelperLog {
 internal object ProviderCall {
     private const val SHELL_PACKAGE = "com.android.shell"
 
-    fun sendBinder(packageName: String, userId: Int, binder: IBinder): String {
+    /** Returns Pocket XR's reply and (fork) the token of its process, which dies with it. */
+    fun sendBinder(packageName: String, userId: Int, binder: IBinder): Pair<String, IBinder?> {
         val authority = ShellHelperProvider.authority(packageName)
         val am = Class.forName("android.app.ActivityManager").getMethod("getService").invoke(null)!!
         val get = am.javaClass.methods.first { it.name == "getContentProviderExternal" && it.parameterTypes.size == 4 }
@@ -112,7 +170,8 @@ internal object ProviderCall {
                 val call = provider.javaClass.methods.first { it.name == "call" && it.parameterTypes.size == 6 }
                 call.invoke(provider, SHELL_PACKAGE, null, authority, ShellHelperProvider.METHOD_HELPER, null, extras)
             }
-            return (reply as? Bundle)?.getString(ShellHelperProvider.EXTRA_REPLY) ?: "no reply"
+            val bundle = reply as? Bundle
+            return (bundle?.getString(ShellHelperProvider.EXTRA_REPLY) ?: "no reply") to bundle?.getBinder(ShellHelperProvider.EXTRA_APP)
         } finally {
             runCatching {
                 val remove = am.javaClass.methods.firstOrNull { it.name == "removeContentProviderExternalAsUser" && it.parameterTypes.size == 3 }

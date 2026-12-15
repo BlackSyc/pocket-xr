@@ -440,6 +440,23 @@ object GlassesDisplayControl {
         ensureLoop()
     }
 
+    /**
+     * Fork: Pocket XR quits (Exit, or swiped away in Recents): the glasses go back to the plain 2D picture they show the
+     * phone's screen in, as before Pocket XR opened. Out of Ultrawide (Steady mode off, without changing the remembered
+     * choice for the next start), else out of 3D side by side. The link stays up until the glasses have answered.
+     */
+    fun backToPhoneScreen(context: Context) {
+        app = context.applicationContext
+        val wide = steadyWant == true || steadyHeld || (link != null && commands.ultrawide == 1)
+        val sbs = stereoWant == true || (link != null && commands.stereo == 1)
+        Log.i(TAG, "Pocket XR quits: the glasses back to 2D for the phone's screen (Ultrawide ${if (wide) "on, turned off" else "off"}, 3D ${if (sbs) "on, turned off" else "off"})")
+        if (wide) steady(context, false)
+        else if (sbs) {
+            stereoRefused = null
+            requestStereo(context, false)
+        }
+    }
+
     private fun auraOn(): Boolean = app?.let { com.hayeco.flipspaces.core.spatial.SteadyMode.managedOn(SpaceStore(it).model) } == true
 
     /** 1.3.3: Steady mode is on and done, so Ultrawide going off without Pocket XR asking is the glasses' button. */

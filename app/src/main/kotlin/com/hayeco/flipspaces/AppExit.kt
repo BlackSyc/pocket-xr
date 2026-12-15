@@ -106,6 +106,9 @@ object AppExit {
             Log.i(TAG, "Exit Pocket XR ($from): closing the Space, hands, head tracking and the ready service")
             keep(app, true)
             com.hayeco.flipspaces.pointer.PointerHub.exitChanged()
+            // Fork: the glasses back to the plain 2D picture they show the phone's screen in (out of 3D and Ultrawide).
+            com.hayeco.flipspaces.spatial.GlassesDisplayControl.backToPhoneScreen(app)
+            RecentsWatchService.ownRemoval()
             SpaceActivity.alive()?.let { space ->
                 SpaceSession.active = false
                 space.finishAndRemoveTask()

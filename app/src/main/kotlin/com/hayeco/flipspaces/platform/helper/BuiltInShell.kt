@@ -53,6 +53,13 @@ object BuiltInShell : ShellAccess {
     private const val COMMAND_MS = 15_000L
     private const val ANSWER_MS = 10_000L
 
+    /**
+     * Fork: a helper started since the phone last booted outlives Pocket XR's process and hands itself back once Pocket
+     * XR runs again ([HelperMain]); a start waits this long for it before going over Wireless debugging.
+     */
+    private const val REJOIN_MS = 3_000L
+    private const val KEY_BOOT = "helper_boot"
+
     override val backend = ShellBackend.BUILT_IN
 
     @Volatile private var helper: IShellHelper? = null
@@ -166,6 +173,7 @@ object BuiltInShell : ShellAccess {
             }, 0)
         }
         helper = h
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_BOOT, bootCount(context)).apply()
         Log.i(TAG, "helper connected: uid $uid, versionCode $version")
         pullLog()
         answered?.countDown()
@@ -200,6 +208,20 @@ object BuiltInShell : ShellAccess {
         if (alive()) {
             Log.i(TAG, "start: the helper is already running")
             return
+        }
+        // Fork: a helper from this boot is likely still running and hands itself back within a second or so.
+        val boot = bootCount(context)
+        if (boot >= 0 && context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_BOOT, -1) == boot) {
+            val back = CountDownLatch(1)
+            answered = back
+            Log.i(TAG, "start: a helper ran since this boot; waiting up to ${REJOIN_MS / 1000} s for it to come back")
+            back.await(REJOIN_MS, TimeUnit.MILLISECONDS)
+            answered = null
+            if (alive()) {
+                Log.i(TAG, "start: the running helper came back; no Wireless debugging needed")
+                return
+            }
+            Log.i(TAG, "start: no helper came back; starting one over Wireless debugging")
         }
         if (!AdbKeys.exists(context)) throw IllegalStateException("Pocket XR is not paired with Wireless debugging yet")
         val port = discover(context, AdbMdns.SERVICE_TYPE_TLS_CONNECT, DISCOVER_MS)
@@ -309,6 +331,10 @@ object BuiltInShell : ShellAccess {
         runCatching { stream.close() }
         return text.toString()
     }
+
+    /** Android's boot count, -1 when it cannot be read. */
+    private fun bootCount(context: Context): Int =
+        runCatching { android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.BOOT_COUNT) }.getOrDefault(-1)
 
     private fun versionCode(context: Context): Int =
         context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode.toInt()

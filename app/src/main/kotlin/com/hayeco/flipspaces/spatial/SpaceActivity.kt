@@ -172,6 +172,8 @@ class SpaceActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Fork: a swipe of Pocket XR in Recents closes this Space too.
+        com.hayeco.flipspaces.RecentsWatchService.start(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.decorView.setBackgroundColor(Color.BLACK)
         opaqueWindow(window)
@@ -1684,6 +1686,7 @@ class SpaceActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (isFinishing) com.hayeco.flipspaces.RecentsWatchService.stop(this)
         main.removeCallbacks(protectedCheck)
         protectedOver = null
         SpaceSession.protectedOver = null

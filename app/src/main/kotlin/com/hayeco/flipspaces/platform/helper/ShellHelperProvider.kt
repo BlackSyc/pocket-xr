@@ -20,6 +20,10 @@ class ShellHelperProvider : ContentProvider() {
         const val METHOD_HELPER = "helper"
         const val EXTRA_BINDER = "binder"
         const val EXTRA_REPLY = "reply"
+
+        /** Fork: a token of Pocket XR's process, in the reply; the helper links to its death to follow Pocket XR's restarts. */
+        const val EXTRA_APP = "app"
+        private val appToken = Binder()
         private const val SHELL_UID = 2000
 
         fun authority(packageName: String) = "$packageName.shellhelper"
@@ -38,7 +42,10 @@ class ShellHelperProvider : ContentProvider() {
             return Bundle().apply { putString(EXTRA_REPLY, "no binder") }
         }
         val reply = BuiltInShell.received(context!!.applicationContext, binder)
-        return Bundle().apply { putString(EXTRA_REPLY, reply) }
+        return Bundle().apply {
+            putString(EXTRA_REPLY, reply)
+            putBinder(EXTRA_APP, appToken)
+        }
     }
 
     override fun onCreate(): Boolean = true

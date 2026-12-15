@@ -437,6 +437,11 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <!-- Fork: a swipe in Recents quits Pocket XR, glasses too (RecentsWatchService). Runs while the Space is up. -->
+        <service
+            android:name=".RecentsWatchService"
+            android:exported="false"
+            android:stopWithTask="false" />
         <service
             android:name=".GlassesReadyService"
             android:exported="false"
