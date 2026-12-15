@@ -1241,18 +1241,56 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
         setOnClickListener { openDrawer() }
         contentDescription = context.getString(R.string.pad_menu)
     }
-    private val selectorIcon = context.icon(R.drawable.ic_touchpad_portrait, 20f)
-    private val selectorLabel = context.padText(context.getString(R.string.pad_vertical_trackpad), 16f, WHITE)
-    private val selectorTriangle = context.icon(R.drawable.ic_down_triangle, 20f)
+    /** Fork: the mode button's two halves, Vertical Trackpad and Spatial Mouse, icons only; the mode in use is lit. */
+    private fun modeHalf(icon: Int) = FrameLayout(context).apply {
+        addView(ImageView(context).apply { setImageResource(icon) }, FrameLayout.LayoutParams(context.dp(32f), context.dp(32f), Gravity.CENTER))
+    }
+    private val selectorTrackpad = modeHalf(R.drawable.ic_mode_trackpad)
+    private val selectorMouse = modeHalf(R.drawable.ic_mode_spatial_mouse)
+
+    /**
+     * Fork: no longer a dropdown of the three modes but one big button that switches between Vertical Trackpad and
+     * Spatial Mouse ([toggleMode]): their two icons side by side, the mode in use lit in the accent.
+     */
     private val selector = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        val p = context.dp(10f)
+        gravity = Gravity.CENTER
+        val p = context.dp(6f)
         setPadding(p, p, p, p)
-        addView(selectorIcon)
-        addView(selectorLabel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(7f) })
-        addView(selectorTriangle, LinearLayout.LayoutParams(context.dp(20f), context.dp(20f)).apply { marginStart = context.dp(3f) })
-        setOnClickListener { if (System.currentTimeMillis() >= selectorBlockedUntil) togglePopup() }
+        background = GradientDrawable().apply {
+            cornerRadius = context.dpf(36f)
+            setColor(com.hayeco.flipspaces.core.Look.GLASS_RAISED or 0xFF000000.toInt())
+            setStroke(context.dp(1.5f), DIVIDER_33)
+        }
+        addView(selectorTrackpad, LinearLayout.LayoutParams(context.dp(84f), context.dp(60f)))
+        addView(selectorMouse, LinearLayout.LayoutParams(context.dp(84f), context.dp(60f)).apply { marginStart = context.dp(4f) })
+        contentDescription = context.getString(R.string.pad_mode_toggle)
+        setOnClickListener { if (System.currentTimeMillis() >= selectorBlockedUntil) toggleMode() }
+    }
+
+    /** Fork: the mode in use lit on the mode button. */
+    private fun refreshModeButton(mode: PadMode) {
+        fun lit(v: View, on: Boolean) {
+            v.background = if (!on) null else GradientDrawable().apply {
+                cornerRadius = context.dpf(30f)
+                setColor(com.hayeco.flipspaces.core.Look.ACCENT_DEEP)
+            }
+            v.alpha = if (on) 1f else 0.55f
+        }
+        lit(selectorTrackpad, mode != PadMode.SPATIAL_MOUSE)
+        lit(selectorMouse, mode == PadMode.SPATIAL_MOUSE)
+        selector.contentDescription = "${context.getString(R.string.pad_mode_toggle)}: ${mode.label}"
+    }
+
+    /** Fork: the mode button: Spatial Mouse to Vertical Trackpad and back (Horizontal Trackpad goes to Spatial Mouse). */
+    private fun toggleMode() {
+        val next = if (settings.mode == PadMode.SPATIAL_MOUSE) PadMode.VERTICAL else PadMode.SPATIAL_MOUSE
+        if (!host.modeAvailable(next)) {
+            showToast(context.getString(R.string.pad_spatial_mouse_unavailable))
+            return
+        }
+        tick(selector)
+        host.modeChosen(next)
     }
     private var selectorBlockedUntil = 0L
     private val hintIcon = context.icon(R.drawable.ic_gesture_hint, 13f)
@@ -1759,8 +1797,7 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
         // wide strip (and its art): opposite the cover's rail, on the Scroll strip side on the main screen.
         pad.strip = null
         pad.thin = if (cover) com.hayeco.flipspaces.core.pointer.ScrollStrip.coverSide(s.coverControls) else com.hayeco.flipspaces.core.pointer.ScrollStrip.mainSide(s.stripSide)
-        selectorIcon.setImageResource(modeIcon(s.mode))
-        selectorLabel.text = s.mode.label
+        refreshModeButton(s.mode)
         bar.visibility = if (landscape) View.GONE else View.VISIBLE
         laserTip.visibility = if (!cover && s.mode == PadMode.SPATIAL_MOUSE) View.VISIBLE else View.GONE
         // 1.1.10 (issue 35): the Spatial Mouse page's hint names the one finger scroll while it is on.
@@ -1981,7 +2018,8 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
         val w = (fullW - nav.left - nav.right).coerceAtLeast(0)
         val h = (fullH - nav.bottom).coerceAtLeast(0)
         val landscape = landscapeLayout
-        val (sw, sh) = wrap(selector, w)
+        // Fork: the mode button between the drawer button and Keyboard in portrait, never under them.
+        val (sw, sh) = wrap(selector, if (landscape || cover) w else (w - dp(136f)).coerceAtLeast(dp(120f)))
         var selectorBottom: Int
         if (cover) {
             // 0.5.17 cover screen: core's layout for this screen (the pad clear of the cutouts and
@@ -2204,7 +2242,6 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
         buildPopup()
         mask.visibility = View.VISIBLE
         popup.visibility = View.VISIBLE
-        selectorTriangle.rotation = 180f
         selectorBlockedUntil = System.currentTimeMillis() + 300L
         requestLayout()
     }
@@ -2212,7 +2249,6 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
     fun closePopup() {
         popup.visibility = View.GONE
         if (dialog.visibility != View.VISIBLE && intro.visibility != View.VISIBLE) mask.visibility = View.GONE
-        selectorTriangle.rotation = 0f
     }
 
     private fun buildPopup() {

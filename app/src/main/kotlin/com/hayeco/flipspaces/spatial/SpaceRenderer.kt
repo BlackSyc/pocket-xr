@@ -1440,7 +1440,9 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                 applyViewport(viewport, force = true)
             }
             steadyWindows()
+            // Fork: only the Control panel and the head flick switch; Steady mode is always on (FlipSpacesApp).
             val trayButtons = com.hayeco.flipspaces.core.spatial.LauncherButton.values().filter {
+                if (com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) return@filter it == com.hayeco.flipspaces.core.spatial.LauncherButton.CONTROLS || it == com.hayeco.flipspaces.core.spatial.LauncherButton.HEAD_FLICK
                 when (it) {
                     com.hayeco.flipspaces.core.spatial.LauncherButton.STEADY -> com.hayeco.flipspaces.core.spatial.SteadyMode.offeredOn(store.model)
                     com.hayeco.flipspaces.core.spatial.LauncherButton.PC_VR -> com.hayeco.flipspaces.pcvr.AlvrBridge.available
@@ -1775,7 +1777,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
             // them in the room too, so both eyes see it on top.
             // 1.6.37: the wallpaper first, behind everything, at infinity (the projection and the head's turn only).
             val level = wallpaperLevel
-            wallpaperGl.draw(projection, if (level == null) view else view * level, if (level == null) viewBottom else viewBottom?.let { it * level }, wallpaperTurn)
+            // Fork: around a full screen window only black, so no wallpaper.
+            if (carousel.fullId == null) wallpaperGl.draw(projection, if (level == null) view else view * level, if (level == null) viewBottom else viewBottom?.let { it * level }, wallpaperTurn)
             val rays = pointerRays()
             for (layer in com.hayeco.flipspaces.core.spatial.SpaceLayer.ORDER) when (layer) {
                 // Back to front, in the order hit tests use: nearer panels, then the most recently
@@ -4564,6 +4567,14 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                     // 0.5.46 (Mike: Window presets opened the same card as Control panel): Notifications in its place.
                     com.hayeco.flipspaces.core.spatial.LauncherButton.NOTIFICATIONS -> openControls("the launcher's Notifications button", com.hayeco.flipspaces.core.spatial.ControlPage.NOTIFICATIONS)
                     com.hayeco.flipspaces.core.spatial.LauncherButton.CONTROLS -> openControls("the launcher's button")
+                    com.hayeco.flipspaces.core.spatial.LauncherButton.HEAD_FLICK -> {
+                        val on = !com.hayeco.flipspaces.core.spatial.WindowCarousel.flickEnabled
+                        com.hayeco.flipspaces.core.spatial.WindowCarousel.flickEnabled = on
+                        store.headFlick = on
+                        headFlick.reset()
+                        noticeQueue.add(str(if (on) R.string.space_head_flick_on else R.string.space_head_flick_off))
+                        Log.i(tag, "head flick to switch windows ${if (on) "on" else "off"} (the launcher's button)")
+                    }
                 }
             }
         }
@@ -4645,7 +4656,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         // 0.5.27 (Mike: Twitch no longer filled its window): at the release of Mike's own resize, a Fit video window
         // goes back to 16:9 at its height, so its stream fills it edge to edge ([com.hayeco.flipspaces.core.spatial.VideoFit.keep]).
         var next0 = next1
-        if (commit) for (p in next1.panels) {
+        // Fork: the window carousel sets every window's shape itself (a filled window is the view's shape, not 16:9).
+        if (commit && !com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) for (p in next1.panels) {
             if (!appDensity.isVideo(p.packageName)) continue
             val fitted = com.hayeco.flipspaces.core.spatial.VideoFit.keep(p)
             if (fitted == p) continue
@@ -4774,6 +4786,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                 is SpaceCommand.PanelKey -> panelKey(c)
                 SpaceCommand.TrackpadTouched -> keepFocus()
                 is SpaceCommand.Remove -> removePanel(c.panelId)
+                is SpaceCommand.ToggleFullWindow -> carouselToggleFull(c.panelId)
                 SpaceCommand.Recentre -> recentre()
                 SpaceCommand.ClearLayout -> layout.panels.map { it.id }.forEach(::removePanel)
                 is SpaceCommand.PadTouches -> padTouches(c.events)
@@ -4975,7 +4988,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
             GlassesDisplayControl.immersiveDim(false)
         }
         immersive.step(layout, now)?.let { setLayout(it.layout, it.commit) }
-        pointer.hiddenPanels = if (!immersive.active) emptySet() else layout.panels.map { it.id }.filter { immersive.hidden(it, now) }.toSet()
+        pointer.hiddenPanels = carouselHiddenPanels()
     }
 
     private fun removePanel(id: Int) {
@@ -5186,7 +5199,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         // 0.5.3: the drain thread takes every image whatever happens here, keeping only the
         // newest; out of view nothing is copied, and the newest is copied on the panel's return.
         // 0.5.37: a window faded out by Immersive is not copied at all, so the movie has the GPU.
-        val visible = PanelCulling.visible(panel, head, frustum) && immersive.alpha(panel.id, frameClockMs) > 0.01f
+        val visible = PanelCulling.visible(panel, head, frustum) && immersive.alpha(panel.id, frameClockMs) > 0.01f && !carousel.hidden(panel.id)
         p.wasVisible = visible
         if (!visible) {
             prepareCounts.copy(com.hayeco.flipspaces.core.spatial.PanelPrepare.Copy.OUT_OF_VIEW)
@@ -5586,7 +5599,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
     }
 
     private fun drawFocusHalo(p: PanelGl, panel: SpacePanel, viewProj: Mat4, windowAlpha: Float, hovered: Boolean, firstEye: Boolean, onFrame: Boolean = false) {
-        val focused = panel.id == focusedPanelId && layout.panels.size > 1
+        // Fork: with the window carousel the centred window is the active one, so none is lit.
+        val focused = panel.id == focusedPanelId && layout.panels.size > 1 && !com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled
         val focus = if (firstEye) p.focusLook.at(focused, frameClockMs) else p.focusLook.value
         if (firstEye) p.hoverLook.at(hovered, frameClockMs)
         // 0.5.75 (Mike: drag windows from their outsides, as in Android XR): on the grab band, or while dragged from it, the
@@ -5862,6 +5876,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         if (launcherAlpha > 0f) alpha *= com.hayeco.flipspaces.core.spatial.XrLauncher.windowAlphaUnder(launcherAlpha, panel.distanceM, xr.placement.distanceM)
         // 0.5.37: the others fading into the distance while one window is Immersive.
         alpha *= immersive.alpha(panel.id, nowMs)
+        // Fork: a full screen window stands alone; the carousel's other windows are not drawn.
+        if (carousel.hidden(panel.id)) alpha = 0f
         // 0.5.73 (the 0.5.72 snapshot: the windows' text showed through the Control Center card): while it is open every
         // window fades back to [CONTROL_DIM], easing in and out ([LookTween]), so the card reads and comes forward.
         val dim = controlDim.at(controls.isOpen, frameClockMs)
@@ -5988,7 +6004,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
     private fun carouselPlace(l: com.hayeco.flipspaces.core.spatial.SpaceLayout): com.hayeco.flipspaces.core.spatial.SpaceLayout {
         val (yaw, pitch) = carouselAnchor()
         carousel.sync(l.panels, yaw)
-        return carousel.arrange(l, yaw, pitch, frustum.verticalFovDeg)
+        return carousel.arrange(l, yaw, pitch, frustum.verticalFovDeg, frustum.horizontalFovDeg)
     }
 
     /** The trackpad's carousel strip: the centred window and its neighbours, set when they change. */
@@ -5997,8 +6013,25 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         val centre = card(0)
         val left = card(-1)
         val right = card(1)
-        val cards = CarouselCards(left, centre, right)
+        val cards = CarouselCards(left, centre, right, full = centre != null && carousel.fullId == centre.id)
         if (SpaceSession.carousel != cards) SpaceSession.carousel = cards
+    }
+
+    /** Fork: the centred window full screen, alone, or back into the carousel (a double tap on the trackpad's strip). */
+    private fun carouselToggleFull(id: Int) {
+        if (!carousel.toggleFull(id)) {
+            Log.i(PANEL_TAG, "panel $id: full screen asked for, but it is not the centred window")
+            return
+        }
+        if (id in panels) focus(id, takeKeys = false)
+        pointer.hiddenPanels = carouselHiddenPanels()
+        Log.i(PANEL_TAG, "panel $id: ${if (carousel.fullId == id) "full screen, the other windows hidden" else "back in the carousel"}")
+    }
+
+    /** The windows the pointer passes over: Immersive's faded ones, and while one is full screen every other. */
+    private fun carouselHiddenPanels(): Set<Int> {
+        val now = frameClockMs
+        return layout.panels.map { it.id }.filter { (immersive.active && immersive.hidden(it, now)) || carousel.hidden(it) }.toSet()
     }
 
     /** Turns the carousel one window [dir] (-1 left, +1 right) and focuses the window that comes to the centre. */
@@ -6010,6 +6043,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
             return
         }
         if (id in panels) focus(id, takeKeys = false)
+        pointer.hiddenPanels = carouselHiddenPanels()
         Log.i(PANEL_TAG, "$why: carousel turned ${if (dir < 0) "left" else "right"}, panel $id centred")
     }
 
@@ -6022,7 +6056,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         if (!com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) return
         val dt = if (carouselLastMs == 0L) 0f else (nowMs - carouselLastMs).toFloat().coerceIn(0f, 100f)
         carouselLastMs = nowMs
-        if (live != null) {
+        if (live != null && com.hayeco.flipspaces.core.spatial.WindowCarousel.flickEnabled) {
             val flick = headFlick.feed(nowMs, Angles.of(live.forward).yawDeg)
             val free = !launcher.isOpen && !controls.isOpen && !xr.isOpen && pointer.heldPanelId == null && !immersive.active
             if (flick != 0 && free) carouselStep(flick, "head flick ${if (flick < 0) "left" else "right"}")
@@ -6037,10 +6071,12 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         // A Space saved wrapped round the head: unwrapped first, or setLayout would keep the wrap ([com.hayeco.flipspaces.core.spatial.SpaceWrap.keep]).
         if (layout.wrap != null) layout = layout.copy(wrap = null)
         val (yaw, pitch) = carouselAnchor()
+        val fullBefore = carousel.fullId
         carousel.sync(layout.panels, yaw)
+        if (carousel.fullId != fullBefore) pointer.hiddenPanels = carouselHiddenPanels()
         publishCarousel()
         val moving = carousel.advance(dt)
-        val next = carousel.arrange(layout, yaw, pitch, frustum.verticalFovDeg)
+        val next = carousel.arrange(layout, yaw, pitch, frustum.verticalFovDeg, frustum.horizontalFovDeg)
         if (next != layout) {
             setLayout(next, commit = !moving)
             carouselUnsaved = moving
@@ -6504,13 +6540,16 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
     private data class Rounding(val radiusM: Float, val widthM: Float, val heightM: Float, val rimArgb: Int = 0, val rimM: Float = 0f)
 
     /** 0.5.20: the window body's rounded corners ([WindowControls.cornerRadiusM]). */
-    private fun bodyRounding(panel: SpacePanel) = Rounding(WindowControls.cornerRadiusM(panel), PanelCurve.arcWidthM(panel), panel.heightM)
+    private fun bodyRounding(panel: SpacePanel) =
+        Rounding(if (carousel.fullId == panel.id) 0f else WindowControls.cornerRadiusM(panel), PanelCurve.arcWidthM(panel), panel.heightM)
 
     /**
      * 0.5.69 ("Light on glass"): the body's corners and its hairline light rim, brighter while the window has focus (or,
      * half as much, while a pointer is on it), faded with the window ([alpha]).
      */
     private fun bodyRounding(panel: SpacePanel, p: PanelGl, alpha: Float): Rounding {
+        // Fork: a full screen window is the bare picture: square corners and no rim.
+        if (carousel.fullId == panel.id) return Rounding(0f, PanelCurve.arcWidthM(panel), panel.heightM)
         val lit = maxOf(p.focusLook.value, 0.5f * p.hoverLook.value)
         val rim = Look.mix(Look.mix(Look.RIM, Look.RIM_FOCUS, lit), Look.ACCENT, 0.6f * p.frameLook.value)
         return Rounding(

@@ -347,13 +347,16 @@ enum class LauncherButton(private val key: String, private val english: String) 
 
     /** Opens Pocket XR's Control panel. */
     CONTROLS("spatial_launcher_control_panel", "Control panel"),
+
+    /** Fork: head flicks turn the window carousel ([HeadFlick], [WindowCarousel.flickEnabled]), on or off. */
+    HEAD_FLICK("spatial_launcher_head_flick", "Head flick to switch windows"),
     ;
 
     /** The button's tooltip, in the phone's language. */
     val label: String get() = UiText.get(key, english)
 
     /** 1.6.86 (issue #273): a press only changes the view, so the launcher stays open after it. */
-    val keepsLauncherOpen: Boolean get() = this == RECENTRE || this == STEADY
+    val keepsLauncherOpen: Boolean get() = this == RECENTRE || this == STEADY || this == HEAD_FLICK
 }
 
 /** 0.5.25: one thing on a launcher page: an app (All apps, or pinned on the home tray) or a round button. */

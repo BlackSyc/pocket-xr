@@ -22,6 +22,12 @@ class FlipSpacesApp : Application() {
         started = this
         // Fork: every window in one carousel, fixed in place and size, turned by a head flick.
         com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled = true
+        com.hayeco.flipspaces.spatial.SpaceStore(this).let { store ->
+            com.hayeco.flipspaces.core.spatial.WindowCarousel.flickEnabled = store.headFlick
+            // Steady mode (the glasses' Ultrawide, held in place) is always on: turned on at every plug-in on glasses
+            // that have it, as when the user had left it on. Its launcher and trackpad buttons are gone.
+            if (!store.steadyRemembered) store.steadyRemembered = true
+        }
         // Core's words in the phone's language: core names a string in strings.xml, read here at the time it is shown.
         com.hayeco.flipspaces.core.UiText.lookup = { key -> appString(key) }
         // Unreleased (built-in helper, stage 2): core's status and banner words name the backend in use.

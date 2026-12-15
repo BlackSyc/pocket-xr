@@ -26,6 +26,29 @@ class WindowCarousel {
     var centreId: Int? = null
         private set
 
+    /**
+     * The centred window full screen ([toggleFull]): the largest 16:9 window the view holds, alone. Null for none. Turning the carousel, or that window going,
+     * puts it back.
+     */
+    var fullId: Int? = null
+        private set
+
+    /**
+     * The centred window [id] fills the whole view, or (filled already) goes back to its place in the carousel. False when
+     * [id] is not the centred window.
+     */
+    fun toggleFull(id: Int): Boolean {
+        if (id != centreId) return false
+        fullId = if (fullId == id) null else id
+        return true
+    }
+
+    /** True for a window the Space does not show now: every one but the full screen window while there is one. */
+    fun hidden(id: Int): Boolean {
+        val full = fullId ?: return false
+        return id != full
+    }
+
     /** The windows in carousel order (left to right round the ring, from wherever the list starts). */
     val ids: List<Int> get() = order
 
@@ -83,6 +106,7 @@ class WindowCarousel {
             centreId = order.first()
             changed = true
         }
+        if (fullId != null && fullId != centreId) fullId = null
         if (changed) retarget()
         return changed
     }
@@ -93,6 +117,7 @@ class WindowCarousel {
         val c = order.indexOf(centreId).coerceAtLeast(0)
         val n = order.size
         centreId = order[((c + dir) % n + n) % n]
+        fullId = null
         retarget()
         return centreId
     }
@@ -102,6 +127,7 @@ class WindowCarousel {
         if (id !in order) return false
         if (centreId != id) {
             centreId = id
+            fullId = null
             retarget()
         }
         return true
@@ -132,7 +158,7 @@ class WindowCarousel {
      * angles are a little smaller, but its display keeps the centre window's pixels and app size, so sliding never lays
      * an app out again.
      */
-    fun arrange(layout: SpaceLayout, anchorYawDeg: Float, anchorPitchDeg: Float, viewHDeg: Float): SpaceLayout {
+    fun arrange(layout: SpaceLayout, anchorYawDeg: Float, anchorPitchDeg: Float, viewHDeg: Float, viewWDeg: Float = viewHDeg * ASPECT): SpaceLayout {
         if (order.isEmpty()) return if (layout.wrap == null) layout else layout.copy(wrap = null)
         val d = PanelLimits.DEFAULT_DISTANCE
         val h = heightDeg(viewHDeg)
@@ -144,22 +170,37 @@ class WindowCarousel {
         val side = (ahead cross Vec3.UP).let { if (it.length < 1e-6f) Vec3.RIGHT else it.normalized() }
         val first = layout.panels.firstOrNull() ?: return layout
         val (appW, appH) = PanelDisplaySize.naturalDp(first.copy(widthDeg = w, heightDeg = h))
+        // The full screen window: the largest 16:9 that fits the view, [FULL_SHARE] of its height (by tangent, clear of the
+        // view's faded edges), and no wider than the view; the others move out past it, and the Space hides them ([hidden]).
+        val full = fullId?.takeIf { it == centreId && it in order }
+        val viewTanH = FULL_SHARE * tan(viewHDeg.coerceIn(5f, 170f) / 2f * DEG)
+        val viewTanW = FULL_SHARE * tan(viewWDeg.coerceIn(5f, 170f) / 2f * DEG)
+        val fullTanH = minOf(viewTanH, viewTanW / ASPECT)
+        val fullH = 2f * atan(fullTanH) / DEG
+        val fullW = 2f * atan(fullTanH * ASPECT) / DEG
+        val fullWidthM = 2f * d * tan(fullW / 2f * DEG)
+        val fullHeightM = 2f * d * tan(fullH / 2f * DEG)
+        val (fullAppW, fullAppH) = PanelDisplaySize.naturalDp(first.copy(widthDeg = fullW, heightDeg = fullH))
+        val push = if (full != null) (fullWidthM - widthM) / 2f + 2f * d * tan(GAP_DEG / 2f * DEG) else 0f
         val panels = layout.panels.map { p ->
             val target = slot(p.id) ?: return@map p
             val s = shown[p.id] ?: target.toFloat()
-            val c = ahead * d + side * (s * stepM)
+            val isFull = p.id == full
+            val c = ahead * d + side * (s * stepM + push * s.coerceIn(-1f, 1f))
             val dist = c.length
             val a = Angles.of(c)
+            val wM = if (isFull) fullWidthM else widthM
+            val hM = if (isFull) fullHeightM else heightM
             p.copy(
                 yawDeg = wrapDegrees(a.yawDeg),
                 pitchDeg = a.pitchDeg,
                 distanceM = dist,
-                widthDeg = 2f * atan(widthM / (2f * dist)) / DEG,
-                heightDeg = 2f * atan(heightM / (2f * dist)) / DEG,
+                widthDeg = 2f * atan(wM / (2f * dist)) / DEG,
+                heightDeg = 2f * atan(hM / (2f * dist)) / DEG,
                 curve = 0f,
-                appWidthDp = appW,
-                appHeightDp = appH,
-                displayAreaDeg2 = w * h,
+                appWidthDp = if (isFull) fullAppW else appW,
+                appHeightDp = if (isFull) fullAppH else appH,
+                displayAreaDeg2 = if (isFull) fullW * fullH else w * h,
                 faceYawDeg = anchorYawDeg,
                 facePitchDeg = anchorPitchDeg,
             )
@@ -185,8 +226,14 @@ class WindowCarousel {
          */
         @Volatile var enabled: Boolean = false
 
+        /** Head flicks turn the carousel; the launcher's Flick button switches it, saved (SpaceStore.headFlick). */
+        @Volatile var flickEnabled: Boolean = true
+
         /** A window's height, a share of the view's. */
         const val HEIGHT_SHARE = 0.6f
+
+        /** A full screen window's share of the view's height, by tangent: clear of the glasses' faded edges. */
+        const val FULL_SHARE = 0.9f
 
         /** A window's shape, width over height. */
         const val ASPECT = 16f / 9f

@@ -176,6 +176,13 @@
     <string name="pad_steady_mode">Steady mode</string>
     <!-- Fork: the trackpad's carousel strip with no window open. -->
     <string name="carousel_no_windows">No windows open</string>
+    <string name="space_launcher_flick">Flick</string>
+    <string name="space_head_flick_on">Head flick on: flick your head left or right to switch windows</string>
+    <string name="space_head_flick_off">Head flick off</string>
+    <string name="spatial_launcher_head_flick">Head flick to switch windows</string>
+    <string name="carousel_full_screen">Full screen · double tap to go back</string>
+    <string name="pad_mode_toggle">Switch between Vertical Trackpad and Spatial Mouse</string>
+    <string name="pad_spatial_mouse_unavailable">Spatial Mouse needs this phone\'s motion sensor, which isn\'t available.</string>
     <string name="pad_hold_to_unlock">Hold to unlock</string>
     <string name="pad_type_hint">Type, then Enter sends it to the window</string>
     <string name="pad_done">Done</string>

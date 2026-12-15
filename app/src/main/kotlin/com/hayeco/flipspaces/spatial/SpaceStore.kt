@@ -300,6 +300,11 @@ class SpaceStore(context: Context) {
         get() = com.hayeco.flipspaces.core.spatial.WindowGlow.clamp(prefs.getInt(KEY_WINDOW_GLOW, com.hayeco.flipspaces.core.spatial.WindowGlow.DEFAULT_PERCENT))
         set(value) = prefs.edit().putInt(KEY_WINDOW_GLOW, com.hayeco.flipspaces.core.spatial.WindowGlow.clamp(value)).apply()
 
+    /** Fork: head flicks turn the window carousel ([com.hayeco.flipspaces.core.spatial.WindowCarousel.flickEnabled]); on unless turned off. */
+    var headFlick: Boolean
+        get() = prefs.getBoolean("head_flick_fork", true)
+        set(value) = prefs.edit().putBoolean("head_flick_fork", value).apply()
+
     /** 1.2.2: the focused window's glow colour, opaque ARGB, the accent blue unless changed ([com.hayeco.flipspaces.core.spatial.WindowGlow.PRESETS]). */
     var windowGlowColor: Int
         get() = com.hayeco.flipspaces.core.spatial.WindowGlow.color(prefs.getInt(KEY_WINDOW_GLOW_COLOR, com.hayeco.flipspaces.core.spatial.WindowGlow.DEFAULT_COLOR))

@@ -27,7 +27,8 @@ import kotlin.math.abs
  *
  * Swipe left for the next window (the one on the right comes to the centre), right for the previous one; the cards
  * follow the finger, as in any carousel ([SWIPE_LEFT_IS_NEXT] flips it). Swipe the centre card up to close its window. A
- * tap on a side card brings that window to the centre. The Space's own state comes back through [SpaceSession.carousel].
+ * tap on a side card brings that window to the centre. A double tap on the centre card makes its window fill the whole
+ * view on the glasses, and another puts it back in the carousel (the card then says so). The Space's own state comes back through [SpaceSession.carousel].
  */
 @SuppressLint("ViewConstructor")
 internal class CarouselStrip(context: Context) : View(context) {
@@ -132,6 +133,14 @@ internal class CarouselStrip(context: Context) : View(context) {
         label.color = Look.alpha(if (centre) Look.INK else Look.INK_2, a)
         val text = TextUtils.ellipsize(card.label, label, rect.width() - context.dpf(16f), TextUtils.TruncateAt.END)
         canvas.drawText(text, 0, text.length, rect.centerX(), top + iconSize + context.dpf(6f) - label.ascent(), label)
+        // Filling the view: said in small accent letters at the card's bottom.
+        if (centre && cards?.full == true) {
+            val size = label.textSize
+            label.textSize = context.dpf(11f)
+            label.color = Look.alpha(Look.ACCENT, a)
+            canvas.drawText(context.getString(R.string.carousel_full_screen), rect.centerX(), rect.bottom - context.dpf(8f), label)
+            label.textSize = size
+        }
     }
 
     private fun icon(packageName: String): Drawable? = icons.getOrPut(packageName) {
@@ -183,7 +192,25 @@ internal class CarouselStrip(context: Context) : View(context) {
         return true
     }
 
+    /** When the centre card was last tapped, for a double tap; 0 after one was taken. */
+    private var centreTapMs = 0L
+
     private fun tap(x: Float, y: Float, c: CarouselCards) {
+        place(0, rect)
+        val centre = c.centre
+        if (centre != null && rect.contains(x, y)) {
+            val now = android.os.SystemClock.uptimeMillis()
+            if (now - centreTapMs <= DOUBLE_TAP_MS) {
+                centreTapMs = 0L
+                performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                SpaceSession.send(SpaceCommand.ToggleFullWindow(centre.id))
+                Log.i(TAG, "carousel strip: window ${centre.id} ${centre.label} ${if (c.full) "back in the carousel" else "to fill the view"} (double tap)")
+            } else {
+                centreTapMs = now
+            }
+            return
+        }
+        centreTapMs = 0L
         place(-1, rect)
         if (c.left != null && rect.contains(x, y)) return step(-1)
         place(1, rect)
@@ -223,6 +250,7 @@ internal class CarouselStrip(context: Context) : View(context) {
         const val TAG = "FlipSpaces/Trackpad"
         const val POLL_MS = 120L
         const val SETTLE_MS = 180L
+        const val DOUBLE_TAP_MS = 350L
 
         /** A swipe to the left brings the next window (the one on the right) to the centre; false flips it. */
         const val SWIPE_LEFT_IS_NEXT = true

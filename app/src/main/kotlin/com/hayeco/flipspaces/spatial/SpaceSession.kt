@@ -50,6 +50,9 @@ sealed interface SpaceCommand {
      */
     data object TrackpadTouched : SpaceCommand
     data class Remove(val panelId: Int) : SpaceCommand
+
+    /** Fork: the carousel's centred window [panelId] fills the whole view, or goes back (a double tap on the trackpad's strip). */
+    data class ToggleFullWindow(val panelId: Int) : SpaceCommand
     data object Recentre : SpaceCommand
     data object ClearLayout : SpaceCommand
     /** Field of view, background or pointer settings changed in SpaceStore. */
@@ -104,7 +107,7 @@ data class PanelInfo(val id: Int, val label: String, val status: String, val dis
 data class CarouselCard(val id: Int, val label: String, val packageName: String)
 
 /** Fork: the window on the left of the centre, the centred one and the one on its right ([SpaceSession.carousel]). */
-data class CarouselCards(val left: CarouselCard?, val centre: CarouselCard?, val right: CarouselCard?)
+data class CarouselCards(val left: CarouselCard?, val centre: CarouselCard?, val right: CarouselCard?, val full: Boolean = false)
 
 data class SpaceSnapshot(
     val running: Boolean = false,

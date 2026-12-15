@@ -603,7 +603,8 @@ internal class LauncherGl(private val context: Context) {
     private fun buttonTexture(b: LauncherButton, viewLabel: String): Int {
         val still = context.getString(if (GlassesDisplayControl.steadyOn) R.string.space_on else R.string.space_off)
         val pcvr = com.hayeco.flipspaces.pcvr.PcVrTileStatus.state
-        return baked("button:${b.name}:$viewLabel:$still:$pcvr", LauncherGrid.BUTTON, LauncherGrid.BUTTON) { c, px ->
+        val flick = context.getString(if (com.hayeco.flipspaces.core.spatial.WindowCarousel.flickEnabled) R.string.space_on else R.string.space_off)
+        return baked("button:${b.name}:$viewLabel:$still:$pcvr:$flick", LauncherGrid.BUTTON, LauncherGrid.BUTTON) { c, px ->
             val sz = LauncherGrid.BUTTON * px
             val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(191, 0x1D, 0x20, 0x24) }
             c.drawCircle(sz / 2f, sz / 2f, sz / 2f - px, fill)
@@ -621,6 +622,7 @@ internal class LauncherGl(private val context: Context) {
                 LauncherButton.VIEW -> g.twoWords(context.getString(R.string.space_launcher_depth), viewLabel, regular)
                 LauncherButton.NOTIFICATIONS -> g.bell()
                 LauncherButton.CONTROLS -> g.sliders()
+                LauncherButton.HEAD_FLICK -> g.twoWords(context.getString(R.string.space_launcher_flick), flick, regular)
                 LauncherButton.PC_SCREEN -> g.monitor()
                 LauncherButton.PC_VR -> {
                     g.headset()

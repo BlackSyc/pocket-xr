@@ -129,4 +129,39 @@ class WindowCarouselTest {
         val spans = out.panels.map { (it.centre dot side) - it.widthM / 2f to (it.centre dot side) + it.widthM / 2f }.sortedBy { it.first }
         for (i in 1 until spans.size) assertTrue(spans[i].first > spans[i - 1].second)
     }
+
+    @Test
+    fun `the centred window goes full screen alone on a double tap, and back on another`() {
+        val c = WindowCarousel()
+        val l = layoutOf(1, 2, 3)
+        c.sync(l.panels, 0f)
+        c.centre(2)
+        assertFalse(c.toggleFull(1))
+        assertTrue(c.toggleFull(2))
+        settle(c)
+        val viewH = 26f
+        val viewW = 80f
+        val out = c.arrange(l, 0f, 0f, viewH, viewW)
+        val full = out.panel(2)!!
+        // The largest 16:9 the wide view holds: its whole height, just inside the edges.
+        assertEquals(WindowCarousel.FULL_SHARE, tan(full.heightDeg / 2f * DEG) / tan(viewH / 2f * DEG), 1e-3f)
+        assertEquals(16f / 9f, full.widthM / full.heightM, 1e-3f)
+        assertTrue(full.widthDeg < viewW)
+        // The others are pushed out past its edges, and hidden.
+        val side = Vec3.direction(0f, 0f) cross Vec3.UP
+        for (id in listOf(1, 3)) {
+            val p = out.panel(id)!!
+            assertTrue(abs(p.centre dot side) - p.widthM / 2f > full.widthM / 2f)
+            assertTrue(c.hidden(id))
+        }
+        assertFalse(c.hidden(2))
+        // Again: back in the carousel.
+        assertTrue(c.toggleFull(2))
+        assertNull(c.fullId)
+        assertFalse(c.hidden(1))
+        // Turning the carousel ends it too.
+        c.toggleFull(2)
+        c.step(+1)
+        assertNull(c.fullId)
+    }
 }
