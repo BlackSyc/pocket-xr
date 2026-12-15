@@ -565,6 +565,23 @@ object PanelHost {
         }
     }
 
+    /**
+     * Fork: Pocket XR quits: the apps in the windows move to the phone, behind its home screen, before the Space releases
+     * their displays (which would destroy them), so they keep running and show in Recent apps. On the calls thread, so it
+     * runs before the releases the closing Space queues after it. Not on a Space restart (a 2D / 3D or Ultrawide switch),
+     * which opens the windows again.
+     */
+    fun keepAppsOnPhone(why: String) {
+        val h = host ?: return
+        val ids = panelDisplayIds.toIntArray()
+        if (ids.isEmpty()) return
+        calls.execute {
+            runCatching { h.keepAppsOnPhone(ids) }
+                .onSuccess { Log.i(PANEL_TAG, "$why: $it") }
+                .onFailure { Log.w(PANEL_TAG, "$why: keeping the windows' apps failed: ${it.javaClass.simpleName}: ${it.message}") }
+        }
+    }
+
     fun release(displayId: Int) {
         panelDisplayIds -= displayId
         // The host as it is now: a disconnect right after (the Space closing) must not drop it first.

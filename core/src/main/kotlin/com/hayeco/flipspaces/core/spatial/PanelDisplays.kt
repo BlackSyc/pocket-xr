@@ -62,9 +62,9 @@ object PanelDisplays {
             "am", "start", "--user", "current", "--display", displayId.toString(),
             "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER",
             // NEW_TASK | RESET_TASK_IF_NEEDED; 0.5.37: with MULTIPLE_TASK (0x08000000) for a new instance of a running app.
-            // EXCLUDE_FROM_RECENTS (0x00800000): a window lives on the glasses, not in the phone's recent apps. Each
-            // Space start used to leave a card per window there, so every plug-in added another set.
-            "-f", if (newInstance) "0x18A00000" else "0x10A00000",
+            // Fork: no longer EXCLUDE_FROM_RECENTS (0x00800000). With it, an app whose window closed with the Space went on
+            // running on the phone out of sight (a video in Firefox still playing), with no card in Recents to stop it.
+            "-f", if (newInstance) "0x18200000" else "0x10200000",
             "-n", "$packageName/$activityName",
         )
     }
@@ -102,7 +102,7 @@ object PanelDisplays {
         return listOf(
             "am", "start", "--user", "current", "--display", displayId.toString(),
             "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER",
-            "-f", "0x10808000", // NEW_TASK | CLEAR_TASK | EXCLUDE_FROM_RECENTS
+            "-f", "0x10008000", // NEW_TASK | CLEAR_TASK (fork: not EXCLUDE_FROM_RECENTS, as [launchCommand])
             "-n", "$packageName/$activityName",
         )
     }

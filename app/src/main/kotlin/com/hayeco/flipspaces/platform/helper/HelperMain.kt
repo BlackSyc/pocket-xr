@@ -87,7 +87,8 @@ object HelperMain {
      * itself: the binder is only handed over once its process is running.
      */
     private fun appEnded(packageName: String, appUid: Int, service: HelperService) {
-        HelperLog.line("Pocket XR's process ended: its panel displays released; waiting for it to start again")
+        HelperLog.line("Pocket XR's process ended: its windows' apps kept on the phone, its panel displays released; waiting for it to start again")
+        service.keepAppsOnPhone()
         service.releasePanelHost()
         Thread({
             while (true) {
@@ -213,6 +214,17 @@ internal class HelperService(private val appUid: Int, private val versionCode: I
             it.onlyCallerUid = appUid
             panel = it
         }
+    }
+
+    /** Fork: Pocket XR's process ended: the apps in its windows move to the phone, so they keep running ([PanelHostService.keepAppsOnPhone]). */
+    @Synchronized
+    fun keepAppsOnPhone() {
+        val p = panel ?: return
+        val ids = p.openDisplayIds()
+        if (ids.isEmpty()) return
+        runCatching { p.keepAppsOnPhone(ids) }
+            .onSuccess { HelperLog.line(it) }
+            .onFailure { HelperLog.line("keeping the windows' apps failed: ${it.javaClass.simpleName}: ${it.message}") }
     }
 
     @Synchronized

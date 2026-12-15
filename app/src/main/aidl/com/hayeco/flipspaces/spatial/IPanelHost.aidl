@@ -223,4 +223,11 @@ interface IPanelHost {
      * Null when started, else why not.
      */
     String launchFullScreen(int displayId, String packageName, String activityName) = 47;
+
+    /**
+     * Fork: Pocket XR quits. The apps in its windows on [displayIds] move to the phone's display, behind its home screen,
+     * so they keep running and show in Recent apps, where the user can stop them; a panel display destroys what is on it
+     * when it is released. Pocket XR's own windows (PC screens, the phone's screen) are left to close.
+     */
+    String keepAppsOnPhone(in int[] displayIds) = 48;
 }

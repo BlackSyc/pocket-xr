@@ -1556,6 +1556,35 @@ class PanelHostService : IPanelHost.Stub() {
         null
     }
 
+    override fun keepAppsOnPhone(displayIds: IntArray): String = try {
+        val moved = ArrayList<String>()
+        for (displayId in displayIds) {
+            for (r in rootTaskInfos(displayId).orEmpty().filterNotNull()) {
+                val id = taskField(r, "taskId") as? Int ?: continue
+                val pkgs = owners(r)
+                if (pkgs.isEmpty() || pkgs.any { it.startsWith(OWN_PACKAGE) }) continue
+                val why = moveTaskToDisplay(id, PHONE_DISPLAY)
+                moved += "task $id (${pkgs.joinToString(",")}): ${why ?: "on the phone"}"
+            }
+        }
+        if (moved.isEmpty()) {
+            "no apps on displays ${displayIds.joinToString()} to keep"
+        } else {
+            // Moved to the top of the phone's display: its home screen goes over them, so they wait in Recent apps.
+            val home = runCatching {
+                val p = ProcessBuilder("am", "start", "--user", "current", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.HOME", "-f", "0x10000000")
+                    .redirectErrorStream(true).start()
+                p.inputStream.bufferedReader().readText().trim().also { p.waitFor(5, TimeUnit.SECONDS) }
+            }.getOrElse { "home not started: ${describe(it)}" }
+            "kept running on the phone: ${moved.joinToString()}; home: ${home.take(120)}"
+        }.also { logI(it) }
+    } catch (e: Throwable) {
+        "failed: ${describe(e)}".also { error = it; logW(it) }
+    }
+
+    /** Fork: the panel displays open now (the helper keeps their apps when Pocket XR's process ends, [keepAppsOnPhone]). */
+    fun openDisplayIds(): IntArray = tokens.keys.toIntArray()
+
     override fun describeDisplay(displayId: Int): String? = runCatching {
         method(displayManager, "getDisplayInfo") { it.parameterTypes.size == 1 }.invoke(displayManager, displayId)?.toString()
     }.getOrNull()
@@ -1603,5 +1632,8 @@ class PanelHostService : IPanelHost.Stub() {
         const val WINDOWING_MODE_FULLSCREEN = 1
         const val HOLD_WAIT_MS = 2_000L
         const val PHONE_DISPLAY = 0
+
+        /** Fork: Pocket XR's own package (and its processes'), whose windows are not kept on the phone. */
+        const val OWN_PACKAGE = "com.hayeco.flipspaces"
     }
 }

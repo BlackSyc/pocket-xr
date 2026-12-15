@@ -109,6 +109,8 @@ object AppExit {
             // Fork: the glasses back to the plain 2D picture they show the phone's screen in (out of 3D and Ultrawide).
             com.hayeco.flipspaces.spatial.GlassesDisplayControl.backToPhoneScreen(app)
             RecentsWatchService.ownRemoval()
+            // Fork: the windows' apps keep running on the phone, in Recent apps, rather than being destroyed with the Space.
+            com.hayeco.flipspaces.spatial.PanelHost.keepAppsOnPhone("Exit Pocket XR ($from)")
             SpaceActivity.alive()?.let { space ->
                 SpaceSession.active = false
                 space.finishAndRemoveTask()
