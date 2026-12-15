@@ -1416,7 +1416,10 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
 
     /** 1.6.75: the prompt for the host's state now; the trackpad asks as the Space or the glasses come and go. */
     fun refreshSpacePrompt() {
-        val p = if (cover) com.hayeco.flipspaces.core.pointer.SpacePrompt.NONE else host.spacePrompt()
+        val asked = if (cover) com.hayeco.flipspaces.core.pointer.SpacePrompt.NONE else host.spacePrompt()
+        // Fork: no "Your glasses are connected" with its Open button: the Space opens by itself, helper and all. The
+        // Plug in prompt stays.
+        val p = if (com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled && asked == com.hayeco.flipspaces.core.pointer.SpacePrompt.OPEN) com.hayeco.flipspaces.core.pointer.SpacePrompt.NONE else asked
         if (p == shownPrompt && (spaceBanner.visibility == View.VISIBLE) == (p != com.hayeco.flipspaces.core.pointer.SpacePrompt.NONE)) return
         shownPrompt = p
         val open = p == com.hayeco.flipspaces.core.pointer.SpacePrompt.OPEN
@@ -2115,7 +2118,7 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
             selectorBottom = cy + sh / 2
             // Fork: the carousel strip at the bottom, where the bar was, and the bar moved up into the window keys' place
             // (those keys are gone); without the strip (Game keys), the bar stays at the bottom.
-            val stripH = dp(96f)
+            val stripH = dp(112f)
             val strip = carouselStrip.visibility == View.VISIBLE
             if (strip) put(carouselStrip, 0, h - dp(16f) - stripH, w, stripH)
             val barTop = if (strip) h - dp(16f) - stripH - dp(14f) - dp(80f) else h - dp(20f) - dp(80f)

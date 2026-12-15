@@ -196,6 +196,7 @@ private class PanelGl(var panel: SpacePanel, private val frames: PanelDrain, bro
     /** Fork: Move left and Move right in the window carousel's order, left of Close. */
     val carouselLeft = IconTexture()
     val carouselRight = IconTexture()
+    val carouselFull = IconTexture()
 
     /** 0.5.21 (Mike: back, close and refresh buttons): Refresh reloads the window's app. */
     val refresh = IconTexture()
@@ -401,6 +402,7 @@ private class PanelGl(var panel: SpacePanel, private val frames: PanelDrain, bro
         close.release()
         carouselLeft.release()
         carouselRight.release()
+        carouselFull.release()
         refresh.release()
         lockIcon.release()
         broad.release()
@@ -1470,6 +1472,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
             val trayButtons = com.hayeco.flipspaces.core.spatial.LauncherButton.values().filter {
                 if (com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) return@filter it == com.hayeco.flipspaces.core.spatial.LauncherButton.CONTROLS ||
                     it == com.hayeco.flipspaces.core.spatial.LauncherButton.HEAD_FLICK ||
+                    it == com.hayeco.flipspaces.core.spatial.LauncherButton.LASER ||
                     (it == com.hayeco.flipspaces.core.spatial.LauncherButton.STEADY && com.hayeco.flipspaces.core.spatial.SteadyMode.offeredOn(store.model))
                 when (it) {
                     com.hayeco.flipspaces.core.spatial.LauncherButton.STEADY -> com.hayeco.flipspaces.core.spatial.SteadyMode.offeredOn(store.model)
@@ -2966,6 +2969,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
             is SpaceAction.FullScreenPanel -> fullScreenPressed(a.panelId)
             is SpaceAction.DepthPanel -> depthPressed(a.panelId)
             is SpaceAction.CarouselMovePanel -> carouselMove(a.panelId, a.dir)
+            is SpaceAction.CarouselFullPanel -> carouselToggleFull(a.panelId, fromStrip = false)
             is SpaceAction.ThreeFinger -> threeFinger(a.direction)
         }
     }
@@ -4596,6 +4600,13 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                     // 0.5.46 (Mike: Window presets opened the same card as Control panel): Notifications in its place.
                     com.hayeco.flipspaces.core.spatial.LauncherButton.NOTIFICATIONS -> openControls("the launcher's Notifications button", com.hayeco.flipspaces.core.spatial.ControlPage.NOTIFICATIONS)
                     com.hayeco.flipspaces.core.spatial.LauncherButton.CONTROLS -> openControls("the launcher's button")
+                    com.hayeco.flipspaces.core.spatial.LauncherButton.LASER -> {
+                        val on = !com.hayeco.flipspaces.core.spatial.WindowCarousel.laserEnabled
+                        com.hayeco.flipspaces.core.spatial.WindowCarousel.laserEnabled = on
+                        store.laser = on
+                        noticeQueue.add(str(if (on) R.string.space_laser_on else R.string.space_laser_off))
+                        Log.i(tag, "Spatial Mouse laser ${if (on) "on" else "off"} (the launcher's button)")
+                    }
                     com.hayeco.flipspaces.core.spatial.LauncherButton.HEAD_FLICK -> {
                         val on = !com.hayeco.flipspaces.core.spatial.WindowCarousel.flickEnabled
                         com.hayeco.flipspaces.core.spatial.WindowCarousel.flickEnabled = on
@@ -4817,7 +4828,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                 is SpaceCommand.PanelKey -> panelKey(c)
                 SpaceCommand.TrackpadTouched -> keepFocus()
                 is SpaceCommand.Remove -> removePanel(c.panelId)
-                is SpaceCommand.ToggleFullWindow -> carouselToggleFull(c.panelId)
+                is SpaceCommand.ToggleFullWindow -> carouselToggleFull(c.panelId, fromStrip = true)
                 SpaceCommand.Recentre -> recentre()
                 SpaceCommand.ClearLayout -> layout.panels.map { it.id }.forEach(::removePanel)
                 is SpaceCommand.PadTouches -> padTouches(c.events)
@@ -5382,7 +5393,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         // [headCursorAlpha]); a hand's cursor, a held window, or the cursor set to always or off keep 0.5.17's own fade.
         val withDot = pointer.activeHands.isEmpty() && pointer.heldPanelId == null &&
             headCursor.mode == com.hayeco.flipspaces.core.spatial.HeadCursorMode.AUTO
-        val barAlpha = pointer.barAlpha(panel.id) * (if (withDot) headCursorAlpha else 1f)
+        // Fork: the full screen window's button shows while the cursor moves, wherever it is, and fades once it rests.
+        val barAlpha = if (panel.id == carousel.fullId) cursorActivity() else pointer.barAlpha(panel.id) * (if (withDot) headCursorAlpha else 1f)
         if (barAlpha > 0.01f) {
             // 0.5.74: the layout and capsules once a frame, in the first eye's pass; the second eye reuses them.
             if (firstEye || p.controlLayout == null) {
@@ -5422,6 +5434,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
             if (panel.isApp) button(WindowControls.Control.SWITCH_APP, p.switchApp, IconTexture.Icon.SWITCH)
             button(WindowControls.Control.REFRESH, p.refresh, IconTexture.Icon.REFRESH)
             button(WindowControls.Control.RESET, p.reset, IconTexture.Icon.RESET)
+            button(WindowControls.Control.CAROUSEL_FULL, p.carouselFull, IconTexture.Icon.FULL_SCREEN)
             button(WindowControls.Control.CAROUSEL_LEFT, p.carouselLeft, IconTexture.Icon.BACK)
             button(WindowControls.Control.CAROUSEL_RIGHT, p.carouselRight, IconTexture.Icon.FORWARD)
             button(WindowControls.Control.CLOSE, p.close, IconTexture.Icon.CLOSE, light = Look.DANGER)
@@ -5617,6 +5630,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                     if (sideBySide.isOn(panel.packageName)) R.string.space_tip_depth_off else R.string.space_tip_depth_on
                 com.hayeco.flipspaces.core.spatial.WindowControls.Control.CAROUSEL_LEFT -> R.string.space_tip_carousel_left
                 com.hayeco.flipspaces.core.spatial.WindowControls.Control.CAROUSEL_RIGHT -> R.string.space_tip_carousel_right
+                com.hayeco.flipspaces.core.spatial.WindowControls.Control.CAROUSEL_FULL ->
+                    if (carousel.fullId == panel.id) R.string.space_tip_carousel_full_off else R.string.space_tip_carousel_full
             },
         )
         if (firstEye) p.tipTex.set(listOf(text), 0xE6101418.toInt(), Look.INK, 44f, centred = true, medium = true, oneLine = true)
@@ -6042,14 +6057,70 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         return carousel.arrange(l, yaw, pitch, frustum.verticalFovDeg, frustum.horizontalFovDeg)
     }
 
+    /** When the cursor last moved (its ray turned), for [cursorActivity]. */
+    private var cursorMovedMs = 0L
+    private var cursorLastDir: Vec3? = null
+
+    /** Each frame: notes when the cursor moves. */
+    private fun noteCursor(nowMs: Long) {
+        val dir = pointer.ray(head).dir
+        val last = cursorLastDir
+        if (last == null || (dir dot last) < CURSOR_MOVED_COS || pointer.pressing) cursorMovedMs = nowMs
+        if (last == null || (dir dot last) < CURSOR_MOVED_COS) cursorLastDir = dir
+    }
+
+    /** 1 while the cursor moves, then after [CURSOR_REST_MS] fading out over [CURSOR_FADE_MS]; 0 while the phone sleeps. */
+    private fun cursorActivity(): Float {
+        if (SpaceSession.phoneAsleep) return 0f
+        val since = frameClockMs - cursorMovedMs
+        if (since <= CURSOR_REST_MS) return 1f
+        return (1f - (since - CURSOR_REST_MS).toFloat() / CURSOR_FADE_MS).coerceIn(0f, 1f)
+    }
+
     /** The trackpad's carousel strip: the centred window and its neighbours, set when they change. */
     private fun publishCarousel() {
         fun card(slot: Int) = carousel.idAt(slot)?.let { id -> layout.panel(id)?.let { CarouselCard(id, it.label, it.packageName) } }
         val centre = card(0)
         val left = card(-1)
         val right = card(1)
-        val cards = CarouselCards(left, centre, right, full = centre != null && carousel.fullId == centre.id)
+        val cards = CarouselCards(left, centre, right, fullId = carousel.fullId)
         if (SpaceSession.carousel != cards) SpaceSession.carousel = cards
+    }
+
+    /**
+     * Fork: Spatial Mouse's laser: a thin beam from where the phone is held (below and a little right of the eyes, in
+     * front of the chest) to the cursor [to], its colour running from the accent blue at the phone through violet to
+     * pink at the dot, faded in from the phone and stopping just short of the dot. A soft wide glow under a thin core;
+     * its width is fixed in metres, so it narrows into the distance. Drawn in [LASER_STEPS] pieces, each its own colour.
+     */
+    private fun drawLaser(viewProj: Mat4, head: Quat, to: Vec3, alpha: Float) {
+        val from = headPos + head.rotate(LASER_FROM)
+        val span = to - from
+        val len = span.length
+        if (len < 0.05f) return
+        val dir = span * (1f / len)
+        // Stop a dot's width short of the cursor, so the beam meets its glow rather than crossing the dot.
+        val end = from + dir * (len - to.length * 0.014f * CURSOR_DOT)
+        for (layer in 0..1) {
+            val width = if (layer == 0) LASER_GLOW_M else LASER_CORE_M
+            val strength = if (layer == 0) 0.18f else 0.85f
+            for (i in 0 until LASER_STEPS) {
+                val t0 = i / LASER_STEPS.toFloat()
+                val t1 = (i + 1) / LASER_STEPS.toFloat()
+                val a = from + (end - from) * t0
+                val b = from + (end - from) * t1
+                val mid = (a + b) * 0.5f
+                val segLen = (b - a).length
+                val toEye = headPos - mid
+                val up = (dir cross toEye).let { if (it.length < 1e-6f) Vec3.UP else it.normalized() }
+                val normal = dir cross up
+                val t = (t0 + t1) / 2f
+                // Faded in over the first fifth from the phone, full after.
+                val fade = (t / 0.2f).coerceIn(0f, 1f)
+                val colour = if (t < 0.5f) Look.mix(LASER_START, LASER_MID, t * 2f) else Look.mix(LASER_MID, LASER_END, (t - 0.5f) * 2f)
+                drawColor(viewProj * Mat4.basis(mid, dir, up, normal, segLen * 1.02f, width), Look.rgba(colour, strength * fade * alpha), circle = false)
+            }
+        }
     }
 
     /** Fork: a window's Move left or Move right: one place along the carousel's order, sliding there. */
@@ -6059,13 +6130,27 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
             return
         }
         SpaceSession.haptic(com.hayeco.flipspaces.core.pointer.PadHaptic.PICKUP)
-        Log.i(PANEL_TAG, "panel $id: moved ${if (dir < 0) "left" else "right"} in the carousel; order now ${carousel.ids}")
+        // The window now in the middle place has focus (keys and the trackpad's strip go to it).
+        carousel.centreId?.takeIf { it in panels && it != focusedPanelId }?.let { focus(it, takeKeys = false) }
+        pointer.hiddenPanels = carouselHiddenPanels()
+        Log.i(PANEL_TAG, "panel $id: swapped ${if (dir < 0) "left" else "right"} in the carousel; order now ${carousel.ids}, panel ${carousel.centreId} centred")
     }
 
-    /** Fork: the centred window full screen, alone, or back into the carousel (a double tap on the trackpad's strip). */
-    private fun carouselToggleFull(id: Int) {
+    /**
+     * Fork: a window full screen, alone in the middle, or back to its place: the window's Full screen button
+     * ([fromStrip] false), or a double tap on the trackpad's strip, which ends any full screen or else makes [id] (the
+     * centred window) full screen.
+     */
+    private fun carouselToggleFull(id: Int, fromStrip: Boolean) {
+        if (fromStrip && carousel.fullId != null) {
+            val was = carousel.fullId
+            carousel.endFull()
+            pointer.hiddenPanels = carouselHiddenPanels()
+            Log.i(PANEL_TAG, "panel $was: back in the carousel (a double tap on the trackpad's strip)")
+            return
+        }
         if (!carousel.toggleFull(id)) {
-            Log.i(PANEL_TAG, "panel $id: full screen asked for, but it is not the centred window")
+            Log.i(PANEL_TAG, "panel $id: full screen asked for, but it is not in the carousel")
             return
         }
         if (id in panels) focus(id, takeKeys = false)
@@ -6116,9 +6201,12 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         // A Space saved wrapped round the head: unwrapped first, or setLayout would keep the wrap ([com.hayeco.flipspaces.core.spatial.SpaceWrap.keep]).
         if (layout.wrap != null) layout = layout.copy(wrap = null)
         val (yaw, pitch) = carouselAnchor()
+        noteCursor(nowMs)
         val fullBefore = carousel.fullId
         carousel.sync(layout.panels, yaw)
         if (carousel.fullId != fullBefore) pointer.hiddenPanels = carouselHiddenPanels()
+        // The full screen window's controls sit inside its top right corner.
+        com.hayeco.flipspaces.core.spatial.WindowControls.insideId = carousel.fullId
         publishCarousel()
         val moving = carousel.advance(dt)
         val next = carousel.arrange(layout, yaw, pitch, frustum.verticalFovDeg, frustum.horizontalFovDeg)
@@ -6225,6 +6313,11 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                     headCursorAlpha < 0.02f && !pointer.busy && !pointer.pressing
             }
             if (headCursorAlpha < 0.01f) return
+            // Fork: the phone locked or its screen off: no cursor on the glasses, and it hovers nothing.
+            if (SpaceSession.phoneAsleep) {
+                if (eyePass == 0) pointer.hoverSuspended = true
+                return
+            }
             val ray = pointer.ray(head)
             val hover = pointer.hover
             // PC screens (Mike, 18 Nov 2026): over a PC screen's streamed picture only the PC's own mouse pointer shows,
@@ -6260,6 +6353,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                 if (fill > 0f) drawDisc(vp, at, CURSOR_RING * look.ringScale * fill, Look.rgba(Look.ACCENT, 0.85f * a), GlKit.CIRCLE_DOT)
             }
             drawDisc(vp, at, CURSOR_DOT * look.dotScale, Look.rgba(colour, a), GlKit.CIRCLE_DOT, CURSOR_DOT_CORE)
+            // Fork: Spatial Mouse's laser from the phone to the dot (the launcher's Laser button).
+            if (com.hayeco.flipspaces.core.spatial.WindowCarousel.laserEnabled && pointer.phoneAims) drawLaser(viewProj, head, at, a)
             return
         }
         if (eyePass == 0) pointer.hoverSuspended = false
@@ -6732,6 +6827,20 @@ private const val PROTECTED_CHECK_MS = 1000L
 
 /** 0.5.69: the hairline rim, about 1.5 of the glasses' pixels (0.026 deg each) per metre away. */
 private const val RIM_PER_M = 0.0007f
+
+/** Fork: the full screen window's button: a cursor turn of more than about 0.3 degrees is a move; it rests this long, then fades. */
+private const val CURSOR_MOVED_COS = 0.99998f
+private const val CURSOR_REST_MS = 1200L
+private const val CURSOR_FADE_MS = 400L
+
+/** Fork: Spatial Mouse's laser: where the phone is held, in the head's frame (metres: right, up, forward is -z). */
+private val LASER_FROM = Vec3(0.12f, -0.32f, -0.28f)
+private const val LASER_CORE_M = 0.0022f
+private const val LASER_GLOW_M = 0.009f
+private const val LASER_STEPS = 24
+private const val LASER_START = 0xFF5A93FF.toInt()
+private const val LASER_MID = 0xFFA67CFF.toInt()
+private const val LASER_END = 0xFFFF6FB7.toInt()
 
 /** 0.5.69: the focused window's glow, metres wide per metre away (about 0.7 deg), and its strength. */
 private const val HALO_PER_M = 0.012f

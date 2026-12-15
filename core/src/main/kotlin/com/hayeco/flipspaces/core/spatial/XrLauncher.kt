@@ -350,13 +350,16 @@ enum class LauncherButton(private val key: String, private val english: String) 
 
     /** Fork: head flicks turn the window carousel ([HeadFlick], [WindowCarousel.flickEnabled]), on or off. */
     HEAD_FLICK("spatial_launcher_head_flick", "Head flick to switch windows"),
+
+    /** Fork: Spatial Mouse's laser from the phone to the cursor, on or off ([WindowCarousel.laserEnabled]). */
+    LASER("spatial_launcher_laser", "Spatial Mouse laser"),
     ;
 
     /** The button's tooltip, in the phone's language. */
     val label: String get() = UiText.get(key, english)
 
     /** 1.6.86 (issue #273): a press only changes the view, so the launcher stays open after it. */
-    val keepsLauncherOpen: Boolean get() = this == RECENTRE || this == STEADY || this == HEAD_FLICK
+    val keepsLauncherOpen: Boolean get() = this == RECENTRE || this == STEADY || this == HEAD_FLICK || this == LASER
 }
 
 /** 0.5.25: one thing on a launcher page: an app (All apps, or pinned on the home tray) or a round button. */

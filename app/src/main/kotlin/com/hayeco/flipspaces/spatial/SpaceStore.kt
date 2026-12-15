@@ -300,6 +300,11 @@ class SpaceStore(context: Context) {
         get() = com.hayeco.flipspaces.core.spatial.WindowGlow.clamp(prefs.getInt(KEY_WINDOW_GLOW, com.hayeco.flipspaces.core.spatial.WindowGlow.DEFAULT_PERCENT))
         set(value) = prefs.edit().putInt(KEY_WINDOW_GLOW, com.hayeco.flipspaces.core.spatial.WindowGlow.clamp(value)).apply()
 
+    /** Fork: Spatial Mouse's laser ([com.hayeco.flipspaces.core.spatial.WindowCarousel.laserEnabled]); on unless turned off. */
+    var laser: Boolean
+        get() = prefs.getBoolean("laser_fork", true)
+        set(value) = prefs.edit().putBoolean("laser_fork", value).apply()
+
     /** Fork: head flicks turn the window carousel ([com.hayeco.flipspaces.core.spatial.WindowCarousel.flickEnabled]); on unless turned off. */
     var headFlick: Boolean
         get() = prefs.getBoolean("head_flick_fork", true)

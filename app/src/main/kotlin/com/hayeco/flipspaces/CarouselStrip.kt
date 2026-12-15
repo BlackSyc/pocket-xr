@@ -27,8 +27,9 @@ import kotlin.math.abs
  *
  * Swipe left for the next window (the one on the right comes to the centre), right for the previous one; the cards
  * follow the finger, as in any carousel ([SWIPE_LEFT_IS_NEXT] flips it). Swipe the centre card up to close its window. A
- * tap on a side card brings that window to the centre. A double tap on the centre card makes its window fill the whole
- * view on the glasses, and another puts it back in the carousel (the card then says so). The Space's own state comes back through [SpaceSession.carousel].
+ * tap on a side card brings that window to the centre. A double tap on the centre card makes its window full screen on
+ * the glasses, and another (on any window full screen, from its own button too) puts it back. The full screen window's
+ * card glows where it is on the strip, and the other cards dim. The Space's own state comes back through [SpaceSession.carousel].
  */
 @SuppressLint("ViewConstructor")
 internal class CarouselStrip(context: Context) : View(context) {
@@ -86,14 +87,16 @@ internal class CarouselStrip(context: Context) : View(context) {
 
     /** Card [slot] (-1, 0, +1) at its place, moved by the slide. */
     private fun place(slot: Int, out: RectF) {
-        val h = height.toFloat()
+        // Room above and below for a full screen card's glow.
+        val pad = context.dpf(GLOW_DP)
+        val h = height.toFloat() - 2f * pad
         val cw = centreW()
         val sw = sideW()
         val cx = width / 2f + slideX
         when (slot) {
-            0 -> out.set(cx - cw / 2f, 0f, cx + cw / 2f, h)
-            -1 -> out.set(cx - cw / 2f - gap() - sw, h * 0.08f, cx - cw / 2f - gap(), h * 0.92f)
-            else -> out.set(cx + cw / 2f + gap(), h * 0.08f, cx + cw / 2f + gap() + sw, h * 0.92f)
+            0 -> out.set(cx - cw / 2f, pad, cx + cw / 2f, pad + h)
+            -1 -> out.set(cx - cw / 2f - gap() - sw, pad + h * 0.08f, cx - cw / 2f - gap(), pad + h * 0.92f)
+            else -> out.set(cx + cw / 2f + gap(), pad + h * 0.08f, cx + cw / 2f + gap() + sw, pad + h * 0.92f)
         }
         if (slot == 0) out.offset(0f, liftY)
     }
@@ -115,9 +118,14 @@ internal class CarouselStrip(context: Context) : View(context) {
     private fun drawCard(canvas: Canvas, card: CarouselCard, slot: Int) {
         place(slot, rect)
         val centre = slot == 0
+        // A window full screen on the glasses: its card glows wherever it is on the strip, and the others dim.
+        val fullId = cards?.fullId
+        val isFull = fullId == card.id
+        val dimmed = fullId != null && !isFull
         // The centre card fades as it is swiped up to close.
-        val a = if (centre) (1f - abs(liftY) / (height * 0.9f)).coerceIn(0.25f, 1f) else 0.7f
+        val a = (if (centre) (1f - abs(liftY) / (height * 0.9f)).coerceIn(0.25f, 1f) else 0.7f) * (if (dimmed) 0.35f else 1f)
         val r = context.dpf(14f)
+        if (isFull) drawGlow(canvas, r, a)
         fill.color = Look.alpha(if (centre) Look.GLASS_RAISED or 0xFF000000.toInt() else Look.GLASS or 0xFF000000.toInt(), a)
         canvas.drawRoundRect(rect, r, r, fill)
         stroke.color = Look.alpha(if (centre) (if (liftY < -closeDistance() / 2f) Look.DANGER else Look.ACCENT) else 0x33FFFFFF, a)
@@ -133,13 +141,28 @@ internal class CarouselStrip(context: Context) : View(context) {
         label.color = Look.alpha(if (centre) Look.INK else Look.INK_2, a)
         val text = TextUtils.ellipsize(card.label, label, rect.width() - context.dpf(16f), TextUtils.TruncateAt.END)
         canvas.drawText(text, 0, text.length, rect.centerX(), top + iconSize + context.dpf(6f) - label.ascent(), label)
-        // Filling the view: said in small accent letters at the card's bottom.
-        if (centre && cards?.full == true) {
-            val size = label.textSize
-            label.textSize = context.dpf(11f)
-            label.color = Look.alpha(Look.ACCENT, a)
-            canvas.drawText(context.getString(R.string.carousel_full_screen), rect.centerX(), rect.bottom - context.dpf(8f), label)
-            label.textSize = size
+        // Full screen: the rim in red, over the glow (the accent blue is the centred window's).
+        if (isFull) {
+            stroke.color = Look.alpha(Look.DANGER, a)
+            canvas.drawRoundRect(rect, r, r, stroke)
+        }
+    }
+
+    /** A soft red light round [rect]: rings, each wider and fainter, out to [GLOW_DP]. */
+    private fun drawGlow(canvas: Canvas, radius: Float, alpha: Float) {
+        val reach = context.dpf(GLOW_DP)
+        val rings = 10
+        val glowRect = RectF()
+        val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = reach / rings + 1f
+        }
+        for (i in rings downTo 1) {
+            val out = reach * i / rings
+            glowRect.set(rect.left - out, rect.top - out, rect.right + out, rect.bottom + out)
+            val t = 1f - i / (rings + 1f)
+            ring.color = Look.alpha(Look.DANGER, alpha * 0.32f * t * t)
+            canvas.drawRoundRect(glowRect, radius + out, radius + out, ring)
         }
     }
 
@@ -204,7 +227,7 @@ internal class CarouselStrip(context: Context) : View(context) {
                 centreTapMs = 0L
                 performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
                 SpaceSession.send(SpaceCommand.ToggleFullWindow(centre.id))
-                Log.i(TAG, "carousel strip: window ${centre.id} ${centre.label} ${if (c.full) "back in the carousel" else "to fill the view"} (double tap)")
+                Log.i(TAG, "carousel strip: ${if (c.full) "full screen ended" else "window ${centre.id} ${centre.label} full screen"} (double tap)")
             } else {
                 centreTapMs = now
             }
@@ -251,6 +274,9 @@ internal class CarouselStrip(context: Context) : View(context) {
         const val POLL_MS = 120L
         const val SETTLE_MS = 180L
         const val DOUBLE_TAP_MS = 350L
+
+        /** How far a full screen card's glow reaches, dp. */
+        const val GLOW_DP = 10f
 
         /** A swipe to the left brings the next window (the one on the right) to the centre; false flips it. */
         const val SWIPE_LEFT_IS_NEXT = true

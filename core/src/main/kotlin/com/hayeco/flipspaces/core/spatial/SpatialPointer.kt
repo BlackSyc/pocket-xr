@@ -108,6 +108,9 @@ sealed interface SpaceAction {
     /** Fork: the window's Move left or Move right ([dir] -1 or +1): one place along the window carousel's order. */
     data class CarouselMovePanel(val panelId: Int, val dir: Int) : SpaceAction
 
+    /** Fork: the window's Full screen button: full screen in the middle, or back ([WindowCarousel.toggleFull]). */
+    data class CarouselFullPanel(val panelId: Int) : SpaceAction
+
     /** 0.5.17: a three finger swipe ([ThreeFingerRoute]: up Recent apps, down the Control panel, sideways Back). */
     data class ThreeFinger(val direction: SwipeDirection) : SpaceAction
 }
@@ -559,7 +562,14 @@ class SpatialPointer(var frustum: ViewFrustum, settings: PointerSettings = Point
         get() = padMode == PadMode.SPATIAL_MOUSE && mouseMovedMs != Long.MIN_VALUE && clockMs - mouseMovedMs < MOUSE_TAKES_OVER_MS
 
     /** Spatial Mouse, and the phone aims (no mouse moved lately, [mouseTookOver]). */
-    private val phoneAims: Boolean get() = padMode == PadMode.SPATIAL_MOUSE && !mouseTookOver
+    val phoneAims: Boolean get() = padMode == PadMode.SPATIAL_MOUSE && !mouseTookOver
+
+    /**
+     * Fork: how far in from the view's edges Spatial Mouse's dot stops, degrees. With the window carousel the right-hand
+     * window's Close sits near the wide screen's edge, so the dot goes nearly to it ([FORK_EDGE_MARGIN]).
+     */
+    private val edgeMarginH: Float get() = if (WindowCarousel.enabled) FORK_EDGE_MARGIN else MOUSE_EDGE_MARGIN_H
+    private val edgeMarginV: Float get() = if (WindowCarousel.enabled) FORK_EDGE_MARGIN else MOUSE_EDGE_MARGIN_V
 
     /** The render clock when a physical mouse last moved the pointer ([PointerSignal.MoveBy]). */
     private var mouseMovedMs = Long.MIN_VALUE
@@ -587,8 +597,8 @@ class SpatialPointer(var frustum: ViewFrustum, settings: PointerSettings = Point
         // Space can show where. Net, not total: a resting finger's jitter cancels out and never pulls it (0.5.41's rule).
         if (kotlin.math.hypot(outsideTravel.first, outsideTravel.second) < BRING_BACK_DEG) return
         outsideTravel = Pair(0f, 0f)
-        val h = (frustum.horizontalFovDeg / 2f - MOUSE_EDGE_MARGIN_H).coerceAtLeast(1f)
-        val v = (frustum.verticalFovDeg / 2f - MOUSE_EDGE_MARGIN_V).coerceAtLeast(1f)
+        val h = (frustum.horizontalFovDeg / 2f - edgeMarginH).coerceAtLeast(1f)
+        val v = (frustum.verticalFovDeg / 2f - edgeMarginV).coerceAtLeast(1f)
         main.offsetYaw = main.offsetYaw.coerceIn(-h, h)
         main.offsetPitch = main.offsetPitch.coerceIn(-v, v)
         cursorReturns++
@@ -803,7 +813,7 @@ class SpatialPointer(var frustum: ViewFrustum, settings: PointerSettings = Point
         val pointed = (listOf(main) + hands.values).flatMap { listOfNotNull(it.hover?.panel?.id, grabbedPanelId(it)) }
         bars.update(pointed, layout.panels.map { it.id }, clockMs)
         val zone = main.hover?.zone
-        if (zone != lastHoverZone && (zone == PanelZone.BACK || zone == PanelZone.REFRESH || zone == PanelZone.SWITCH_APP || zone == PanelZone.RESET || zone == PanelZone.CLOSE || zone == PanelZone.WIDE_VIEW || zone == PanelZone.FIT_VIDEO || zone == PanelZone.IMMERSIVE || zone == PanelZone.FULL_SCREEN || zone == PanelZone.DEPTH || zone == PanelZone.CAROUSEL_LEFT || zone == PanelZone.CAROUSEL_RIGHT)) {
+        if (zone != lastHoverZone && (zone == PanelZone.BACK || zone == PanelZone.REFRESH || zone == PanelZone.SWITCH_APP || zone == PanelZone.RESET || zone == PanelZone.CLOSE || zone == PanelZone.WIDE_VIEW || zone == PanelZone.FIT_VIDEO || zone == PanelZone.IMMERSIVE || zone == PanelZone.FULL_SCREEN || zone == PanelZone.DEPTH || zone == PanelZone.CAROUSEL_LEFT || zone == PanelZone.CAROUSEL_RIGHT || zone == PanelZone.CAROUSEL_FULL)) {
             out += SpaceAction.Haptic(PadHaptic.HOVER_BUTTON)
         }
         lastHoverZone = zone
@@ -1896,8 +1906,8 @@ class SpatialPointer(var frustum: ViewFrustum, settings: PointerSettings = Point
         // reference slides by the overshoot, so turning the phone back brings the dot back at once instead of only after
         // the whole overshoot is undone. Not while a window is held: the phone carries it round the room as before.
         if (settings.mouseEdgeSlip && main.grab !is Holding) {
-            val hLim = (frustum.horizontalFovDeg / 2f - MOUSE_EDGE_MARGIN_H).coerceAtLeast(1f)
-            val vLim = (frustum.verticalFovDeg / 2f - MOUSE_EDGE_MARGIN_V).coerceAtLeast(1f)
+            val hLim = (frustum.horizontalFovDeg / 2f - edgeMarginH).coerceAtLeast(1f)
+            val vLim = (frustum.verticalFovDeg / 2f - edgeMarginV).coerceAtLeast(1f)
             val overYaw = seen.yawDeg - seen.yawDeg.coerceIn(-hLim, hLim)
             val overPitch = seen.pitchDeg - seen.pitchDeg.coerceIn(-vLim, vLim)
             if (overYaw != 0f || overPitch != 0f) {
@@ -2164,6 +2174,10 @@ class SpatialPointer(var frustum: ViewFrustum, settings: PointerSettings = Point
             // Unreleased (discussion 303): 3D, right of Back.
             PanelZone.DEPTH -> {
                 out += SpaceAction.DepthPanel(hit.panel.id)
+                Button
+            }
+            PanelZone.CAROUSEL_FULL -> {
+                out += SpaceAction.CarouselFullPanel(hit.panel.id)
                 Button
             }
             PanelZone.CAROUSEL_LEFT, PanelZone.CAROUSEL_RIGHT -> {
@@ -2698,6 +2712,9 @@ private const val MOVE_STEP_DEG = 0.02f
 const val BRING_BACK_DEG = 3f
 
 const val MOUSE_EDGE_MARGIN_H = 3f
+
+/** Fork: Spatial Mouse's edge margin with the window carousel, degrees ([SpatialPointer.edgeMarginH]). */
+const val FORK_EDGE_MARGIN = 0.5f
 const val MOUSE_EDGE_MARGIN_V = 1.5f
 
 /** 0.5.28: a gesture's depth move is logged only past this, metres (1 cm). */

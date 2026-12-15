@@ -421,13 +421,18 @@ class BarFade {
     fun alpha(id: Int, nowMs: Long): Float {
         val last = lastPointed[id] ?: return 0f
         val since = nowMs - last
-        if (since <= STAY_MS) return 1f
-        return (1f - (since - STAY_MS).toFloat() / FADE_MS).coerceIn(0f, 1f)
+        // Fork: with the window carousel the controls go as soon as the pointer leaves the window.
+        val stay = if (WindowCarousel.enabled) FORK_STAY_MS else STAY_MS
+        val fade = if (WindowCarousel.enabled) FORK_FADE_MS else FADE_MS
+        if (since <= stay) return 1f
+        return (1f - (since - stay).toFloat() / fade).coerceIn(0f, 1f)
     }
 
     companion object {
         const val STAY_MS = 1800L
         const val FADE_MS = 700L
+        const val FORK_STAY_MS = 100L
+        const val FORK_FADE_MS = 150L
     }
 }
 

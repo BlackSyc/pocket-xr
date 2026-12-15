@@ -158,7 +158,7 @@ object PanelLimits {
  * are the window's Reset and Close buttons. 0.5.20: there is no title bar; [TITLE_BAR] is the Move pill in the
  * middle of the window's controls ([WindowControls]), which picks the window up as the bar did.
  */
-enum class PanelZone { BODY, TITLE_BAR, CORNER, BACK, REFRESH, RESET, CLOSE, WIDE_VIEW, FIT_VIDEO, IMMERSIVE, SWITCH_APP, FULL_SCREEN, DEPTH, CAROUSEL_LEFT, CAROUSEL_RIGHT }
+enum class PanelZone { BODY, TITLE_BAR, CORNER, BACK, REFRESH, RESET, CLOSE, WIDE_VIEW, FIT_VIDEO, IMMERSIVE, SWITCH_APP, FULL_SCREEN, DEPTH, CAROUSEL_LEFT, CAROUSEL_RIGHT, CAROUSEL_FULL }
 
 data class PanelHit(
     val panel: SpacePanel,
@@ -263,7 +263,10 @@ object PanelHitTester {
         // 1.1.15: the handle's own area is outside the body, or within [CORNER_EDGE_DEG] of its edge.
         val edgeX = CORNER_EDGE_DEG / panel.widthDeg
         val edgeY = CORNER_EDGE_DEG / panel.heightDeg
+        // Fork: the full screen window's control beside it ([WindowControls.insideId]) is found wherever it is.
+        val inside = if (WindowControls.insideId == panel.id) WindowControls.at(panel, x, y, cmx, cmy) else null
         val zone = when {
+            inside != null -> inside.zone
             x in (0.5f - cornerX)..(0.5f + reachX) && y in (-0.5f - reachY)..(-0.5f + cornerY) &&
                 (x >= 0.5f - edgeX || y <= -0.5f + edgeY) -> PanelZone.CORNER
             y > 0.5f -> WindowControls.at(panel, x, y, cmx, cmy)?.zone
@@ -338,6 +341,7 @@ data class PressReport(
             PanelZone.DEPTH -> "3D button of %s (panel %d)".fmt(label, panelId)
             PanelZone.CAROUSEL_LEFT -> "Move left button of %s (panel %d)".fmt(label, panelId)
             PanelZone.CAROUSEL_RIGHT -> "Move right button of %s (panel %d)".fmt(label, panelId)
+            PanelZone.CAROUSEL_FULL -> "Full screen button of %s (panel %d)".fmt(label, panelId)
             null -> "nothing"
         }
         val nearest = when {

@@ -88,7 +88,17 @@ object WindowControls {
         /** Fork: the window one place left or right in the carousel's order ([WindowCarousel.move]), left of Close. */
         CAROUSEL_LEFT(PanelZone.CAROUSEL_LEFT),
         CAROUSEL_RIGHT(PanelZone.CAROUSEL_RIGHT),
+
+        /** Fork: the window full screen and back ([WindowCarousel.toggleFull]), left of Move left. */
+        CAROUSEL_FULL(PanelZone.CAROUSEL_FULL),
     }
+
+    /**
+     * Fork: the window whose only control (Full screen, its way back) sits beside its top right corner rather than above
+     * it: the full screen window, whose top edge is near the view's, so controls above it would be out of sight. Set by
+     * the Space every frame.
+     */
+    @Volatile var insideId: Int? = null
 
     /**
      * Unreleased (discussion 303): the Space draws each eye its own picture now, so app windows get the 3D button
@@ -167,8 +177,16 @@ object WindowControls {
         // Move right in the carousel's order, then Close (where Refresh and Reset were).
         if (WindowCarousel.enabled) {
             places.retainAll { it.control == Control.CLOSE }
+            places += Place(Control.CAROUSEL_FULL, 1f - across(4f * h + 3f * space), 1f - across(3f * h + 3f * space), v0, v1, round = true)
             places += Place(Control.CAROUSEL_LEFT, 1f - across(3f * h + 2f * space), 1f - across(2f * h + 2f * space), v0, v1, round = true)
             places += Place(Control.CAROUSEL_RIGHT, 1f - across(2f * h + space), 1f - across(h + space), v0, v1, round = true)
+            // The full screen window: only its way back (Full screen), just outside its right edge at the top, level with it,
+            // so it never covers the picture.
+            if (panel.id == insideId) {
+                val u0 = 1f + across(gap)
+                places.clear()
+                places += Place(Control.CAROUSEL_FULL, u0, u0 + across(h), 0f, h / bodyH, round = true)
+            }
         }
         return Layout(h, gap, space, places)
     }
@@ -186,7 +204,7 @@ object WindowControls {
 
     private val CAPSULE_GROUPS = listOf(
         listOf(Control.BACK, Control.DEPTH),
-        listOf(Control.SWITCH_APP, Control.REFRESH, Control.RESET, Control.CAROUSEL_LEFT, Control.CAROUSEL_RIGHT, Control.CLOSE),
+        listOf(Control.SWITCH_APP, Control.REFRESH, Control.RESET, Control.CAROUSEL_FULL, Control.CAROUSEL_LEFT, Control.CAROUSEL_RIGHT, Control.CLOSE),
         listOf(Control.IMMERSIVE, Control.WIDE_VIEW, Control.FIT_VIDEO, Control.FULL_SCREEN),
     )
 

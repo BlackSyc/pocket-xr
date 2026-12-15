@@ -136,7 +136,7 @@ class WindowCarouselTest {
         val l = layoutOf(1, 2, 3)
         c.sync(l.panels, 0f)
         c.centre(2)
-        assertFalse(c.toggleFull(1))
+        assertFalse(c.toggleFull(9))
         assertTrue(c.toggleFull(2))
         settle(c)
         val viewH = 26f
@@ -166,26 +166,73 @@ class WindowCarouselTest {
     }
 
     @Test
-    fun `a window moves one place left or right in the order, the centre staying centred`() {
+    fun `a window swaps places with its neighbour, and the one in the middle place is centred`() {
         val c = WindowCarousel()
         c.sync(layoutOf(1, 2, 3, 4).panels, 0f)
         c.centre(2)
+        // Move left on the centred window: it goes left, the one that was on its left comes to the middle.
+        assertTrue(c.move(2, -1))
+        assertEquals(listOf(2, 1, 3, 4), c.ids)
+        assertEquals(1, c.centreId)
+        assertEquals(-1, c.slot(2))
+        // Move right on a side window: it swaps with the centred one and is centred.
         assertTrue(c.move(2, +1))
-        assertEquals(listOf(1, 3, 2, 4), c.ids)
+        assertEquals(listOf(1, 2, 3, 4), c.ids)
         assertEquals(2, c.centreId)
-        assertEquals(-1, c.slot(3))
-        assertTrue(c.move(1, -1))
-        assertEquals(listOf(4, 3, 2, 1), c.ids)
+        // Away from the middle, the centred window stays.
+        assertTrue(c.move(4, -1))
+        assertEquals(listOf(1, 2, 4, 3), c.ids)
+        assertEquals(2, c.centreId)
         assertFalse(c.move(9, +1))
     }
 
     @Test
-    fun `the carousel's window buttons are Move left, Move right and Close`() {
+    fun `the carousel's window buttons are Full screen, Move left, Move right and Close`() {
         WindowCarousel.enabled = true
         try {
             val controls = WindowControls.layout(window(1)).places.sortedBy { it.u0 }.map { it.control }
-            assertEquals(listOf(WindowControls.Control.CAROUSEL_LEFT, WindowControls.Control.CAROUSEL_RIGHT, WindowControls.Control.CLOSE), controls)
+            assertEquals(listOf(WindowControls.Control.CAROUSEL_FULL, WindowControls.Control.CAROUSEL_LEFT, WindowControls.Control.CAROUSEL_RIGHT, WindowControls.Control.CLOSE), controls)
         } finally {
+            WindowCarousel.enabled = false
+        }
+    }
+
+    @Test
+    fun `a side window goes full screen in the middle and back to its own place, the centre unchanged`() {
+        val c = WindowCarousel()
+        val l = layoutOf(1, 2, 3)
+        c.sync(l.panels, 0f)
+        c.centre(2)
+        settle(c)
+        val side = c.arrange(l, 0f, 0f, 26f, 80f).panel(3)!!.yawDeg
+        assertTrue(side > 0f)
+        assertTrue(c.toggleFull(3))
+        settle(c)
+        val full = c.arrange(l, 0f, 0f, 26f, 80f)
+        assertEquals(0f, full.panel(3)!!.yawDeg, 1e-3f)
+        assertEquals(2, c.centreId)
+        assertEquals(listOf(1, 2, 3), c.ids)
+        assertTrue(c.hidden(2))
+        c.endFull()
+        settle(c)
+        assertEquals(side, c.arrange(l, 0f, 0f, 26f, 80f).panel(3)!!.yawDeg, 1e-3f)
+        assertNull(c.fullId)
+    }
+
+    @Test
+    fun `the carousel's full screen window has only its Full screen button, beside its top right corner`() {
+        WindowCarousel.enabled = true
+        try {
+            val p = window(1)
+            WindowControls.insideId = null
+            assertTrue(WindowControls.layout(p).places.all { it.v1 < 0f })
+            WindowControls.insideId = 1
+            val inside = WindowControls.layout(p).places
+            assertEquals(listOf(WindowControls.Control.CAROUSEL_FULL), inside.map { it.control })
+            // Beside the picture, never over it: right of its right edge, level with its top.
+            assertTrue(inside.all { it.u0 > 1f && it.v0 >= 0f })
+        } finally {
+            WindowControls.insideId = null
             WindowCarousel.enabled = false
         }
     }

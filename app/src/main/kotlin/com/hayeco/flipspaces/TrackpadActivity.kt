@@ -192,7 +192,8 @@ class TrackpadActivity : Activity(), PadHost {
         // 0.5.17 cover screen: over the lock screen, waking the screen it starts on (the manifest
         // says so too), and drawn into the cutout area so core's layout places around the cameras.
         // 0.5.51: both only while the Menu's "Trackpad keeps the screen on" is on ([applyKeepScreenOn]).
-        setShowWhenLocked(true)
+        // Fork: not over the lock screen: a locked phone shows Android's own lock screen, and the trackpad does nothing.
+        setShowWhenLocked(false)
         applyKeepScreenOn()
         window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS }
         CoverTrackpad.start(this)
@@ -247,7 +248,11 @@ class TrackpadActivity : Activity(), PadHost {
         }
         cover = isCoverScreen()
         applyMode()
-        val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
+        val filter = IntentFilter(Intent.ACTION_SCREEN_OFF).apply {
+            // Fork: and back on, and unlocked, for [checkAsleep].
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) registerReceiver(screenOff, filter, Context.RECEIVER_NOT_EXPORTED) else registerReceiver(screenOff, filter)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val cb = OnBackInvokedCallback {
@@ -533,6 +538,7 @@ class TrackpadActivity : Activity(), PadHost {
         refreshTouchscreen()
         updateFocusable()
         HandInputManager.trackpadOpened(true)
+        checkAsleep("the trackpad in front")
         // The screen-lock overlay: back from the screen going off (a pocket), the pad is locked.
         if (screenWentOff) {
             screenWentOff = false
@@ -632,8 +638,40 @@ class TrackpadActivity : Activity(), PadHost {
 
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            screenWentOff = true
+            if (intent?.action == Intent.ACTION_SCREEN_OFF) screenWentOff = true
+            // Fork: the screen off or the phone locked: the trackpad and Spatial Mouse stop, the cursor hides.
+            checkAsleep(intent?.action ?: "a screen change")
         }
+    }
+
+    /** Fork: the phone is asleep for the trackpad: its screen is off or dozing, or it is locked. */
+    private var asleep = false
+
+    private fun phoneAsleepNow(): Boolean {
+        val power = getSystemService(android.os.PowerManager::class.java)
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        val state = display?.state
+        return power?.isInteractive == false || keyguard?.isKeyguardLocked == true ||
+            (state != null && state != android.view.Display.STATE_ON && state != android.view.Display.STATE_UNKNOWN)
+    }
+
+    /**
+     * Fork: the phone locked or its screen off: touches on the pad do nothing (a touch held is let go), Spatial Mouse stops
+     * reading the phone's turn, and the glasses hide the cursor ([SpaceSession.phoneAsleep]). Back as it was once the
+     * phone is unlocked with its screen on.
+     */
+    private fun checkAsleep(why: String) {
+        val now = phoneAsleepNow()
+        if (now == asleep) return
+        asleep = now
+        SpaceSession.phoneAsleep = now
+        if (now) {
+            if (touching) send(pad.cancel())
+            touching = false
+            screen.releaseGameKeys()
+        }
+        updateSensor()
+        Log.i(TAG, "phone ${if (now) "locked or its screen off: the trackpad and Spatial Mouse stop, the cursor hides" else "unlocked: the trackpad works again"} ($why)")
     }
 
     /**
@@ -759,6 +797,8 @@ class TrackpadActivity : Activity(), PadHost {
 
     private fun padTouchNow(event: MotionEvent, width: Float, height: Float) {
         if (screen.locked) return
+        // Fork: nothing while the phone is locked or its screen is off.
+        if (asleep) return
         if (event.actionMasked == MotionEvent.ACTION_DOWN) pad.scrollStrip = stripLayout(width, height).zone
         val g = guard
         if (cover && g != null) return guardedTouch(g, event, width, height)
@@ -899,6 +939,8 @@ class TrackpadActivity : Activity(), PadHost {
 
         private fun tick() {
             val now = SystemClock.uptimeMillis()
+            // Fork: a lock or a screen going dark that sent no broadcast (some phones only dim it) is caught here too.
+            checkAsleep("the trackpad's tick")
             // 0.5.37: the Control Center's requests from the glasses, then this trackpad's state for it to show.
             while (true) {
                 when (val r = SpaceSession.padRequests.poll() ?: break) {
@@ -2468,7 +2510,7 @@ class TrackpadActivity : Activity(), PadHost {
     }
 
     private fun updateSensor() {
-        val want = resumed && padMode == PadMode.SPATIAL_MOUSE && rotation != null
+        val want = resumed && !asleep && padMode == PadMode.SPATIAL_MOUSE && rotation != null
         if (want == rotationOn) return
         rotationOn = want
         val displays = getSystemService(DisplayManager::class.java)

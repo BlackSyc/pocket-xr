@@ -27,21 +27,30 @@ class WindowCarousel {
         private set
 
     /**
-     * The centred window full screen ([toggleFull]): the largest 16:9 window the view holds, alone. Null for none. Turning the carousel, or that window going,
-     * puts it back.
+     * The window full screen ([toggleFull]): the largest 16:9 window the view holds, alone, in the middle. Any window, not
+     * only the centred one: a side window slides to the middle for it and back to its own place after, and the carousel's
+     * order and centre stay as they were. Null for none. Turning the carousel, or that window going, puts it back.
      */
     var fullId: Int? = null
         private set
 
-    /**
-     * The centred window [id] fills the whole view, or (filled already) goes back to its place in the carousel. False when
-     * [id] is not the centred window.
-     */
+    /** Window [id] full screen, or (full screen already) back to its place. False when [id] is not in the carousel. */
     fun toggleFull(id: Int): Boolean {
-        if (id != centreId) return false
+        if (id !in order) return false
         fullId = if (fullId == id) null else id
+        retarget()
         return true
     }
+
+    /** Ends full screen, if a window is. */
+    fun endFull() {
+        if (fullId == null) return
+        fullId = null
+        retarget()
+    }
+
+    /** Where window [id] is shown now: the middle while it is full screen, else its slot. */
+    private fun place(id: Int): Int? = if (id == fullId) 0 else slot(id)
 
     /** True for a window the Space does not show now: every one but the full screen window while there is one. */
     fun hidden(id: Int): Boolean {
@@ -106,7 +115,7 @@ class WindowCarousel {
             centreId = order.first()
             changed = true
         }
-        if (fullId != null && fullId != centreId) fullId = null
+        if (fullId != null && fullId !in order) fullId = null
         if (changed) retarget()
         return changed
     }
@@ -123,16 +132,20 @@ class WindowCarousel {
     }
 
     /**
-     * Window [id] one place [dir] (-1 left, +1 right) along the carousel's order, swapping with its neighbour there; the
-     * centred window stays centred, so its neighbours change sides. Round the ring at the ends. False when it is not here.
+     * Window [id] one place [dir] (-1 left, +1 right) along the carousel's order: it swaps places with its neighbour
+     * there, both sliding, and every place keeps its spot, so the window that comes into the middle place is the centred
+     * one now (Move left on the centred window centres the one that was on its left). Round the ring at the ends. False
+     * when it is not here.
      */
     fun move(id: Int, dir: Int): Boolean {
         val i = order.indexOf(id)
         val n = order.size
         if (i < 0 || n < 2 || dir == 0) return false
+        val c = order.indexOf(centreId)
         val j = ((i + dir) % n + n) % n
         order[i] = order[j]
         order[j] = id
+        if (c >= 0) centreId = order[c]
         retarget()
         return true
     }
@@ -153,7 +166,7 @@ class WindowCarousel {
         val k = if (dtMs > 0f) 1f - exp(-dtMs / SLIDE_TAU_MS) else 0f
         var moving = false
         for (id in order) {
-            val target = slot(id)?.toFloat() ?: continue
+            val target = place(id)?.toFloat() ?: continue
             val now = shown[id] ?: target
             var next = now + (target - now) * k
             if (abs(target - next) < SETTLED) next = target else moving = true
@@ -163,7 +176,7 @@ class WindowCarousel {
     }
 
     /** True while a window is still sliding. */
-    val moving: Boolean get() = order.any { id -> slot(id)?.let { abs((shown[id] ?: it.toFloat()) - it) >= SETTLED } ?: false }
+    val moving: Boolean get() = order.any { id -> place(id)?.let { abs((shown[id] ?: it.toFloat()) - it) >= SETTLED } ?: false }
 
     /**
      * [layout] with every carousel window in its shown place round [anchorYawDeg], [anchorPitchDeg] for a view
@@ -187,7 +200,7 @@ class WindowCarousel {
         val (appW, appH) = PanelDisplaySize.naturalDp(first.copy(widthDeg = w, heightDeg = h))
         // The full screen window: the largest 16:9 that fits the view, [FULL_SHARE] of its height (by tangent, clear of the
         // view's faded edges), and no wider than the view; the others move out past it, and the Space hides them ([hidden]).
-        val full = fullId?.takeIf { it == centreId && it in order }
+        val full = fullId?.takeIf { it in order }
         val viewTanH = FULL_SHARE * tan(viewHDeg.coerceIn(5f, 170f) / 2f * DEG)
         val viewTanW = FULL_SHARE * tan(viewWDeg.coerceIn(5f, 170f) / 2f * DEG)
         val fullTanH = minOf(viewTanH, viewTanW / ASPECT)
@@ -198,7 +211,7 @@ class WindowCarousel {
         val (fullAppW, fullAppH) = PanelDisplaySize.naturalDp(first.copy(widthDeg = fullW, heightDeg = fullH))
         val push = if (full != null) (fullWidthM - widthM) / 2f + 2f * d * tan(GAP_DEG / 2f * DEG) else 0f
         val panels = layout.panels.map { p ->
-            val target = slot(p.id) ?: return@map p
+            val target = place(p.id) ?: return@map p
             val s = shown[p.id] ?: target.toFloat()
             val isFull = p.id == full
             val c = ahead * d + side * (s * stepM + push * s.coerceIn(-1f, 1f))
@@ -227,7 +240,7 @@ class WindowCarousel {
     private fun retarget() {
         val n = order.size
         for (id in order) {
-            val target = slot(id)!!.toFloat()
+            val target = place(id)!!.toFloat()
             var s = shown[id] ?: target
             if (abs(target - s) > n / 2f) s += n * if (target > s) 1f else -1f
             shown[id] = s
@@ -248,6 +261,9 @@ class WindowCarousel {
          */
         fun glassesHold(model: GlassesModel?): Boolean =
             model == GlassesModel.ONE || model == GlassesModel.ONE_PRO || model == GlassesModel.ONE_PRO_PLUS || model == GlassesModel.ONE_S
+
+        /** Spatial Mouse draws a laser from the phone to the cursor; the launcher's Laser button switches it, saved (SpaceStore.laser). */
+        @Volatile var laserEnabled: Boolean = true
 
         /** Head flicks turn the carousel; the launcher's Flick button switches it, saved (SpaceStore.headFlick). */
         @Volatile var flickEnabled: Boolean = true

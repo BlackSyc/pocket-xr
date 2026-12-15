@@ -235,7 +235,7 @@ object ControlCenterLayout {
             ControlZone(ControlItem.Snap, 0f, 0f, 0f, 0f),
             ControlZone(ControlItem.Wifi, 0f, 0f, 0f, 0f),
             ControlZone(ControlItem.Bluetooth, 0f, 0f, 0f, 0f),
-        ).filter { !fork || it.item != ControlItem.Snap }
+        ).filter { !fork || (it.item != ControlItem.Snap && it.item != ControlItem.Hands && it.item != ControlItem.CursorFollowsHead) }
         toggles.forEachIndexed { i, z ->
             val l = quickX + (i % 2) * (tileW + GAP)
             val t = ry + (i / 2) * (TILE_H + GAP)

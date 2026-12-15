@@ -190,7 +190,7 @@
             android:label="@string/manifest_trackpad"
             android:resizeableActivity="true"
             android:screenOrientation="unspecified"
-            android:showWhenLocked="true"
+            android:showWhenLocked="false"
             android:supportsPictureInPicture="false"
             android:taskAffinity="com.hayeco.flipspaces.trackpad"
             android:theme="@style/Theme.FlipSpaces.Trackpad"

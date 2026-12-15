@@ -24,6 +24,7 @@ class FlipSpacesApp : Application() {
         com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled = true
         com.hayeco.flipspaces.spatial.SpaceStore(this).let { store ->
             com.hayeco.flipspaces.core.spatial.WindowCarousel.flickEnabled = store.headFlick
+            com.hayeco.flipspaces.core.spatial.WindowCarousel.laserEnabled = store.laser
             // Steady mode (the glasses' widescreen, held in place) starts on: each start of Pocket XR turns it on at the
             // next plug-in on glasses that have it. The launcher's Wide button switches it off and on for this run.
             if (!store.steadyRemembered) store.steadyRemembered = true

@@ -107,7 +107,10 @@ data class PanelInfo(val id: Int, val label: String, val status: String, val dis
 data class CarouselCard(val id: Int, val label: String, val packageName: String)
 
 /** Fork: the window on the left of the centre, the centred one and the one on its right ([SpaceSession.carousel]). */
-data class CarouselCards(val left: CarouselCard?, val centre: CarouselCard?, val right: CarouselCard?, val full: Boolean = false)
+data class CarouselCards(val left: CarouselCard?, val centre: CarouselCard?, val right: CarouselCard?, val fullId: Int? = null) {
+    /** A window is full screen on the glasses (it may be one not shown on the strip). */
+    val full: Boolean get() = fullId != null
+}
 
 data class SpaceSnapshot(
     val running: Boolean = false,
@@ -180,6 +183,9 @@ object SpaceSession {
      */
     @Volatile var carousel: CarouselCards? = null
         internal set
+
+    /** Fork: the phone is locked or its screen is off: the trackpad and Spatial Mouse do nothing and the cursor hides. */
+    @Volatile var phoneAsleep: Boolean = false
 
     /** 0.5.17: the window the trackpad holds in the Space, or null (published every frame). */
     @Volatile var heldPanelId: Int? = null
