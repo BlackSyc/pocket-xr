@@ -43,7 +43,8 @@ class GlassesGestures(onLog: ((String) -> Unit)? = null) {
         val n = if (tapsReadable) taps.feed(t, gyro, accel) else 0
         if (shook || shake.busy(t)) {
             taps.dropRun(t)
-            return if (shook) 2 else 0
+            // Fork: the head flick turns the window carousel now, so a shake no longer recentres; its jolts still are not taps.
+            return if (shook && !WindowCarousel.enabled) 2 else 0
         }
         return n
     }

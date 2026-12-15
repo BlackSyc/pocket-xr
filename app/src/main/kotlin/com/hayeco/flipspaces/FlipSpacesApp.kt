@@ -20,6 +20,8 @@ class FlipSpacesApp : Application() {
     override fun onCreate() {
         super.onCreate()
         started = this
+        // Fork: every window in one carousel, fixed in place and size, turned by a head flick.
+        com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled = true
         // Core's words in the phone's language: core names a string in strings.xml, read here at the time it is shown.
         com.hayeco.flipspaces.core.UiText.lookup = { key -> appString(key) }
         // Unreleased (built-in helper, stage 2): core's status and banner words name the backend in use.

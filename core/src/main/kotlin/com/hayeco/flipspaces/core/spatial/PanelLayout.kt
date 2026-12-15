@@ -40,14 +40,23 @@ data class SpacePanel(
      * own resizes ([sizedByUser]) put it back to 0.
      */
     val displayAreaDeg2: Float = 0f,
+    /**
+     * Fork: the direction the window faces away from, when set (the window carousel's windows all stand flat in one
+     * plane, [WindowCarousel]); null, as everywhere else, it faces the user. Not saved: the carousel sets it each frame.
+     */
+    val faceYawDeg: Float? = null,
+    val facePitchDeg: Float = 0f,
 ) {
     val centreDir: Vec3 get() = Vec3.direction(yawDeg, pitchDeg)
     val centre: Vec3 get() = centreDir * distanceM
 
+    /** Fork: the way the window looks out, toward the user: [centreDir], or the carousel's facing ([faceYawDeg]). */
+    val faceDir: Vec3 get() = faceYawDeg?.let { Vec3.direction(it, facePitchDeg) } ?: centreDir
+
     /** Faces the user; right stays horizontal, so panels never roll. */
-    val normal: Vec3 get() = -centreDir
-    val right: Vec3 get() = (centreDir cross Vec3.UP).let { if (it.length < 1e-6f) Vec3.RIGHT else it.normalized() }
-    val up: Vec3 get() = right cross centreDir
+    val normal: Vec3 get() = -faceDir
+    val right: Vec3 get() = (faceDir cross Vec3.UP).let { if (it.length < 1e-6f) Vec3.RIGHT else it.normalized() }
+    val up: Vec3 get() = right cross faceDir
 
     val widthM: Float get() = 2f * distanceM * tan(widthDeg * DEG / 2f)
     val heightM: Float get() = 2f * distanceM * tan(heightDeg * DEG / 2f)

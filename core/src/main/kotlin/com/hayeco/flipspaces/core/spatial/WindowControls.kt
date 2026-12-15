@@ -159,6 +159,8 @@ object WindowControls {
             val s0 = f0 + across(h) + across(space)
             places += Place(Control.FULL_SCREEN, s0, s0 + across(h), b0, b0 + h / bodyH, round = true)
         }
+        // Fork: with the window carousel ([WindowCarousel]) a window's only control is Close, at its top right.
+        if (WindowCarousel.enabled) places.retainAll { it.control == Control.CLOSE }
         return Layout(h, gap, space, places)
     }
 
@@ -201,7 +203,7 @@ object WindowControls {
     fun aboveShare(panel: SpacePanel): Float = layout(panel, depth = false).let { (it.gapM + it.heightM) / panel.heightM.coerceAtLeast(1e-4f) }
 
     /** 0.5.21: how far below the body's bottom Wide view reaches, as a share of the body's height (0 for Pocket XR's own windows). */
-    fun belowShare(panel: SpacePanel): Float = if (!panel.isApp) 0f else aboveShare(panel)
+    fun belowShare(panel: SpacePanel): Float = if (!panel.isApp || WindowCarousel.enabled) 0f else aboveShare(panel)
 
     /** The body's corner radius, metres. */
     fun cornerRadiusM(panel: SpacePanel): Float =

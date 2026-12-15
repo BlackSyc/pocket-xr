@@ -691,7 +691,8 @@ class SpatialPointer(var frustum: ViewFrustum, settings: PointerSettings = Point
 
     /** 1.1.15: the notice for a move or resize tried while locked. */
     private fun lockedNotice(out: MutableList<SpaceAction>, what: String) {
-        out += SpaceAction.Notice(WindowLock.NOTICE)
+        // Fork: the window carousel holds every window, so there is no lock to tell the user about.
+        if (!WindowCarousel.enabled) out += SpaceAction.Notice(WindowLock.NOTICE)
         out += SpaceAction.Note("$what: Lock screens is on, nothing moved")
     }
 

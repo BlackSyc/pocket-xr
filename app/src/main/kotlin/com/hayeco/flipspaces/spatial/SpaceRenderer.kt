@@ -1346,6 +1346,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         scrollHead(live, nowMs)
         var head = HeadView.pose(follow.relative(tracked), manualYaw)
         this.head = head
+        // Fork: the window carousel, and the head flick that turns it.
+        carouselFrame(live, nowMs)
         // 1.6.41 (Crr66: the wallpaper tipped as they turned after a recentre 31.6 deg below the horizon): the wallpaper is
         // drawn against the level room, the recentre's tilt taken back off ([HeadTracker.recentreTilt]). Windows keep it.
         wallpaperLevel = if (live == null || ultrawide || follow.mode == com.hayeco.flipspaces.core.spatial.FollowMode.SMOOTH_FOLLOW) null
@@ -1463,7 +1465,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                 Log.i(tag, "Head scroll ${if (scrollOn) "on" else "off"}; said on the glasses: $line")
             }
             // 1.1.15: Lock screens, from the trackpad's Lock button or its Menu.
-            val locked = store.windowsLocked
+            // Fork: the window carousel holds every window, so the pointer never moves or resizes one.
+            val locked = store.windowsLocked || com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled
             if (pointer.windowsLocked != locked) {
                 apply(pointer.lockWindows(locked, layout))
                 Log.i(tag, "Lock screens ${if (locked) "on" else "off"}")
@@ -3282,6 +3285,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
      * the next Ctrl+Alt+arrow still reaches it; the Space hands the window's typing on to it ([panelKey]).
      */
     private fun cycleWindow(step: Int, keys: String) {
+        if (com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) return carouselStep(step, keys)
         val open = layout.panels.filter { it.id in panels }
         val gazeYaw = gaze().first
         val id = com.hayeco.flipspaces.core.spatial.WindowCycle.pick(open, focusedPanelId?.takeIf { it in panels }, gazeYaw, step)
@@ -4627,6 +4631,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
      * or unwraps them to their own distance and curve. Logged and saved.
      */
     private fun syncWrap() {
+        // Fork: the window carousel lays the windows out flat itself.
+        if (com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) return
         val want = SpaceSession.wrap
         if (want == (layout.wrap != null)) return
         val next = if (want) com.hayeco.flipspaces.core.spatial.SpaceWrap.on(layout) else com.hayeco.flipspaces.core.spatial.SpaceWrap.off(layout, SpaceSession.curveDefault)
@@ -4699,6 +4705,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
 
     /** Head scroll moves the screens only where they are held in front: Steady mode's canvas and Smooth Follow. */
     private fun headScrollApplies(): Boolean =
+        !com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled &&
         !GlassesDisplayControl.hoverHeadLocked && (ultrawide || follow.mode == com.hayeco.flipspaces.core.spatial.FollowMode.SMOOTH_FOLLOW)
 
     private fun recentre() {
@@ -4706,7 +4713,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         HeadTracker.recentre()
         follow.recentre()
         // 0.5.40 (Mike, vc60: Recentre "pushes everything to the right"): the windows' middle in front, not the room's 0.
-        manualYaw = com.hayeco.flipspaces.core.spatial.RecentreContent.yaw(layout.panels, focusedPanelId)
+        // Fork: the window carousel is laid out round the view's front, so the view is not turned to the windows.
+        if (!com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) manualYaw = com.hayeco.flipspaces.core.spatial.RecentreContent.yaw(layout.panels, focusedPanelId)
         Log.i(PANEL_TAG, "recentre: the head's heading is straight ahead, the view turned %.1f deg to the windows' middle".format(java.util.Locale.ROOT, manualYaw))
         pointer.centre()
         // With Glasses warp on, the glasses recenter too (nothing with it off).
@@ -4855,7 +4863,11 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         val alreadyOpen = if (ownWindow) layout.panels.firstOrNull { it.activityName == app.activityName } else layout.showing(app.packageName)
         if (!store.newInstance || ownWindow) alreadyOpen?.let { open ->
             val (yaw, pitch) = at ?: gaze()
-            val next = if (inFrontOfGaze) layout.bringTo(open.id, yaw, pitch) else layout.raise(open.id)
+            val next = if (com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) {
+                // Fork: brought back to the carousel's centre.
+                carousel.centre(open.id)
+                layout.raise(open.id)
+            } else if (inFrontOfGaze) layout.bringTo(open.id, yaw, pitch) else layout.raise(open.id)
             setLayout(next, commit = true)
             focus(open.id)
             // PC screens: its name on it, so the tile's window is the one that says so.
@@ -4879,9 +4891,12 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
             problem = context.getString(R.string.space_problem_panel_limit, com.hayeco.flipspaces.core.spatial.PanelLimits.maxPanels)
             return
         }
-        setLayout(added.first, commit = true)
+        // Fork: a new window takes the carousel's centre at its fixed size, so its display opens at that size.
+        val placedLayout = if (com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) carouselPlace(added.first) else added.first
+        val placedPanel = placedLayout.panel(added.second.id) ?: added.second
+        setLayout(placedLayout, commit = true)
         windowOpenMs.remove(-1)?.let { windowOpenMs[added.second.id] = it }
-        panels[added.second.id] = PanelGl(added.second, frames ?: return, wideView.isOn(app.packageName), appDensity.smallestDp(app.packageName), appTextSize.percent(app.packageName), readable)
+        panels[added.second.id] = PanelGl(placedPanel, frames ?: return, wideView.isOn(app.packageName), appDensity.smallestDp(app.packageName), appTextSize.percent(app.packageName), readable)
         store.recents = launcher.noteOpened(app)
         // An app opened: the search is done with, wherever the app was opened from.
         launcher.clearSearch()
@@ -5346,6 +5361,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                 )
             }
             fun button(c: WindowControls.Control, tex: IconTexture, icon: IconTexture.Icon, light: Int = Look.ACCENT, enabled: Boolean = true) {
+                // Fork: the window carousel leaves only Close ([WindowControls.layout]).
+                if (l.places.none { it.control == c }) return
                 val tween = p.controlLook(c)
                 val hot = if (firstEye) tween.at(enabled && hover?.zone == c.zone, frameClockMs) else tween.value
                 val r = lift(PanelCurve.control(panel, c, l), Look.DEPTH_CONTROLS + Look.DEPTH_HOVER * hot)
@@ -5376,6 +5393,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
             }
             // The Move pill: glass with its rim, turning accent while pointed at or held; its grip brighter on the focused window.
             // 0.5.75: not for the grab band round the window, which lights the window's frame instead.
+            if (l.places.any { it.control == WindowControls.Control.MOVE }) {
             val moveActive = (hover?.zone == PanelZone.TITLE_BAR && !hover.frame) || grabZone == PanelZone.TITLE_BAR
             val moveTween = p.controlLook(WindowControls.Control.MOVE)
             val moveHot = if (firstEye) moveTween.at(moveActive, frameClockMs) else moveTween.value
@@ -5394,6 +5412,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                 look(grip, a),
                 Rounding(gripV * panel.heightM, 2f * gripU * arcW, 2f * gripV * panel.heightM),
             )
+            }
             drawTip(p, panel, l, viewProj, a, hover?.takeIf { !it.frame }?.zone, firstEye, arcW)
         }
         // 0.5.75 (Mike: the glow "does not make it obvious enough that its grabbable"): on the grab band the window gets a
@@ -5425,7 +5444,10 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         // 1.6.64 (Mike picked the "corner arc"): an arc of light round the window's own rounded corner, dim at rest, brighter
         // with tails as the pointer comes near, the accent with a glow on it, the held blue while dragging, eased between.
         // 1.1.15: Lock screens: no handle, and a small lock in its place says why the window will not move.
-        if (pointer.windowsLocked) {
+        // Fork: with the window carousel, neither: windows never move or resize, so there is nothing to show.
+        if (com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) {
+            // nothing
+        } else if (pointer.windowsLocked) {
             if (hover != null) {
                 val l = WindowControls.layout(panel)
                 val size = l.heightM * 0.8f
@@ -5944,6 +5966,79 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
 
     private var launcherFitLogged: String? = null
 
+    // ---- Fork: the window carousel ([com.hayeco.flipspaces.core.spatial.WindowCarousel]) ----
+
+    private val carousel = com.hayeco.flipspaces.core.spatial.WindowCarousel()
+    private val headFlick = com.hayeco.flipspaces.core.spatial.HeadFlick()
+    private var carouselLastMs = 0L
+
+    /** A slide was drawn but not saved yet; saved once the carousel stands still. */
+    private var carouselUnsaved = false
+
+    /** Windows were open on the last frame: when the last one closes, the launcher opens. */
+    private var carouselHadWindows = false
+
+    /**
+     * Where the carousel's centre window goes: the middle of the wide canvas in Ultrawide (fixed there), else straight
+     * ahead of the view's front (where Recentre puts the head), level.
+     */
+    private fun carouselAnchor(): Pair<Float, Float> = if (ultrawide) gaze() else manualYaw to 0f
+
+    /** [l] with its windows taken into the carousel and placed (a new one centred). */
+    private fun carouselPlace(l: com.hayeco.flipspaces.core.spatial.SpaceLayout): com.hayeco.flipspaces.core.spatial.SpaceLayout {
+        val (yaw, pitch) = carouselAnchor()
+        carousel.sync(l.panels, yaw)
+        return carousel.arrange(l, yaw, pitch, frustum.verticalFovDeg)
+    }
+
+    /** Turns the carousel one window [dir] (-1 left, +1 right) and focuses the window that comes to the centre. */
+    private fun carouselStep(dir: Int, why: String) {
+        carousel.sync(layout.panels, carouselAnchor().first)
+        val id = carousel.step(dir)
+        if (id == null) {
+            Log.i(PANEL_TAG, "$why: no window to turn to")
+            return
+        }
+        if (id in panels) focus(id, takeKeys = false)
+        Log.i(PANEL_TAG, "$why: carousel turned ${if (dir < 0) "left" else "right"}, panel $id centred")
+    }
+
+    /**
+     * Once a frame, after the head's pose: a head flick turns the carousel, and every window is laid out in it again,
+     * so nothing else can move or resize one. While a slide runs the layout is drawn but not saved; it is saved once
+     * the windows stand still. Immersive moves the windows itself, so the carousel waits while it runs.
+     */
+    private fun carouselFrame(live: com.hayeco.flipspaces.core.spatial.Quat?, nowMs: Long) {
+        if (!com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) return
+        val dt = if (carouselLastMs == 0L) 0f else (nowMs - carouselLastMs).toFloat().coerceIn(0f, 100f)
+        carouselLastMs = nowMs
+        if (live != null) {
+            val flick = headFlick.feed(nowMs, Angles.of(live.forward).yawDeg)
+            val free = !launcher.isOpen && !controls.isOpen && !xr.isOpen && pointer.heldPanelId == null && !immersive.active
+            if (flick != 0 && free) carouselStep(flick, "head flick ${if (flick < 0) "left" else "right"}")
+        } else {
+            headFlick.reset()
+        }
+        // The last window closed (with its cross, or its app gone): the launcher opens at once, to pick the next.
+        val hasWindows = layout.panels.isNotEmpty()
+        if (carouselHadWindows && !hasWindows && !xr.isOpen) setLauncherOpen(true, "the last window closed")
+        carouselHadWindows = hasWindows
+        if (immersive.active) return
+        // A Space saved wrapped round the head: unwrapped first, or setLayout would keep the wrap ([com.hayeco.flipspaces.core.spatial.SpaceWrap.keep]).
+        if (layout.wrap != null) layout = layout.copy(wrap = null)
+        val (yaw, pitch) = carouselAnchor()
+        carousel.sync(layout.panels, yaw)
+        val moving = carousel.advance(dt)
+        val next = carousel.arrange(layout, yaw, pitch, frustum.verticalFovDeg)
+        if (next != layout) {
+            setLayout(next, commit = !moving)
+            carouselUnsaved = moving
+        } else if (!moving && carouselUnsaved) {
+            setLayout(layout, commit = true)
+            carouselUnsaved = false
+        }
+    }
+
     /** The windows Steady mode last arranged, -1 before; a window opened or closed there arranges them again. */
     private var steadyCount = -1
 
@@ -5962,6 +6057,11 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
      * back. The saved layout outlives the Space, which restarts with each change of display, and an unplug in Steady mode.
      */
     private fun steadyWindows() {
+        // Fork: the window carousel places the windows on the wide canvas, not Steady mode's grid.
+        if (com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) {
+            if (store.steadyLayout != null) store.steadyLayout = null
+            return
+        }
         val saved = store.steadyLayout
         if (ultrawide) {
             if (canvasPose == null) return
