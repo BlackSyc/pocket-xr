@@ -347,6 +347,18 @@ object GlassesDisplayControl {
 
     /** The glasses on this link are ones whose menu settings Pocket XR reads. */
     @Volatile private var auraLink = false
+
+    /**
+     * Fork: the glasses' own Anchor or Follow is the user's choice (XREAL One series outside widescreen), so Pocket XR does
+     * not put them back to Follow ([GlassesDisplayCommands.keepFollow]). Set by the Space.
+     */
+    @Volatile var glassesChooseMode = false
+
+    /**
+     * Fork: the glasses' own button switches widescreen and Pocket XR respects it (XREAL One series): a drop out of
+     * Ultrawide it did not ask for ends Steady mode instead of being put back. Set by the Space.
+     */
+    @Volatile var glassesOwnUltrawide = false
     private const val SETTINGS_FRESH_MS = 2_000L
     private const val SPACE_WAIT_MS = 3_000L
 
@@ -718,7 +730,8 @@ object GlassesDisplayControl {
                             if (auraLink && now - linkOpenedMs > SETTINGS_FRESH_MS) commands.readSettings()
                         }
                         // 1.4.2: no follow while Steady mode is held: a follow takes the Aura out of Ultrawide.
-                        if (spaceUp && auraLink && !hoverTestWanted && steadyWant == null && !steadyHeld) commands.keepFollow(now)
+                        // Fork: not on glasses whose own Anchor or Follow the user chooses ([glassesChooseMode]).
+                        if (spaceUp && auraLink && !hoverTestWanted && steadyWant == null && !steadyHeld && !glassesChooseMode) commands.keepFollow(now)
                         // Spatial Anchor hurts head tracking, so it goes off once per link. Only the Aura reads it.
                         // 1.4.0: not while Steady mode holds in 6DoF: there the glasses' Spatial Anchor is what holds the
                         // canvas, and a re-plug (Ultrawide, the screen size) opens a new link. So it waits for the Ultrawide
@@ -757,7 +770,15 @@ object GlassesDisplayControl {
                         // 1.3.3: Ultrawide went off without Pocket XR asking (the glasses' button pressed twice): back in once, and
                         // out properly if it happens again soon ([com.hayeco.flipspaces.core.spatial.SteadyMode.dropped]).
                         val uw = commands.ultrawide
-                        if (steadyWant == null && steadyHeld && lastUltrawide == 1 && uw == 0) {
+                        if (steadyWant == null && steadyHeld && lastUltrawide == 1 && uw == 0 && glassesOwnUltrawide) {
+                            // Fork: on glasses whose own button switches widescreen (the XREAL One series), leaving it there is
+                            // the user's choice: Steady mode ends at once, for this run, and nothing puts it back.
+                            steadyHeld = false
+                            stereoWant = null
+                            stereoAsked = false
+                            app?.let { SpaceStore(it).steadyRemembered = false }
+                            Log.i(TAG, "Steady mode: the glasses left Ultrawide by themselves (their own button); left off, as the user chose")
+                        } else if (steadyWant == null && steadyHeld && lastUltrawide == 1 && uw == 0) {
                             val what = com.hayeco.flipspaces.core.spatial.SteadyMode.dropped(now, lastDropMs, linkOpenedMs)
                             // 1.4.2: a re-plug is not the user's button, so it does not count toward leaving.
                             if (what != com.hayeco.flipspaces.core.spatial.SteadyMode.Dropped.REPLUG) lastDropMs = now

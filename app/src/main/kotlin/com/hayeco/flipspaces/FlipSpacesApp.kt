@@ -24,9 +24,12 @@ class FlipSpacesApp : Application() {
         com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled = true
         com.hayeco.flipspaces.spatial.SpaceStore(this).let { store ->
             com.hayeco.flipspaces.core.spatial.WindowCarousel.flickEnabled = store.headFlick
-            // Steady mode (the glasses' Ultrawide, held in place) is always on: turned on at every plug-in on glasses
-            // that have it, as when the user had left it on. Its launcher and trackpad buttons are gone.
+            // Steady mode (the glasses' widescreen, held in place) starts on: each start of Pocket XR turns it on at the
+            // next plug-in on glasses that have it. The launcher's Wide button switches it off and on for this run.
             if (!store.steadyRemembered) store.steadyRemembered = true
+            // Outside widescreen the Space shows 2D at the glasses' full 120 Hz: 3D side by side (Pocket XR's own default)
+            // runs them at 60 Hz, which smeared every head turn, and the fork has no 3D button.
+            if (store.view != com.hayeco.flipspaces.core.spatial.GlassesView.FLAT_2D) store.view = com.hayeco.flipspaces.core.spatial.GlassesView.FLAT_2D
         }
         // Core's words in the phone's language: core names a string in strings.xml, read here at the time it is shown.
         com.hayeco.flipspaces.core.UiText.lookup = { key -> appString(key) }

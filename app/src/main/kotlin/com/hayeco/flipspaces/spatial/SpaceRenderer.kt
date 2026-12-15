@@ -1027,6 +1027,13 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
      * from [canvasPose], the head's pose when it began, with every window at its saved place. Recentre brings it round.
      */
     private var ultrawide = false
+
+    /**
+     * Fork: XREAL One series glasses outside widescreen ([com.hayeco.flipspaces.core.spatial.WindowCarousel.glassesHold]):
+     * they anchor or follow by themselves, as chosen in their own menu, so the Space is drawn fixed in front of them, as
+     * in widescreen, never turned by Pocket XR's head tracking as well (which moved the windows twice). Set each settings beat.
+     */
+    @Volatile private var glassesHold = false
     private var canvasPose: Quat? = null
     @Volatile private var canvasRecentre = false
 
@@ -1331,7 +1338,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         // 0.5.17: the tracking mode (Smooth Follow keeps the Space in front, [com.hayeco.flipspaces.core.spatial.FollowView]).
         // 1.1.0: while the hover duty test has the glasses hold the picture in the room, the Space draws head locked, so
         // it is not moved twice (their anchor and the Space's own head tracking).
-        val hoverLocked = GlassesDisplayControl.hoverHeadLocked
+        // Fork: and on glasses that anchor or follow by themselves outside widescreen too ([glassesHold]).
+        val hoverLocked = GlassesDisplayControl.hoverHeadLocked || glassesHold
         val live = if (hoverLocked) null else HeadTracker.renderPose(presentNs)
         if (ultrawide && live != null && (canvasPose == null || canvasRecentre)) {
             if (canvasRecentre) GlassesDisplayControl.recenter()
@@ -1346,8 +1354,9 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         scrollHead(live, nowMs)
         var head = HeadView.pose(follow.relative(tracked), manualYaw)
         this.head = head
-        // Fork: the window carousel, and the head flick that turns it.
-        carouselFrame(live, nowMs)
+        // Fork: the window carousel, and the head flick that turns it (read from the head's pose even where the glasses
+        // hold the picture and the Space is drawn fixed).
+        carouselFrame(live ?: if (glassesHold) HeadTracker.renderPose(presentNs, record = false) else null, nowMs)
         // 1.6.41 (Crr66: the wallpaper tipped as they turned after a recentre 31.6 deg below the horizon): the wallpaper is
         // drawn against the level room, the recentre's tilt taken back off ([HeadTracker.recentreTilt]). Windows keep it.
         wallpaperLevel = if (live == null || ultrawide || follow.mode == com.hayeco.flipspaces.core.spatial.FollowMode.SMOOTH_FOLLOW) null
@@ -1440,9 +1449,22 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                 applyViewport(viewport, force = true)
             }
             steadyWindows()
-            // Fork: only the Control panel and the head flick switch; Steady mode is always on (FlipSpacesApp).
+            // Fork: glasses that anchor or follow by themselves hold the picture outside widescreen too.
+            val ownGlasses = com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled && com.hayeco.flipspaces.core.spatial.WindowCarousel.glassesHold(store.model)
+            GlassesDisplayControl.glassesOwnUltrawide = ownGlasses
+            val holdNow = ownGlasses && !ultrawide
+            if (holdNow != glassesHold) {
+                glassesHold = holdNow
+                GlassesDisplayControl.glassesChooseMode = holdNow
+                Log.i(tag, if (holdNow) "the ${store.model.label} hold the picture themselves (their own Anchor or Follow): the Space is drawn fixed in front of them"
+                else "the Space follows Pocket XR's own head tracking again")
+            }
+            // Fork: only the widescreen switch (Steady mode, on at every start: FlipSpacesApp), the Control panel and the head
+            // flick switch.
             val trayButtons = com.hayeco.flipspaces.core.spatial.LauncherButton.values().filter {
-                if (com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) return@filter it == com.hayeco.flipspaces.core.spatial.LauncherButton.CONTROLS || it == com.hayeco.flipspaces.core.spatial.LauncherButton.HEAD_FLICK
+                if (com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) return@filter it == com.hayeco.flipspaces.core.spatial.LauncherButton.CONTROLS ||
+                    it == com.hayeco.flipspaces.core.spatial.LauncherButton.HEAD_FLICK ||
+                    (it == com.hayeco.flipspaces.core.spatial.LauncherButton.STEADY && com.hayeco.flipspaces.core.spatial.SteadyMode.offeredOn(store.model))
                 when (it) {
                     com.hayeco.flipspaces.core.spatial.LauncherButton.STEADY -> com.hayeco.flipspaces.core.spatial.SteadyMode.offeredOn(store.model)
                     com.hayeco.flipspaces.core.spatial.LauncherButton.PC_VR -> com.hayeco.flipspaces.pcvr.AlvrBridge.available
@@ -1634,7 +1656,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         val poseNs = System.nanoTime()
         // 0.5.57: the frame's stamp, the refresh its pose is for and when the pose was taken, for what the fences say it showed.
         clockPlan?.let { frameClock.record(it.stampNs, it.poseNs, poseNs) }
-        val trackedNow = if (ultrawide) canvasPose else HeadTracker.renderPose(presentNs)
+        val trackedNow = if (ultrawide) canvasPose else if (glassesHold) null else HeadTracker.renderPose(presentNs)
         head = HeadView.pose(follow.relative(trackedNow), manualYaw)
         this.head = head
         setHeadPos(headPositionAt(presentNs, hoverLocked))
@@ -4733,6 +4755,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         GlassesWarp.recentrePressed()
         // In Ultrawide the canvas comes round on the next frame, in the tracker's new frame.
         if (ultrawide) canvasRecentre = true
+        // Fork: glasses that anchor by themselves recentre their own picture.
+        if (glassesHold) GlassesDisplayControl.recenter()
         launcherRecentreFrom = HeadTracker.recentresApplied.get()
         launcherRecentreSeen = -1L
         launcherRecentreAtMs = android.os.SystemClock.uptimeMillis()

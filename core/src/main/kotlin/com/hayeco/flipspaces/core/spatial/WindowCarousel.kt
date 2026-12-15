@@ -226,6 +226,14 @@ class WindowCarousel {
          */
         @Volatile var enabled: Boolean = false
 
+        /**
+         * Glasses that hold the picture in the room themselves (the XREAL One series: anchored in widescreen, and Anchor or
+         * Follow from their own menu otherwise). On them the Space is drawn fixed in front of the glasses in every view, as
+         * in widescreen, so their own Anchor or Follow is what the user sees; Pocket XR's head tracking only reads flicks.
+         */
+        fun glassesHold(model: GlassesModel?): Boolean =
+            model == GlassesModel.ONE || model == GlassesModel.ONE_PRO || model == GlassesModel.ONE_PRO_PLUS || model == GlassesModel.ONE_S
+
         /** Head flicks turn the carousel; the launcher's Flick button switches it, saved (SpaceStore.headFlick). */
         @Volatile var flickEnabled: Boolean = true
 

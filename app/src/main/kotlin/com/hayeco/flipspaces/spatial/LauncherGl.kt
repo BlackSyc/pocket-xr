@@ -617,7 +617,8 @@ internal class LauncherGl(private val context: Context) {
             val g = Glyph(c, sz / 2f, sz / 2f, (LauncherGrid.BUTTON - 64f) * px)
             when (b) {
                 LauncherButton.RECENTRE -> g.crosshair()
-                LauncherButton.STEADY -> g.twoWords("Steady", still, regular)
+                // Fork: named for what it does here, the glasses' widescreen.
+                LauncherButton.STEADY -> g.twoWords(context.getString(R.string.space_launcher_wide), still, regular)
                 // 0.5.45: "Depth" over its state, On or Off (was "3D" or "2D", what a press switched to).
                 LauncherButton.VIEW -> g.twoWords(context.getString(R.string.space_launcher_depth), viewLabel, regular)
                 LauncherButton.NOTIFICATIONS -> g.bell()
