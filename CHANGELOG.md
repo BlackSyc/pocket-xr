@@ -2,6 +2,16 @@
 
 Each release lists what changed for people using Pocket XR. Versions follow [semantic versioning](https://semver.org/).
 
+## 1.6.93: Hand tracking keeps to Google Play's rules
+
+- **Hand tracking runs in Pocket XR's glasses service.** Google Play turned down 1.6.92 because hand tracking used a
+  camera service. Pocket XR reads the glasses' camera straight over USB, so it now runs as a connected-device service,
+  like the rest of Pocket XR's glasses work. Hands start, stop and look the same as before.
+- Also in this version, from 1.6.92 (which did not reach Google Play): the trackpad keeps clear of the phone's Back,
+  Home and Recents buttons with three-button navigation.
+
+This was tried with builds and checks, not yet with a glasses camera.
+
 ## 1.6.92: Trackpad clear of the phone's navigation buttons
 
 - **The trackpad's bottom row is no longer under the phone's buttons.** With three-button navigation, the phone's Back,
