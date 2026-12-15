@@ -254,6 +254,7 @@ class TrackpadActivity : Activity(), PadHost {
             addAction(Intent.ACTION_USER_PRESENT)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) registerReceiver(screenOff, filter, Context.RECEIVER_NOT_EXPORTED) else registerReceiver(screenOff, filter)
+        startDarkWatch()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val cb = OnBackInvokedCallback {
                 if (!screen.closeTop()) {
@@ -491,11 +492,13 @@ class TrackpadActivity : Activity(), PadHost {
     /** 1.2.3 (issue 55): a keyboard the text field asked for before this window had focus opens now. */
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        Log.i(TAG, "dark watch: window focus $hasFocus (${darkState()})")
         if (hasFocus && ::screen.isInitialized) screen.windowFocused()
     }
 
     override fun onResume() {
         super.onResume()
+        Log.i(TAG, "dark watch: resumed (${darkState()})")
         resumed = true
         com.hayeco.flipspaces.pointer.PointerSetupNeed.trackpadInFront = true
         // 0.5.67: the cover and the open phone share one pad choice; a change made on the other screen is taken up here.
@@ -542,7 +545,8 @@ class TrackpadActivity : Activity(), PadHost {
         // The screen-lock overlay: back from the screen going off (a pocket), the pad is locked.
         if (screenWentOff) {
             screenWentOff = false
-            if (SpaceSession.active) screen.showLock(true)
+            // Fork: not over Pocket mode the side button already turned on (that would leave the screen at zero brightness).
+            if (SpaceSession.active && !screen.pocket) screen.showLock(true)
         }
         submit(PadSignal.Mode(padMode))
         updateSensor()
@@ -600,6 +604,7 @@ class TrackpadActivity : Activity(), PadHost {
     }
 
     override fun onPause() {
+        Log.i(TAG, "dark watch: paused (${darkState()})")
         resumed = false
         com.hayeco.flipspaces.pointer.PointerSetupNeed.trackpadInFront = false
         // 1.2.3 (issue 59): the Game controller lets go too (touches lifted, the gamepad centred), via releaseGameKeys.
@@ -630,6 +635,7 @@ class TrackpadActivity : Activity(), PadHost {
         keySink.hide()
         CoverTrackpad.destroyed(this)
         runCatching { unregisterReceiver(screenOff) }
+        stopDarkWatch()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             (backCallback as? OnBackInvokedCallback)?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
         }
@@ -639,9 +645,117 @@ class TrackpadActivity : Activity(), PadHost {
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == Intent.ACTION_SCREEN_OFF) screenWentOff = true
+            Log.i(TAG, "dark watch: broadcast ${intent?.action} (${darkState()})")
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> phoneDarkened("the screen-off broadcast")
+                Intent.ACTION_SCREEN_ON -> phoneLit("the screen-on broadcast")
+            }
             // Fork: the screen off or the phone locked: the trackpad and Spatial Mouse stop, the cursor hides.
             checkAsleep(intent?.action ?: "a screen change")
         }
+    }
+
+    // ---- Fork: the side button darkens the phone (the Beam Pro may only blank its screen and keep taking touches) ----
+
+    /** Pocket mode came on by itself from the side button, so the screen coming back takes it off again. */
+    private var autoPocket = false
+    private var lastDisplayState = -1
+    private var darkWatchOn = false
+
+    /** One line of what Android says about the screen now, for the log. */
+    private fun darkState(): String {
+        val power = getSystemService(android.os.PowerManager::class.java)
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        val bright = runCatching { android.provider.Settings.System.getInt(contentResolver, android.provider.Settings.System.SCREEN_BRIGHTNESS) }.getOrNull()
+        return "interactive ${power?.isInteractive}, locked ${keyguard?.isKeyguardLocked}, display state ${display?.state}, brightness $bright, pocket ${if (::screen.isInitialized) screen.pocket else null}"
+    }
+
+    private val darkDisplays = object : DisplayManager.DisplayListener {
+        override fun onDisplayChanged(displayId: Int) {
+            val d = display ?: return
+            if (d.displayId != displayId) return
+            val state = d.state
+            if (state == lastDisplayState) return
+            lastDisplayState = state
+            Log.i(TAG, "dark watch: phone display state $state (${darkState()})")
+            if (state == android.view.Display.STATE_ON) phoneLit("the display back on")
+            else if (state != android.view.Display.STATE_UNKNOWN) phoneDarkened("the display state $state")
+        }
+
+        override fun onDisplayAdded(displayId: Int) = Unit
+
+        override fun onDisplayRemoved(displayId: Int) = Unit
+    }
+
+    /**
+     * The Beam Pro's side button does not turn its screen off: it sets the phone's brightness to 0 (and back to what it
+     * was on the next press), while Android keeps saying the screen is on and takes touches. So brightness 0 is "dark".
+     */
+    private val darkSettings = object : android.database.ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean, uri: android.net.Uri?) {
+            val bright = runCatching {
+                android.provider.Settings.System.getInt(contentResolver, android.provider.Settings.System.SCREEN_BRIGHTNESS)
+            }.getOrNull() ?: return
+            Log.i(TAG, "dark watch: phone brightness $bright (${darkState()})")
+            if (bright <= 0) phoneDarkened("the side button (brightness 0)") else phoneLit("the side button (brightness $bright)")
+        }
+    }
+
+    private fun startDarkWatch() {
+        if (darkWatchOn) return
+        darkWatchOn = true
+        lastDisplayState = display?.state ?: -1
+        getSystemService(DisplayManager::class.java)?.registerDisplayListener(darkDisplays, main)
+        runCatching {
+            contentResolver.registerContentObserver(
+                android.provider.Settings.System.getUriFor(android.provider.Settings.System.SCREEN_BRIGHTNESS), false, darkSettings
+            )
+        }
+        darkWatchKey = { code, action -> main.post { darkKey(code, action) } }
+        Log.i(TAG, "dark watch: on (${darkState()})")
+    }
+
+    private fun stopDarkWatch() {
+        if (!darkWatchOn) return
+        darkWatchOn = false
+        darkWatchKey = null
+        getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(darkDisplays)
+        runCatching { contentResolver.unregisterContentObserver(darkSettings) }
+    }
+
+    /** A key that reached the app; the side button usually does not, but some phones pass it on. */
+    private fun darkKey(code: Int, action: Int) {
+        Log.i(TAG, "dark watch: key ${KeyEvent.keyCodeToString(code)} action $action (${darkState()})")
+        if (action != KeyEvent.ACTION_UP) return
+        when (code) {
+            KeyEvent.KEYCODE_POWER, KeyEvent.KEYCODE_SLEEP, KeyEvent.KEYCODE_SOFT_SLEEP ->
+                if (::screen.isInitialized && screen.pocket) phoneLit("the side button") else phoneDarkened("the side button")
+            KeyEvent.KEYCODE_WAKEUP -> phoneLit("the wake key")
+        }
+    }
+
+    /** The phone's screen went dark: Pocket mode comes on by itself, so the black screen takes no touches. */
+    private fun phoneDarkened(why: String) {
+        if (!::screen.isInitialized || screen.pocket || !SpaceSession.active) return
+        if (touching) send(pad.cancel())
+        touching = false
+        screen.releaseGameKeys()
+        // Only the black overlay that takes the touches: no brightness override of our own. The Beam Pro already set the
+        // brightness to 0, and a window override of 0 kept the screen dark after its next press put the brightness back.
+        screen.showLock(true, pocket = true)
+        autoPocket = true
+        Log.i(TAG, "dark watch: Pocket mode on by itself ($why)")
+    }
+
+    /** The screen is back: Pocket mode that came on by itself goes off again. */
+    private fun phoneLit(why: String) {
+        if (!autoPocket || !::screen.isInitialized) return
+        autoPocket = false
+        if (screen.pocket) {
+            screen.showLock(false)
+            pocketBrightness(false)
+        }
+        Log.i(TAG, "dark watch: Pocket mode off by itself ($why)")
     }
 
     /** Fork: the phone is asleep for the trackpad: its screen is off or dozing, or it is locked. */
@@ -710,9 +824,23 @@ class TrackpadActivity : Activity(), PadHost {
     private var pointerCardCheckedMs = 0L
 
     // While PC VR is on the glasses its card takes every touch, so nothing moves the Space's pointer underneath.
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean =
-        if (com.hayeco.flipspaces.pcvr.PcVrSession.isOpen) super.dispatchTouchEvent(ev)
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // Fork: the phone locked or its screen dark (the Beam Pro blanks its screen and still takes touches): every touch
+        // on this screen is swallowed, the pad's and every button's, the strip's and the bar's alike. Checked at the
+        // touch itself, so the first one after the screen goes dark is caught too.
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) checkAsleep("a touch")
+        if (asleep || phoneAsleepNow()) {
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN) Log.i(TAG, "a touch while the phone is locked or its screen is dark: ignored")
+            return true
+        }
+        return if (com.hayeco.flipspaces.pcvr.PcVrSession.isOpen) super.dispatchTouchEvent(ev)
         else padTakesMouse(ev) || super.dispatchTouchEvent(ev)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        darkWatchKey?.invoke(event.keyCode, event.action)
+        return super.dispatchKeyEvent(event)
+    }
 
     /** A mouse's moves and wheel on the phone, likewise. */
     override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean = padTakesMouse(ev) || super.dispatchGenericMotionEvent(ev)
@@ -2450,6 +2578,7 @@ class TrackpadActivity : Activity(), PadHost {
     private fun unlocked() {
         buzz(PadHaptic.UNLOCK)
         val wasPocket = screen.pocket
+        autoPocket = false
         screen.showLock(false)
         if (wasPocket) pocketBrightness(false)
         Log.i(TAG, if (wasPocket) "Pocket mode left by the hold" else "screen lock opened by the hold")
@@ -2591,6 +2720,9 @@ class TrackpadActivity : Activity(), PadHost {
  * with it on (Android 16, targetSdk 36) the system calls the window's [OnBackInvokedCallback]
  * instead. Both lead to [onBack].
  */
+/** Fork: the trackpad's dark watch hears every key that reaches the phone's windows (see TrackpadActivity.darkKey). */
+private var darkWatchKey: ((Int, Int) -> Unit)? = null
+
 private class KeySink(private val activity: Activity, private val takesMouse: () -> Boolean, private val onBack: () -> Unit) {
     private val keys = PhoneBack()
     private var view: View? = null
@@ -2600,7 +2732,7 @@ private class KeySink(private val activity: Activity, private val takesMouse: ()
         if (view != null) return
         val v = object : View(activity) {
             override fun dispatchKeyEvent(event: KeyEvent): Boolean =
-                when (keys.key(event.keyCode, event.action, event.repeatCount, event.downTime, event.isCanceled)) {
+                darkWatchKey?.invoke(event.keyCode, event.action).let { false } || when (keys.key(event.keyCode, event.action, event.repeatCount, event.downTime, event.isCanceled)) {
                     PhoneKeyRoute.SPACE_BACK -> {
                         Log.i(TAG, "phone Back (key) sent to the Space")
                         onBack()
