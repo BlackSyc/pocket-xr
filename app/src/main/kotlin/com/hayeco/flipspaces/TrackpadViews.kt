@@ -1802,7 +1802,8 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
         pad.thin = if (cover) com.hayeco.flipspaces.core.pointer.ScrollStrip.coverSide(s.coverControls) else com.hayeco.flipspaces.core.pointer.ScrollStrip.mainSide(s.stripSide)
         refreshModeButton(s.mode)
         bar.visibility = if (landscape) View.GONE else View.VISIBLE
-        laserTip.visibility = if (!cover && s.mode == PadMode.SPATIAL_MOUSE) View.VISIBLE else View.GONE
+        // Fork: no tip under the pad (one finger scroll, recentre), so the pad takes its room.
+        laserTip.visibility = if (!cover && s.mode == PadMode.SPATIAL_MOUSE && !com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled) View.VISIBLE else View.GONE
         // 1.1.10 (issue 35): the Spatial Mouse page's hint names the one finger scroll while it is on.
         laserTip.text = if (s.oneFingerScroll) "${com.hayeco.flipspaces.core.pointer.IntroPages.ONE_FINGER_SCROLL_LINE}. ${context.laserTipText()}" else context.laserTipText()
         // 0.5.17 cover screen: its own buttons take the place of the selector, the drawer button and the corner buttons.

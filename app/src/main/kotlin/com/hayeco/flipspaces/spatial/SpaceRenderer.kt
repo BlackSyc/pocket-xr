@@ -6090,7 +6090,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
     /**
      * Fork: Spatial Mouse's laser: a thin beam from where the phone is held (below and a little right of the eyes, in
      * front of the chest) to the cursor [to], its colour running from the accent blue at the phone through violet to
-     * pink at the dot, faded in from the phone and stopping just short of the dot. A soft wide glow under a thin core;
+     * pink at the dot, faded in from the phone and stopping just short of the dot. One thin line, no glow;
      * its width is fixed in metres, so it narrows into the distance. Drawn in [LASER_STEPS] pieces, each its own colour.
      */
     private fun drawLaser(viewProj: Mat4, head: Quat, to: Vec3, alpha: Float) {
@@ -6101,9 +6101,9 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         val dir = span * (1f / len)
         // Stop a dot's width short of the cursor, so the beam meets its glow rather than crossing the dot.
         val end = from + dir * (len - to.length * 0.014f * CURSOR_DOT)
-        for (layer in 0..1) {
-            val width = if (layer == 0) LASER_GLOW_M else LASER_CORE_M
-            val strength = if (layer == 0) 0.18f else 0.85f
+        run {
+            val width = LASER_CORE_M
+            val strength = 0.85f
             for (i in 0 until LASER_STEPS) {
                 val t0 = i / LASER_STEPS.toFloat()
                 val t1 = (i + 1) / LASER_STEPS.toFloat()
@@ -6836,7 +6836,6 @@ private const val CURSOR_FADE_MS = 400L
 /** Fork: Spatial Mouse's laser: where the phone is held, in the head's frame (metres: right, up, forward is -z). */
 private val LASER_FROM = Vec3(0.12f, -0.32f, -0.28f)
 private const val LASER_CORE_M = 0.0022f
-private const val LASER_GLOW_M = 0.009f
 private const val LASER_STEPS = 24
 private const val LASER_START = 0xFF5A93FF.toInt()
 private const val LASER_MID = 0xFFA67CFF.toInt()
