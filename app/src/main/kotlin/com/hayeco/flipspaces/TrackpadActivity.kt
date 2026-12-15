@@ -566,11 +566,23 @@ class TrackpadActivity : Activity(), PadHost {
         // offers to start it at one tap (HelperFix.start, via the banner's fix). Not set up: no note, as with Shizuku.
         if (com.hayeco.flipspaces.platform.ShellAccess.builtIn(this)) {
             if (status != com.hayeco.flipspaces.core.ShizukuStatus.NOT_RUNNING) return
-            Log.i(TAG, "Pocket XR's helper is paired but not running: the trackpad offers to start it")
-            screen.showAction(getString(R.string.pad_shizuku_start_helper), getString(R.string.pad_shizuku_start_action_helper)) {
-                Log.i(TAG, "Pocket XR's helper started from the trackpad's note")
-                SpaceRouting.fix(this, com.hayeco.flipspaces.core.spatial.FlatFix.OPEN_SHIZUKU)
-            }
+            // Fork: started at once, no tap; only if it does not come up (Wi-Fi or Wireless debugging off) the note
+            // offers the guided start, which opens Wireless debugging when that is what is missing.
+            Log.i(TAG, "Pocket XR's helper is paired but not running: starting it")
+            val app = applicationContext
+            com.hayeco.flipspaces.platform.helper.BuiltInShell.start(app)
+            main.postDelayed({
+                if (com.hayeco.flipspaces.platform.helper.BuiltInShell.helperStatus(app) == com.hayeco.flipspaces.core.shell.HelperStatus.RUNNING) {
+                    Log.i(TAG, "Pocket XR's helper came up by itself")
+                    return@postDelayed
+                }
+                if (isFinishing || isDestroyed) return@postDelayed
+                Log.i(TAG, "Pocket XR's helper did not come up by itself: the trackpad offers the guided start (${com.hayeco.flipspaces.platform.helper.BuiltInShell.problem.value})")
+                screen.showAction(getString(R.string.pad_shizuku_start_helper), getString(R.string.pad_shizuku_start_action_helper)) {
+                    Log.i(TAG, "Pocket XR's helper started from the trackpad's note")
+                    SpaceRouting.fix(this, com.hayeco.flipspaces.core.spatial.FlatFix.OPEN_SHIZUKU)
+                }
+            }, HELPER_AUTO_START_WAIT_MS)
             return
         }
         if (status != com.hayeco.flipspaces.core.ShizukuStatus.NOT_RUNNING) return
@@ -1359,13 +1371,19 @@ class TrackpadActivity : Activity(), PadHost {
         val p = plugged()
         if (p != null) {
             val hasAdvice = com.hayeco.flipspaces.core.spatial.GlassesSetup.page(p.model, setupHost, p.productId).hasAdvice
-            if (com.hayeco.flipspaces.core.spatial.GlassesCheckMemory.showOnConnect(p.model.key, hasAdvice, prefs.glassesCheck, checkShownThisRun)) {
+            // Fork: its advice (Follow mode, Stabilizer off) is for Pocket XR's own head tracking, which glasses that anchor
+            // by themselves no longer get, so it does not open by itself for them.
+            val ownGlasses = com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled && com.hayeco.flipspaces.core.spatial.WindowCarousel.glassesHold(p.model)
+            if (!ownGlasses && com.hayeco.flipspaces.core.spatial.GlassesCheckMemory.showOnConnect(p.model.key, hasAdvice, prefs.glassesCheck, checkShownThisRun)) {
                 openGlassesCheck(p.model, p, "${p.model.label} connected (not passed here yet)")
                 return
             }
         }
         if (anchorAskedThisRun || !SpaceSession.active) return
         val model = spaceStore.model
+        // Fork: on glasses that anchor or follow by themselves the Space is drawn fixed in front of them, so their own
+        // Anchor mode is what the user chose, never windows moving twice: no card.
+        if (com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled && com.hayeco.flipspaces.core.spatial.WindowCarousel.glassesHold(model)) return
         if (!com.hayeco.flipspaces.core.spatial.GlassesCheckMemory.anchorCardAllowed(model.key, prefs.glassesCheck)) return
         val duty = com.hayeco.flipspaces.spatial.GlassesDisplayControl.glassesDuty
         if (!com.hayeco.flipspaces.core.spatial.GlassesSetup.anchorLikely(model, duty, com.hayeco.flipspaces.spatial.GlassesDisplayControl.dutyOurs)) return
@@ -2469,6 +2487,12 @@ class TrackpadActivity : Activity(), PadHost {
 
         /** 1.2.3 (issue 54): after a switch the Air's mode is read again this long later, once its screen is back. */
         private const val AIR_REREAD_MS = 4000L
+
+        /**
+         * Fork: how long a start of the helper by itself gets before the trackpad offers the guided start: its wait for a
+         * helper still running (3 s), Wireless debugging's discovery (10 s at most) and its answer, with some room.
+         */
+        private const val HELPER_AUTO_START_WAIT_MS = 20_000L
 
         /** 1.2.3 (issue 57): the Menu reads the new text size back this long after a step. */
         private const val TEXT_SIZE_REFRESH_MS = 200L

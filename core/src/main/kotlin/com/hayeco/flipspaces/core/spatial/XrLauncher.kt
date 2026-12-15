@@ -328,7 +328,7 @@ enum class LauncherButton(private val key: String, private val english: String) 
     RECENTRE("spatial_launcher_recentre", "Recentre"),
 
     /** Steady mode, beside Recentre, on glasses that have it. */
-    STEADY("spatial_launcher_steady", "Widescreen (Steady mode)"),
+    STEADY("spatial_launcher_steady", "Widescreen"),
 
     /**
      * Pocket XR's 3D / 2D switch. 0.5.45 (Mike: "when users click 3D, they will think that the media they are watching

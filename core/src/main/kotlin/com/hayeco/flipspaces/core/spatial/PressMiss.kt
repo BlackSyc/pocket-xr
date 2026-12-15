@@ -35,6 +35,8 @@ object PressMiss {
         WindowControls.Control.IMMERSIVE -> "Immersive"
         WindowControls.Control.FULL_SCREEN -> "Full screen"
         WindowControls.Control.DEPTH -> "3D"
+        WindowControls.Control.CAROUSEL_LEFT -> "Move left"
+        WindowControls.Control.CAROUSEL_RIGHT -> "Move right"
     }
 
     /**

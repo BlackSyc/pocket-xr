@@ -193,6 +193,10 @@ private class PanelGl(var panel: SpacePanel, private val frames: PanelDrain, bro
     val reset = IconTexture()
     val close = IconTexture()
 
+    /** Fork: Move left and Move right in the window carousel's order, left of Close. */
+    val carouselLeft = IconTexture()
+    val carouselRight = IconTexture()
+
     /** 0.5.21 (Mike: back, close and refresh buttons): Refresh reloads the window's app. */
     val refresh = IconTexture()
 
@@ -395,6 +399,8 @@ private class PanelGl(var panel: SpacePanel, private val frames: PanelDrain, bro
         tipTex.release()
         reset.release()
         close.release()
+        carouselLeft.release()
+        carouselRight.release()
         refresh.release()
         lockIcon.release()
         broad.release()
@@ -2959,6 +2965,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
             is SpaceAction.ImmersivePanel -> immersivePressed(a.panelId)
             is SpaceAction.FullScreenPanel -> fullScreenPressed(a.panelId)
             is SpaceAction.DepthPanel -> depthPressed(a.panelId)
+            is SpaceAction.CarouselMovePanel -> carouselMove(a.panelId, a.dir)
             is SpaceAction.ThreeFinger -> threeFinger(a.direction)
         }
     }
@@ -5415,6 +5422,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
             if (panel.isApp) button(WindowControls.Control.SWITCH_APP, p.switchApp, IconTexture.Icon.SWITCH)
             button(WindowControls.Control.REFRESH, p.refresh, IconTexture.Icon.REFRESH)
             button(WindowControls.Control.RESET, p.reset, IconTexture.Icon.RESET)
+            button(WindowControls.Control.CAROUSEL_LEFT, p.carouselLeft, IconTexture.Icon.BACK)
+            button(WindowControls.Control.CAROUSEL_RIGHT, p.carouselRight, IconTexture.Icon.FORWARD)
             button(WindowControls.Control.CLOSE, p.close, IconTexture.Icon.CLOSE, light = Look.DANGER)
             // 0.5.21: Wide view, under the window: on, off, or (an app that asks for landscape) unavailable, dimmed.
             if (panel.isApp) {
@@ -5606,6 +5615,8 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
                 com.hayeco.flipspaces.core.spatial.WindowControls.Control.FULL_SCREEN -> R.string.space_tip_full_screen
                 com.hayeco.flipspaces.core.spatial.WindowControls.Control.DEPTH ->
                     if (sideBySide.isOn(panel.packageName)) R.string.space_tip_depth_off else R.string.space_tip_depth_on
+                com.hayeco.flipspaces.core.spatial.WindowControls.Control.CAROUSEL_LEFT -> R.string.space_tip_carousel_left
+                com.hayeco.flipspaces.core.spatial.WindowControls.Control.CAROUSEL_RIGHT -> R.string.space_tip_carousel_right
             },
         )
         if (firstEye) p.tipTex.set(listOf(text), 0xE6101418.toInt(), Look.INK, 44f, centred = true, medium = true, oneLine = true)
@@ -6039,6 +6050,16 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         val right = card(1)
         val cards = CarouselCards(left, centre, right, full = centre != null && carousel.fullId == centre.id)
         if (SpaceSession.carousel != cards) SpaceSession.carousel = cards
+    }
+
+    /** Fork: a window's Move left or Move right: one place along the carousel's order, sliding there. */
+    private fun carouselMove(id: Int, dir: Int) {
+        if (!carousel.move(id, dir)) {
+            Log.i(PANEL_TAG, "panel $id: move ${if (dir < 0) "left" else "right"} in the carousel: nothing to swap with")
+            return
+        }
+        SpaceSession.haptic(com.hayeco.flipspaces.core.pointer.PadHaptic.PICKUP)
+        Log.i(PANEL_TAG, "panel $id: moved ${if (dir < 0) "left" else "right"} in the carousel; order now ${carousel.ids}")
     }
 
     /** Fork: the centred window full screen, alone, or back into the carousel (a double tap on the trackpad's strip). */

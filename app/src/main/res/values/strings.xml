@@ -173,7 +173,7 @@
     <string name="pad_later">Later</string>
     <string name="pad_update">Update</string>
     <string name="pad_recentre">Recentre</string>
-    <string name="pad_steady_mode">Steady mode</string>
+    <string name="pad_steady_mode">Widescreen</string>
     <!-- Fork: the trackpad's carousel strip with no window open. -->
     <string name="carousel_no_windows">No windows open</string>
     <string name="space_launcher_flick">Flick</string>
@@ -1455,7 +1455,7 @@
     <!-- Launcher button tooltip: bring the Space back in front -->
     <string name="spatial_launcher_recentre">Recentre</string>
     <!-- Launcher button tooltip: Steady mode -->
-    <string name="spatial_launcher_steady">Widescreen (Steady mode)</string>
+    <string name="spatial_launcher_steady">Widescreen</string>
     <!-- Launcher button tooltip -->
     <string name="spatial_launcher_depth">Depth (3D side by side)</string>
     <!-- Launcher button tooltip -->

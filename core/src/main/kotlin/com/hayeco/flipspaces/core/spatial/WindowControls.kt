@@ -84,6 +84,10 @@ object WindowControls {
          * only, and only while the Space draws 3D side by side ([depthShown]), where the button has something to show.
          */
         DEPTH(PanelZone.DEPTH),
+
+        /** Fork: the window one place left or right in the carousel's order ([WindowCarousel.move]), left of Close. */
+        CAROUSEL_LEFT(PanelZone.CAROUSEL_LEFT),
+        CAROUSEL_RIGHT(PanelZone.CAROUSEL_RIGHT),
     }
 
     /**
@@ -159,8 +163,13 @@ object WindowControls {
             val s0 = f0 + across(h) + across(space)
             places += Place(Control.FULL_SCREEN, s0, s0 + across(h), b0, b0 + h / bodyH, round = true)
         }
-        // Fork: with the window carousel ([WindowCarousel]) a window's only control is Close, at its top right.
-        if (WindowCarousel.enabled) places.retainAll { it.control == Control.CLOSE }
+        // Fork: with the window carousel ([WindowCarousel]) a window's only controls are, at its top right, Move left and
+        // Move right in the carousel's order, then Close (where Refresh and Reset were).
+        if (WindowCarousel.enabled) {
+            places.retainAll { it.control == Control.CLOSE }
+            places += Place(Control.CAROUSEL_LEFT, 1f - across(3f * h + 2f * space), 1f - across(2f * h + 2f * space), v0, v1, round = true)
+            places += Place(Control.CAROUSEL_RIGHT, 1f - across(2f * h + space), 1f - across(h + space), v0, v1, round = true)
+        }
         return Layout(h, gap, space, places)
     }
 
@@ -177,7 +186,7 @@ object WindowControls {
 
     private val CAPSULE_GROUPS = listOf(
         listOf(Control.BACK, Control.DEPTH),
-        listOf(Control.SWITCH_APP, Control.REFRESH, Control.RESET, Control.CLOSE),
+        listOf(Control.SWITCH_APP, Control.REFRESH, Control.RESET, Control.CAROUSEL_LEFT, Control.CAROUSEL_RIGHT, Control.CLOSE),
         listOf(Control.IMMERSIVE, Control.WIDE_VIEW, Control.FIT_VIDEO, Control.FULL_SCREEN),
     )
 

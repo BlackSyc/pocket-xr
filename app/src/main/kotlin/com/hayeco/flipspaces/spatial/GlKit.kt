@@ -441,7 +441,7 @@ internal class IconTexture(private val size: Int = 128) {
      * screen with a play triangle in it, a check at its lower right when on, a circle slash when off; the
      * unavailable one (an app that asks for landscape) is the on look, dimmed by the caller.
      */
-    enum class Icon { BACK, REFRESH, RESET, CLOSE, BROAD_ON, BROAD_OFF, FIT_ON, FIT_OFF, IMMERSIVE_ON, IMMERSIVE_OFF, SWITCH, LOCK, FULL_SCREEN, DEPTH_ON, DEPTH_OFF }
+    enum class Icon { BACK, FORWARD, REFRESH, RESET, CLOSE, BROAD_ON, BROAD_OFF, FIT_ON, FIT_OFF, IMMERSIVE_ON, IMMERSIVE_OFF, SWITCH, LOCK, FULL_SCREEN, DEPTH_ON, DEPTH_OFF }
 
     var id = 0
         private set
@@ -475,6 +475,13 @@ internal class IconTexture(private val size: Int = 128) {
                 path.moveTo(s * 0.57f, s * 0.30f)
                 path.lineTo(s * 0.37f, s * 0.50f)
                 path.lineTo(s * 0.57f, s * 0.70f)
+                canvas.drawPath(path, stroke)
+            }
+            Icon.FORWARD -> {
+                // Fork: Back's chevron turned to point right (the window carousel's Move right).
+                path.moveTo(s * 0.43f, s * 0.30f)
+                path.lineTo(s * 0.63f, s * 0.50f)
+                path.lineTo(s * 0.43f, s * 0.70f)
                 canvas.drawPath(path, stroke)
             }
             Icon.CLOSE -> {

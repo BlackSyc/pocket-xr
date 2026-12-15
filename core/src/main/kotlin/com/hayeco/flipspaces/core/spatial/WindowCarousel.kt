@@ -122,6 +122,21 @@ class WindowCarousel {
         return centreId
     }
 
+    /**
+     * Window [id] one place [dir] (-1 left, +1 right) along the carousel's order, swapping with its neighbour there; the
+     * centred window stays centred, so its neighbours change sides. Round the ring at the ends. False when it is not here.
+     */
+    fun move(id: Int, dir: Int): Boolean {
+        val i = order.indexOf(id)
+        val n = order.size
+        if (i < 0 || n < 2 || dir == 0) return false
+        val j = ((i + dir) % n + n) % n
+        order[i] = order[j]
+        order[j] = id
+        retarget()
+        return true
+    }
+
     /** Centres window [id] (brought back from the launcher, picked with the keyboard). False when it is not here. */
     fun centre(id: Int): Boolean {
         if (id !in order) return false

@@ -191,8 +191,12 @@ object ControlCenterLayout {
         }
         val top = y
 
+        // Fork: with the window carousel there is no Tracking (the glasses anchor or follow themselves), no Arrange and no
+        // Snap (every window's place is the carousel's): Quick settings take the left column, Cursor speed the right.
+        val fork = WindowCarousel.enabled
         // Left column: tracking, one segmented control; then the arrange layouts, two a row.
         var ly = top
+        if (!fork) {
         headings += ControlHeading(UiText.get("spatial_tracking", "Tracking"), leftX, ly + HEADING_H * 0.62f)
         ly += HEADING_H
         val modes = FollowMode.entries
@@ -216,10 +220,12 @@ object ControlCenterLayout {
             val rows = (choices.size + 1) / 2
             ly += rows * CHIP_H + (rows - 1) * GAP
         }
+        }
 
         // Right column: the quick settings, a 2 x 3 grid of toggles (0.5.46: Wi-Fi and Bluetooth last); then the cursor speed.
         var ry = top
-        headings += ControlHeading(UiText.get("spatial_quick_settings", "Quick settings"), rightX, ry + HEADING_H * 0.62f)
+        val quickX = if (fork) leftX else rightX
+        headings += ControlHeading(UiText.get("spatial_quick_settings", "Quick settings"), quickX, ry + HEADING_H * 0.62f)
         ry += HEADING_H
         val tileW = (colW - GAP) / 2f
         val toggles = listOf(
@@ -229,14 +235,18 @@ object ControlCenterLayout {
             ControlZone(ControlItem.Snap, 0f, 0f, 0f, 0f),
             ControlZone(ControlItem.Wifi, 0f, 0f, 0f, 0f),
             ControlZone(ControlItem.Bluetooth, 0f, 0f, 0f, 0f),
-        )
+        ).filter { !fork || it.item != ControlItem.Snap }
         toggles.forEachIndexed { i, z ->
-            val l = rightX + (i % 2) * (tileW + GAP)
+            val l = quickX + (i % 2) * (tileW + GAP)
             val t = ry + (i / 2) * (TILE_H + GAP)
             zones += z.copy(left = l, top = t, right = l + tileW, bottom = t + TILE_H)
         }
         val tileRows = (toggles.size + 1) / 2
         ry += tileRows * TILE_H + (tileRows - 1) * GAP + SECTION_GAP
+        if (fork) {
+            ly = ry - SECTION_GAP
+            ry = top
+        }
         headings += ControlHeading(UiText.get("spatial_cursor_speed", "Cursor speed"), rightX, ry + HEADING_H * 0.62f)
         ry += HEADING_H
         val rightEnd = rightX + colW

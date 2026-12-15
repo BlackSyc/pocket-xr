@@ -164,4 +164,29 @@ class WindowCarouselTest {
         c.step(+1)
         assertNull(c.fullId)
     }
+
+    @Test
+    fun `a window moves one place left or right in the order, the centre staying centred`() {
+        val c = WindowCarousel()
+        c.sync(layoutOf(1, 2, 3, 4).panels, 0f)
+        c.centre(2)
+        assertTrue(c.move(2, +1))
+        assertEquals(listOf(1, 3, 2, 4), c.ids)
+        assertEquals(2, c.centreId)
+        assertEquals(-1, c.slot(3))
+        assertTrue(c.move(1, -1))
+        assertEquals(listOf(4, 3, 2, 1), c.ids)
+        assertFalse(c.move(9, +1))
+    }
+
+    @Test
+    fun `the carousel's window buttons are Move left, Move right and Close`() {
+        WindowCarousel.enabled = true
+        try {
+            val controls = WindowControls.layout(window(1)).places.sortedBy { it.u0 }.map { it.control }
+            assertEquals(listOf(WindowControls.Control.CAROUSEL_LEFT, WindowControls.Control.CAROUSEL_RIGHT, WindowControls.Control.CLOSE), controls)
+        } finally {
+            WindowCarousel.enabled = false
+        }
+    }
 }

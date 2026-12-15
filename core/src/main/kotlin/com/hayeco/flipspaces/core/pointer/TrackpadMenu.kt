@@ -146,8 +146,23 @@ object TrackpadMenu {
         val playBuild: Boolean = false,
     )
 
+    /**
+     * Fork: rows for what the window carousel ([com.hayeco.flipspaces.core.spatial.WindowCarousel]) took over or switched
+     * off: every window's shape, place and curve are fixed (Shape, Lock screens, Arrange, Adjust all, new windows' size
+     * and curve), Head scroll is off, the Space is 2D (Side by side 3D), and the glasses check's advice (Follow mode,
+     * Stabilizer off) no longer applies to glasses that anchor by themselves.
+     */
+    val CAROUSEL_HIDES = setOf(
+        Item.SHAPE, Item.SIDE_BY_SIDE, Item.SIDE_BY_SIDE_FORMAT, Item.SIDE_BY_SIDE_FLAT,
+        Item.LOCK_SCREENS, Item.HEAD_SCROLL, Item.ARRANGE, Item.ADJUST_ALL,
+        Item.NEW_WINDOWS_CURVE, Item.GLASSES_CHECK,
+    )
+
     /** Whether [item] shows in [s]. */
-    fun shows(item: Item, s: State): Boolean = when (item) {
+    fun shows(item: Item, s: State): Boolean =
+        !(com.hayeco.flipspaces.core.spatial.WindowCarousel.enabled && item in CAROUSEL_HIDES) && showsUpstream(item, s)
+
+    private fun showsUpstream(item: Item, s: State): Boolean = when (item) {
         // 1.6.75: only when it would work: the glasses in and nothing on them yet. Without glasses the trackpad's own
         // prompt says to plug them in; with the Space up there is nothing to open.
         Item.OPEN_SPACE -> s.glassesConnected && !s.spaceActive

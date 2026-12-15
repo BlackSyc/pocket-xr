@@ -753,7 +753,8 @@ object GlassesDisplayControl {
                                 steadyWant = null
                                 steadyHeld = on
                                 // 1.4.1: on the One series the user turns the glasses' 6DoF on and off; the glasses say when.
-                                if (steadySixDof && !steadyAppAnchor) GlassesNotice.post(if (on) com.hayeco.flipspaces.core.spatial.SteadyMode.TURN_ON_6DOF else com.hayeco.flipspaces.core.spatial.SteadyMode.TURN_OFF_6DOF, 10_000L)
+                                // Fork: not where the glasses' own Anchor and Follow are the user's (its words ask for Follow mode).
+                                if (steadySixDof && !steadyAppAnchor && !glassesOwnUltrawide) GlassesNotice.post(if (on) com.hayeco.flipspaces.core.spatial.SteadyMode.TURN_ON_6DOF else com.hayeco.flipspaces.core.spatial.SteadyMode.TURN_OFF_6DOF, 10_000L)
                                 if (!on) steadySixDof = false
                                 if (on) steadyOffMs = null else if (steadyOffMs == null || lateUltrawideFixes == 0) steadyOffMs = now
                                 Log.i(TAG, "Steady mode ${if (on) "on" else "off"}: done (Ultrawide ${commands.ultrawide}, screen size ${commands.screenSize}, Spatial Anchor ${commands.spatialAnchor})")
