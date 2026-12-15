@@ -100,6 +100,12 @@ sealed interface SpaceCommand {
 
 data class PanelInfo(val id: Int, val label: String, val status: String, val displayId: Int?)
 
+/** Fork: one window in the trackpad's carousel strip. */
+data class CarouselCard(val id: Int, val label: String, val packageName: String)
+
+/** Fork: the window on the left of the centre, the centred one and the one on its right ([SpaceSession.carousel]). */
+data class CarouselCards(val left: CarouselCard?, val centre: CarouselCard?, val right: CarouselCard?)
+
 data class SpaceSnapshot(
     val running: Boolean = false,
     val launcherOpen: Boolean = false,
@@ -164,6 +170,13 @@ object SpaceSession {
      * trackpad's drawer or the Space's Control panel; the renderer reads it every frame.
      */
     @Volatile var follow: com.hayeco.flipspaces.core.spatial.FollowMode = com.hayeco.flipspaces.core.spatial.FollowMode.BODY_ANCHOR
+
+    /**
+     * Fork: the window carousel's centred window and its neighbours, for the trackpad's carousel strip; null with no
+     * Space. Set by the renderer whenever it changes.
+     */
+    @Volatile var carousel: CarouselCards? = null
+        internal set
 
     /** 0.5.17: the window the trackpad holds in the Space, or null (published every frame). */
     @Volatile var heldPanelId: Int? = null

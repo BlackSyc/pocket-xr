@@ -1576,6 +1576,9 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
         CoverButton.KEYBOARD, CoverButton.RECENTRE, CoverButton.STEADY, CoverButton.MOVE, CoverButton.RESIZE, CoverButton.FURTHER, CoverButton.CLOSER,
     ).associateWith { b -> CoverKey(context, b, coverIcon(b), { down -> host.coverButton(b, down) }) }
     private val mainRow = listOf(CoverButton.MOVE, CoverButton.RESIZE, CoverButton.FURTHER, CoverButton.CLOSER)
+
+    /** Fork: the window carousel's strip at the bottom of the portrait page, where the window keys were ([CarouselStrip]). */
+    private val carouselStrip = CarouselStrip(context)
     private var typedSoFar = ""
     private val textField = EditText(context).apply {
         setTextColor(WHITE)
@@ -1685,7 +1688,7 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
 
     init {
         setBackgroundColor(BACKGROUND)
-        listOf(pad, drawerButton, selector, hint, laserTip, bar, sideBack, sideHome, curveKey, coverMouseChip, updateBanner, spaceBanner).forEach { addView(it) }
+        listOf(pad, drawerButton, selector, hint, laserTip, bar, sideBack, sideHome, curveKey, coverMouseChip, updateBanner, spaceBanner, carouselStrip).forEach { addView(it) }
         mainKeys.values.forEach { addView(it) }
         coverKeys.values.forEach { addView(it) }
         addView(lockKey)
@@ -1767,22 +1770,26 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
         sideHome.visibility = if (landscape && !cover) View.VISIBLE else View.GONE
         drawerButton.visibility = if (cover) View.GONE else View.VISIBLE
         selector.visibility = if (cover) View.GONE else View.VISIBLE
-        curveKey.visibility = if (cover) View.GONE else View.VISIBLE
+        curveKey.visibility = View.GONE
+        // Fork: the carousel strip on the open phone's portrait page.
+        carouselStrip.visibility = if (!cover && !landscape) View.VISIBLE else View.GONE
         // 1.1.15: the update banner on the open phone only.
         updateBanner.visibility = if (!cover && updateVersion != null) View.VISIBLE else View.GONE
         // 1.6.75: the Space prompt on the open phone only, as the cover has no room (its Menu has the tile).
         refreshSpacePrompt()
         // 0.5.106: the open phone's keys; landscape has room for Keyboard and Recentre only.
+        // Fork: the window carousel holds every window, so the window keys (Move, Resize, Further, Closer, Curve, Lock)
+        // and Steady mode are gone; Keyboard stays, and in landscape Recentre, which portrait has in the bar.
         for ((b, k) in mainKeys) {
-            val shown = !cover && if (b == CoverButton.STEADY) landscape && host.steadyOffered() else !landscape || b == CoverButton.KEYBOARD || b == CoverButton.RECENTRE
+            val shown = !cover && (b == CoverButton.KEYBOARD || (landscape && b == CoverButton.RECENTRE))
             k.visibility = if (shown) View.VISIBLE else View.GONE
         }
-        val barStill = if (host.steadyOffered()) View.VISIBLE else View.GONE
+        val barStill = View.GONE
         barSteady.visibility = barStill
         barSteadyDivider.visibility = barStill
         for ((b, k) in coverKeys) k.visibility = if (cover && !textOpen && coverShown(b)) View.VISIBLE else View.GONE
         // 1.1.15: Lock screens' toggle on the open phone; the cover reaches it from its Menu.
-        lockKey.visibility = if (cover) View.GONE else View.VISIBLE
+        lockKey.visibility = View.GONE
         // 1.2.3 (issue 59): Game keys take the bottom of the screen; Keyboard and the pad stay. Done on the right cluster,
         // or the Menu, gives the window keys back.
         val keys = gameKeysShown
@@ -1801,7 +1808,7 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
             padRight.releaseAll()
         }
         if (game) {
-            for (v in listOf(bar, sideBack, sideHome, curveKey, lockKey, laserTip)) v.visibility = View.GONE
+            for (v in listOf(bar, sideBack, sideHome, curveKey, lockKey, laserTip, carouselStrip)) v.visibility = View.GONE
             for ((b, k) in mainKeys) if (b != CoverButton.KEYBOARD) k.visibility = View.GONE
         }
         if (!cover && textOpen) showText(false)
@@ -2068,16 +2075,14 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
             val cy = dp(48f) + dp(25f) + down
             put(selector, (w - sw) / 2, cy - sh / 2, sw, sh)
             selectorBottom = cy + sh / 2
-            val barTop = h - dp(20f) - dp(80f)
+            // Fork: the carousel strip at the bottom, where the bar was, and the bar moved up into the window keys' place
+            // (those keys are gone); without the strip (Game keys), the bar stays at the bottom.
+            val stripH = dp(96f)
+            val strip = carouselStrip.visibility == View.VISIBLE
+            if (strip) put(carouselStrip, 0, h - dp(16f) - stripH, w, stripH)
+            val barTop = if (strip) h - dp(16f) - stripH - dp(14f) - dp(80f) else h - dp(20f) - dp(80f)
             put(bar, dp(20f), barTop, w - dp(40f), dp(80f))
-            // 0.5.106: Move, Resize, Further, Closer and Curve in a row over the bar, the bar's width, 8 dp apart.
-            val rowH = dp(60f)
-            val rowTop = barTop - dp(10f) - rowH
-            // 1.1.15: and Lock screens at the row's end; the gaps narrow on a small screen so every key keeps 48 dp.
-            val keys = mainRow.mapNotNull { mainKeys[it] } + curveKey + lockKey
-            val kGap = if (w - dp(40f) - dp(8f) * (keys.size - 1) >= dp(LockKey.MIN_DP) * keys.size) dp(8f) else dp(4f)
-            val kw = (w - dp(40f) - kGap * (keys.size - 1)) / keys.size
-            keys.forEachIndexed { i, k -> put(k, dp(20f) + i * (kw + kGap), rowTop, kw, rowH) }
+            val rowTop = barTop
             val padTop = selectorBottom + dp(34f)
             // 0.5.32: the Spatial Mouse's recentre tip sits between the pad and the bar.
             val tipRoom = if (laserTip.visibility == View.VISIBLE) wrap(laserTip, w).let { (tw, th) -> put(laserTip, (w - tw) / 2, rowTop - dp(8f) - th, tw, th); th + dp(14f) } else 0

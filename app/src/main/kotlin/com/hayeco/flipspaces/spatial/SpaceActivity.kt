@@ -1686,7 +1686,10 @@ class SpaceActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (isFinishing) com.hayeco.flipspaces.RecentsWatchService.stop(this)
+        if (isFinishing) {
+            com.hayeco.flipspaces.RecentsWatchService.stop(this)
+            SpaceSession.carousel = null
+        }
         main.removeCallbacks(protectedCheck)
         protectedOver = null
         SpaceSession.protectedOver = null

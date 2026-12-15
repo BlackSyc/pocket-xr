@@ -29,6 +29,9 @@ class WindowCarousel {
     /** The windows in carousel order (left to right round the ring, from wherever the list starts). */
     val ids: List<Int> get() = order
 
+    /** The window in [slot] now (0 centre, -1 the first on the left, +1 the first on the right), or null with none there. */
+    fun idAt(slot: Int): Int? = order.firstOrNull { slot(it) == slot }
+
     /** The slot of [id] now (0 centre, negative left), or null when it is not in the carousel. */
     fun slot(id: Int): Int? {
         val i = order.indexOf(id)

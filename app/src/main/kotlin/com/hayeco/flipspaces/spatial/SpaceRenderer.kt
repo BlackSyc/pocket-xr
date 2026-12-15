@@ -5991,6 +5991,16 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         return carousel.arrange(l, yaw, pitch, frustum.verticalFovDeg)
     }
 
+    /** The trackpad's carousel strip: the centred window and its neighbours, set when they change. */
+    private fun publishCarousel() {
+        fun card(slot: Int) = carousel.idAt(slot)?.let { id -> layout.panel(id)?.let { CarouselCard(id, it.label, it.packageName) } }
+        val centre = card(0)
+        val left = card(-1)
+        val right = card(1)
+        val cards = CarouselCards(left, centre, right)
+        if (SpaceSession.carousel != cards) SpaceSession.carousel = cards
+    }
+
     /** Turns the carousel one window [dir] (-1 left, +1 right) and focuses the window that comes to the centre. */
     private fun carouselStep(dir: Int, why: String) {
         carousel.sync(layout.panels, carouselAnchor().first)
@@ -6028,6 +6038,7 @@ class SpaceRenderer(private val context: Context) : GLSurfaceView.Renderer {
         if (layout.wrap != null) layout = layout.copy(wrap = null)
         val (yaw, pitch) = carouselAnchor()
         carousel.sync(layout.panels, yaw)
+        publishCarousel()
         val moving = carousel.advance(dt)
         val next = carousel.arrange(layout, yaw, pitch, frustum.verticalFovDeg)
         if (next != layout) {
