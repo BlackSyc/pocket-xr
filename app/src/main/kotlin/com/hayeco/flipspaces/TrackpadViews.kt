@@ -1938,8 +1938,21 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
         if (guide.visibility == View.VISIBLE) guideTargets().let { t -> guide.post { guide.show(t) } }
     }
 
+    /** 1.6.92: the left edge of the part of the screen the phone's own buttons leave free (see [place]). */
+    private var ox = 0
+
+    /** 1.6.92: the phone's own navigation buttons over this screen, in pixels (none on the cover screen or with gesture
+     *  navigation, whose handle takes no taps). */
+    private fun navButtons(): android.graphics.Insets =
+        if (cover) android.graphics.Insets.NONE
+        else rootWindowInsets?.getInsets(android.view.WindowInsets.Type.tappableElement()) ?: android.graphics.Insets.NONE
+
+    /** 1.6.92: the last [navButtons], so the page is placed again when they change. */
+    var placedNavButtons: android.graphics.Insets = android.graphics.Insets.NONE
+        private set
+
     private fun put(v: View, x: Int, y: Int, w: Int, h: Int) {
-        rects[v] = intArrayOf(x, y, w, h)
+        rects[v] = intArrayOf(x + ox, y, w, h)
         v.measure(MeasureSpec.makeMeasureSpec(w.coerceAtLeast(0), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h.coerceAtLeast(0), MeasureSpec.EXACTLY))
     }
 
@@ -1950,7 +1963,16 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
 
     private fun dp(v: Float) = context.dp(v)
 
-    private fun place(w: Int, h: Int) {
+    private fun place(fullW: Int, fullH: Int) {
+        // 1.6.92 (dann1551's report, then the emulator with three-button navigation, 14 Dec 2026): the app is drawn behind
+        // the phone's navigation bar (targetSdk 36), and its Back, Home and Recents buttons covered the lower part of the
+        // Back, Recenter and Home bar, so taps there went to the phone. Everything is placed in the part those buttons leave
+        // free: above them in portrait, beside them in landscape. Gesture navigation and the cover screen are unchanged.
+        val nav = navButtons()
+        placedNavButtons = nav
+        ox = nav.left
+        val w = (fullW - nav.left - nav.right).coerceAtLeast(0)
+        val h = (fullH - nav.bottom).coerceAtLeast(0)
         val landscape = landscapeLayout
         val (sw, sh) = wrap(selector, w)
         var selectorBottom: Int
@@ -2071,15 +2093,17 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
             val kb = keyboardCover()
             placedKeyboardCover = kb
             // The shortcut row just above the keyboard, the field above it.
-            val rowTop = if (kb > 0) (h - kb - dp(8f) - dp(44f)).coerceAtLeast(dp(72f)) else dp(72f)
+            // The keyboard's cover is measured from the bottom of the whole screen, the navigation bar included.
+            val rowTop = if (kb > 0) (fullH - kb - dp(8f) - dp(44f)).coerceAtLeast(dp(72f)) else dp(72f)
             val top = if (kb > 0) rowTop - dp(8f) - dp(52f) else dp(12f)
             put(textBar, dp(20f), top, w - dp(40f), dp(52f))
             put(shortcutRow, dp(20f), rowTop, w - dp(40f), dp(44f))
         }
         if (landscape) put(hint, w - dp(23f) - dp(20f) - hw, selectorBottom + dp(35f), hw, hh) else put(hint, (w - hw) / 2, selectorBottom + dp(35f), hw, hh)
-        put(mask, 0, 0, w, h)
-        put(drawerScrim, 0, 0, w, h)
-        put(guide, 0, 0, w, h)
+        // The mask, the scrim and the guide still cover the whole screen.
+        put(mask, -ox, 0, fullW, fullH)
+        put(drawerScrim, -ox, 0, fullW, fullH)
+        put(guide, -ox, 0, fullW, fullH)
         val dw = minOf(w, if (landscape) dp(316f) else dp(290f))
         put(drawer, 0, 0, dw, h)
         if (drawer.visibility != View.VISIBLE) drawer.translationX = -dw.toFloat()
@@ -2088,7 +2112,7 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
         val ph = if (host.gestureState() > 0) dp(240f) else dp(156f)
         val pw = dp(230f)
         val selectorRect = rects[selector] ?: intArrayOf(0, 0, 0, 0)
-        val popX = if (landscape) (selectorRect[0] + selectorRect[2] - pw).coerceAtLeast(0) else (w - pw) / 2
+        val popX = if (landscape) (selectorRect[0] - ox + selectorRect[2] - pw).coerceAtLeast(0) else (w - pw) / 2
         put(popup, popX, (selectorBottom + dp(30f)).coerceAtMost((h - ph).coerceAtLeast(0)), pw, ph)
         // Dialog: 30 side margins, as tall as its content, centred.
         val dlgW = w - 2 * dp(30f)
@@ -2103,7 +2127,8 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
         put(toast, (w - tw) / 2, h - dp(120f) - th, tw, th)
         if (gameKeysShown || controllerShown) placeGameKeys(w, h, landscape)
         placeLock(landscape)
-        put(lock, 0, 0, w, h)
+        put(lock, -ox, 0, fullW, fullH)
+        ox = 0
     }
 
     /** 1.2.3 (issue 59): lets go of every held game key and controller control (the trackpad paused). */
@@ -2137,7 +2162,7 @@ internal class PadScreen(context: Context, private val host: PadHost) : ViewGrou
             put(padLeft, m, top, cw, ch)
             put(padRight, m + cw + dp(8f), top, cw, ch)
             val padRect = rects[pad] ?: return
-            put(pad, padRect[0], padRect[1], padRect[2], (top - dp(10f) - padRect[1]).coerceAtLeast(dp(100f)))
+            put(pad, padRect[0] - ox, padRect[1], padRect[2], (top - dp(10f) - padRect[1]).coerceAtLeast(dp(100f)))
         }
     }
 

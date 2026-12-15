@@ -238,6 +238,8 @@ class TrackpadActivity : Activity(), PadHost {
             }
             // 0.5.17 cover screen: the cutouts and corners may only be known now.
             if (cover) v.post { updateCoverLayout() }
+            // 1.6.92: the phone's navigation buttons came, went or moved side (rotation): the page is placed clear of them.
+            if (!cover && insets.getInsets(WindowInsets.Type.tappableElement()) != screen.placedNavButtons) v.post { v.requestLayout() }
             v.onApplyWindowInsets(insets)
         }
         screen.addOnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
