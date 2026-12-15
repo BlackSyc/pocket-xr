@@ -11,7 +11,6 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- M3-spatial: find the glasses' USB network and read their sensor stream over it
          (INTERNET above covers the TCP connection). -->
@@ -410,11 +409,14 @@
 
         <!-- 1.1.0: the pointer accessibility service and the notification listener are in the Pocket XR
              add-on (the addon module), so this app declares neither and Google's install check does not block it. -->
-        <!-- Reads the glasses camera over USB and runs hand tracking while Pocket XR is in use. -->
+        <!-- Reads the glasses camera over USB and runs hand tracking while Pocket XR is in use. 1.6.93: type
+             connectedDevice, not camera (Google Play rejected 1.6.92's camera type, 15 December 2026). The camera is
+             read straight over USB (UvcCameraSession), not through Android's camera service, so the camera type
+             was never what let hands run; the service only keeps them going with the glasses plugged in. -->
         <service
             android:name=".hands.HandTrackingService"
             android:exported="false"
-            android:foregroundServiceType="camera" />
+            android:foregroundServiceType="connectedDevice" />
 
         <!-- 0.4.4: keeps the process awake for the glasses' plug-in, with a quiet notification. -->
         <!-- PC screens: the wake relay, on a phone left at home (pcscreen.WakeRelayService), its screen and its restart
